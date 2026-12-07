@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The documents · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>The <mark>documents</mark></h1><p class="lead">Every agreed design, test plan, guide, review and certification behind the platform, as kept in Pilot.</p></div></section>
+<main class="sect"><div class="in">
+<style>.lead-in{max-width:70ch}.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 8px}.doccard .kind{font-weight:700;color:var(--ink);font-family:Figtree,sans-serif}.doccard p{margin:6px 0 0;font-size:15px;line-height:1.55}.doccard{display:flex;flex-direction:column}.doccard p{flex:1}.doccard .arrow-link{margin-top:14px}</style><p class="lead-in">Every piece of work here ran the same way: a task and a branch; a profile of the source where data is read; a design whose numbered decisions each carry their reason and evidence; a test plan written before the code; an implementation guide; then a code review, a QA certification on the QA copy of the data, and a pull request. Claude, an AI agent, wrote these documents and did the engineering; Ray Serrano made every decision, each quoted with its time in the documents themselves. They are the working files as kept in Pilot, our knowledge base: every code in them is an address there.</p>
+<div class="warm reveal"><p>Claude did the engineering. Ray Serrano made every <mark>decision</mark>.</p><p class="small">Each decision is quoted with its reason in the documents themselves.</p></div>
+<h2>The Clinical UDM integration layer</h2><div class="docgrid">
+<a class="brand-card doccard reveal" href="doc-865.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="14" r="8"/><path class="st" d="M10 34l3-9L29 9l6 6-16 16-9 3zM26 12l6 6M13 25l6 6"/></svg><span class="kind">Design document</span><p>The integration layer&#x27;s decisions, each with its reason and evidence</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-866.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><rect class="st" x="8" y="8" width="26" height="28" rx="3"/><path class="st" d="M13 16h4M13 23h4M13 30h4M21 16h8M21 23h8M21 30h8"/></svg><span class="kind">Test plan</span><p>Every logic path and the test that proves it, written before the code</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-867.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="31" cy="13" r="8"/><path class="st" d="M22 12c-4-3-9-3-14-2v24c5-1 10-1 14 2 4-3 9-3 14-2V10c-5-1-10-1-14 2zM22 12v24"/></svg><span class="kind">Implementation guide</span><p>Building the integration layer, step by step</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-868.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="29" cy="14" r="8"/><path class="st" d="M10 38V7M10 8h20l-4 7 4 7H10"/></svg><span class="kind">Post-implementation guide</span><p>What was built and how it was checked live</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-937.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><circle class="st" cx="19" cy="19" r="10"/><path class="st" d="M26.5 26.5L37 37M14 19h10M19 14v10"/></svg><span class="kind">Code review</span><p>The review&#x27;s findings and their fixes</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-941.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><path class="st" d="M22 6l13 5v9c0 9-6 15-13 18-7-3-13-9-13-18v-9z"/><path class="st" d="M16 21l4.5 4.5L29 17"/></svg><span class="kind">QA certification</span><p>The QA tests, run on the QA copy, and the verdict</p><span class="arrow-link">Read</span></a>
+</div>
+<h2>The treatment outcomes</h2><div class="docgrid">
+<a class="brand-card doccard reveal" href="doc-943.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="12" r="8"/><rect class="st" x="7" y="9" width="30" height="27" rx="2"/><path class="st" d="M7 16h30M17 9v27M27 9v27"/></svg><span class="kind">Source profile</span><p>What the outcome columns hold, column by column</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-946.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="14" r="8"/><path class="st" d="M10 34l3-9L29 9l6 6-16 16-9 3zM26 12l6 6M13 25l6 6"/></svg><span class="kind">Design document</span><p>Tests, findings and units into the universal model</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-950.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><rect class="st" x="8" y="8" width="26" height="28" rx="3"/><path class="st" d="M13 16h4M13 23h4M13 30h4M21 16h8M21 23h8M21 30h8"/></svg><span class="kind">Test plan</span><p>The outcomes&#x27; paths and the test that proves each</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-951.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="31" cy="13" r="8"/><path class="st" d="M22 12c-4-3-9-3-14-2v24c5-1 10-1 14 2 4-3 9-3 14-2V10c-5-1-10-1-14 2zM22 12v24"/></svg><span class="kind">Implementation guide</span><p>Integrating the outcomes, step by step</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-952.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="29" cy="14" r="8"/><path class="st" d="M10 38V7M10 8h20l-4 7 4 7H10"/></svg><span class="kind">Post-implementation guide</span><p>What was built and how it was checked live</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-953.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><circle class="st" cx="19" cy="19" r="10"/><path class="st" d="M26.5 26.5L37 37M14 19h10M19 14v10"/></svg><span class="kind">Code review</span><p>The review&#x27;s findings and their fixes</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-954.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><path class="st" d="M22 6l13 5v9c0 9-6 15-13 18-7-3-13-9-13-18v-9z"/><path class="st" d="M16 21l4.5 4.5L29 17"/></svg><span class="kind">QA certification</span><p>The QA tests and the verdict</p><span class="arrow-link">Read</span></a>
+</div>
+<h2>The outcome marts and metrics</h2><div class="docgrid">
+<a class="brand-card doccard reveal" href="doc-956.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><rect class="st" x="8" y="8" width="11" height="11" rx="2"/><rect class="st" x="25" y="8" width="11" height="11" rx="2"/><rect class="st" x="8" y="25" width="11" height="11" rx="2"/><rect class="st" x="25" y="25" width="11" height="11" rx="2"/></svg><span class="kind">Mart design</span><p>The 24 questions, the metrics that answer them, and the tables behind them</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-958.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><rect class="st" x="8" y="8" width="26" height="28" rx="3"/><path class="st" d="M13 16h4M13 23h4M13 30h4M21 16h8M21 23h8M21 30h8"/></svg><span class="kind">Test plan</span><p>The marts&#x27; paths and the test that proves each</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-959.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="31" cy="13" r="8"/><path class="st" d="M22 12c-4-3-9-3-14-2v24c5-1 10-1 14 2 4-3 9-3 14-2V10c-5-1-10-1-14 2zM22 12v24"/></svg><span class="kind">Implementation guide</span><p>Building the marts and metrics, step by step</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-960.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><circle class="st" cx="19" cy="19" r="10"/><path class="st" d="M26.5 26.5L37 37M14 19h10M19 14v10"/></svg><span class="kind">Code review</span><p>The review&#x27;s findings and their fixes</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-961.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><path class="st" d="M22 6l13 5v9c0 9-6 15-13 18-7-3-13-9-13-18v-9z"/><path class="st" d="M16 21l4.5 4.5L29 17"/></svg><span class="kind">QA certification</span><p>The QA tests and the verdict</p><span class="arrow-link">Read</span></a>
+</div>
+<h2>Sisu, the research agent</h2><div class="docgrid">
+<a class="brand-card doccard reveal" href="doc-970.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="14" r="8"/><path class="st" d="M10 34l3-9L29 9l6 6-16 16-9 3zM26 12l6 6M13 25l6 6"/></svg><span class="kind">Design document</span><p>Sisu built from DataBP&#x27;s agent: its persona, evidence and deployment</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-971.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><rect class="st" x="8" y="8" width="26" height="28" rx="3"/><path class="st" d="M13 16h4M13 23h4M13 30h4M21 16h8M21 23h8M21 30h8"/></svg><span class="kind">Test plan</span><p>Sisu&#x27;s paths and the test that proves each</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-972.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="31" cy="13" r="8"/><path class="st" d="M22 12c-4-3-9-3-14-2v24c5-1 10-1 14 2 4-3 9-3 14-2V10c-5-1-10-1-14 2zM22 12v24"/></svg><span class="kind">Implementation guide</span><p>Building and deploying Sisu, step by step</p><span class="arrow-link">Read</span></a>
+</div>
+<h2>This site</h2><div class="docgrid">
+<a class="brand-card doccard reveal" href="doc-963.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="14" r="8"/><path class="st" d="M10 34l3-9L29 9l6 6-16 16-9 3zM26 12l6 6M13 25l6 6"/></svg><span class="kind">Design document</span><p>The site, the dashboard and Sisu&#x27;s page</p><span class="arrow-link">Read</span></a>
+<a class="brand-card doccard reveal" href="doc-968.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><rect class="st" x="8" y="8" width="26" height="28" rx="3"/><path class="st" d="M13 16h4M13 23h4M13 30h4M21 16h8M21 23h8M21 30h8"/></svg><span class="kind">Test plan</span><p>The site&#x27;s checks</p><span class="arrow-link">Read</span></a>
+</div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

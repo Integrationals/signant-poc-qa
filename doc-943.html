@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source profile · The treatment outcomes · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Source profile · The treatment outcomes</h1><p class="lead">What the outcome columns hold, column by column.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The treatment outcomes: source profile. Built from Pilot, our knowledge base, knowledge 129 item 943, as of 2026-12-06 02:44 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Branch Data Profiling</h3>
+<p><em>Profiling</em> — <strong>Profile</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2348, Treatment outcomes; branch claude_ws/we-2348-treatment-outcomes</td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Profiling</em> (K#10 I#15)</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td><code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code></td>
+</tr>
+<tr>
+<td><strong>Template source</strong></td>
+<td>K#10 I#186 — updated 2026-11-16 04:41Z — SHA-256 8ccdd1550b1a74bb327f52900bf63c160a79440383ef77bd167f1053471a0e6f</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v2.1 - AGREED</strong> by Ray Serrano 2026-12-05 07:48 ET as v2; results P-13 to P-15 added on his answer of 2026-12-05 21:43 ET; written 2026-12-06 02:45Z</td>
+</tr>
+<tr>
+<td><strong>Source system</strong></td>
+<td>ImmPort: CoFAR6 (SDY1520, the peanut patch) and ASJ02 (SDY823, baminercept for Sjögren's syndrome)</td>
+</tr>
+<tr>
+<td><strong>Source location</strong></td>
+<td>SOURCE_LAND.IMMPORT: CF6_OFC_COFAR6, CF6_IGE_COFAR6, SPIT_R_ASJ02, ADMECH1_R_ASJ02; arms from ARM_2_SUBJECT_DR69 and ARM_OR_COHORT_DR69 for the acceptance numbers only</td>
+</tr>
+<tr>
+<td><strong>Profile date</strong></td>
+<td>2026-12-05</td>
+</tr>
+<tr>
+<td><strong>Profiler</strong></td>
+<td>Claude for Ray Serrano, with profiling/immport/column_stats.py of clinical-udm</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Incremental profiling (section 0 of the standard): new tables within an integrated source. Scope worked back from the dashboard: 19 columns of four tables, one view each: the peanut patch's outcome and reaction, Sjögren's's outcome and reaction. Every other column of the four tables, 155 of them, is in the inventory with its counts and a Defer verdict, unblocked when a dashboard view depends on it; the standard's own population section defers on the same ground, "until ... a business need justifies the effort".</td>
+</tr>
+<tr>
+<td><strong>Population</strong></td>
+<td>All rows of the four tables: 230 food challenges of 84 subjects; 3,962 antibody results of 85; 427 saliva tests of 52; 13,585 mechanistic results of 51</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Quality standard</h2>
+<p>This profile follows <em>Standard: Profiling</em> (K#10 I#15): field intent, value discipline, and population for every column, and a verdict of Integrate, Defer, or Reject for each, naming its check. It does not redefine the criteria.</p>
+<h2>2. Data profile</h2>
+<h3>Source ERD</h3>
+<p>Drawn first, before any column is profiled (section 6 of the standard): every source table in scope as it lands, in crow's-foot notation, with its real columns; a relationship solid only where a source declares it, otherwise dashed with its match rate counted in the data; an entity the sources imply but none sends drawn dashed. Stored as an svg block.</p>
+<p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="12">
+<rect x="10" y="10" width="230" height="110" fill="none" stroke="#555"/><text x="20" y="30" font-weight="bold">CF6_OFC_COFAR6</text><text x="20" y="50">ACCESSION (subject)</text><text x="20" y="66">OFCF6VIS (challenge visit)</text><text x="20" y="82">CHALRESU (result)</text><text x="20" y="98">DSESUCPR (protein eaten, g)</text>
+<rect x="10" y="190" width="230" height="130" fill="none" stroke="#555"/><text x="20" y="210" font-weight="bold">CF6_IGE_COFAR6</text><text x="20" y="230">ACCESSION (subject)</text><text x="20" y="246">VISNO (visit)</text><text x="20" y="262">IGEANTIG (antigen)</text><text x="20" y="278">IGEANTIB (antibody)</text><text x="20" y="294">IGERESL (result)</text><text x="20" y="310">IGEGTLT (above or below flag)</text>
+<rect x="520" y="10" width="230" height="110" fill="none" stroke="#555"/><text x="530" y="30" font-weight="bold">SPIT_R_ASJ02</text><text x="530" y="50">SUB_ORG_ACCESSION (subject)</text><text x="530" y="66">PHASE (visit)</text><text x="530" y="82">SPIT_15VOL (stimulated mL)</text><text x="530" y="98">SPIT_GO15TM, SPIT_END15TM</text>
+<rect x="520" y="190" width="230" height="110" fill="none" stroke="#555"/><text x="530" y="210" font-weight="bold">ADMECH1_R_ASJ02</text><text x="530" y="230">SUB_ORG_ACCESSION (subject)</text><text x="530" y="246">PHASE (visit)</text><text x="530" y="262">PARAMCD (marker)</text><text x="530" y="278">AVAL (value)</text>
+<rect x="290" y="125" width="180" height="70" fill="none" stroke="#555" stroke-dasharray="5,4"/><text x="300" y="145" font-weight="bold">Clinical trial subject</text><text x="300" y="163">integrated PARTY, its arm</text><text x="300" y="180">(dev, certified on QA)</text>
+<line x1="240" y1="65" x2="290" y2="150" stroke="#555" stroke-dasharray="5,4"/><text x="200" y="135">84 of 84</text>
+<line x1="240" y1="255" x2="290" y2="175" stroke="#555" stroke-dasharray="5,4"/><text x="210" y="180">85 of 85</text>
+<line x1="520" y1="65" x2="470" y2="150" stroke="#555" stroke-dasharray="5,4"/><text x="480" y="135">52 of 52</text>
+<line x1="520" y1="245" x2="470" y2="175" stroke="#555" stroke-dasharray="5,4"/><text x="480" y="185">51 of 51</text>
+</svg></p>
+<p>No source declares a relationship. Each table relates many-to-one to the clinical trial subject through its subject accession, dashed, with its match rate counted against the integrated subjects of dev (P-5): every subject matches.</p>
+<h3>2.0 Population context</h3>
+<p>The peanut patch trial screened 86 subjects and randomized 75, 25 to each arm (250 ug, 100 ug, placebo); the Sjögren's trial randomized 52, 33 to baminercept and 19 to placebo (integrated, WE-2297). Each outcome table is the trial's own case report form or analysis dataset, landed as text. The food challenge and antibody tables hold the screened subjects who reached their baseline visit (84 and 85 of 86); the saliva and mechanistic tables hold the randomized subjects (52 and 51 of 52).</p>
+<h3>2.1 Tables</h3>
+<p>One subsection per table. Each opens with its grain and, for a history, its freshness, volume trend, change rate, and disappearance; then one subsection per column with the analyses section 5 of the standard requires.</p>
+<h4>2.1.1 CF6_OFC_COFAR6, the oral food challenge</h4>
+<p>Grain: subject and challenge visit, 230 rows, 230 distinct, duplicates 0 (P-1). A one-time landing of a closed trial: no freshness, trend, change rate or disappearance apply. Sub-populations, by protocol segment and visit: A visit 1 baseline, 84 subjects; B visit 10 the 52-week challenge, 68; B visit 13 week 130, 41; C visit 13 crossover week 130, 18; C visit C10 crossover week 52, 19. The dashboard reads visits 1 and 10, segments A and B, where the dummy group is still on the dummy (P-11). 112 columns; 4 in scope, 108 deferred (section 6.2).</p>
+<h5>[IP address] ACCESSION</h5>
+<p>Dictionary: none. Field intent: controlled discrete, the ImmPort subject accession. Discipline: controlled discrete; clean, 230 of 230 an ImmPort subject accession.
+Populated 230 of 230; distinct 84. Top values: SUB204620: 4 (2%), SUB204626: 4 (2%), SUB204627: 4 (2%), SUB204639: 4 (2%), SUB204641: 4 (2%), SUB204643: 4 (2%), SUB204650: 4 (2%), SUB204653: 4 (2%).
+Verdict: Integrate, the subject of the challenge. Check: grain-unique with OFCF6VIS; relationship to the integrated subject, 84 of 84.</p>
+<h5>[IP address] OFCF6VIS</h5>
+<p>Dictionary: Visit number of challenge. Field intent: controlled discrete, the dictionary's visit code list. Discipline: controlled discrete; clean, 230 of 230 in the dictionary code list (1, 10, 13, C10 present).
+Populated 230 of 230; distinct 4. Top values: 1: 84 (37%), 10: 68 (30%), 13: 59 (26%), C10: 19 (8%).
+Verdict: Integrate, which challenge: baseline, week 52, week 130, crossover week 52. Check: vocabulary-exact against the dictionary code list.</p>
+<h5>[IP address] CHALRESU</h5>
+<p>Dictionary: Challenge results. Field intent: controlled discrete: 0 negative, 1 positive, a reaction to the active substance (dictionary). Discipline: controlled discrete; clean, 230 of 230 in {0, 1}.
+Populated 230 of 230; distinct 2. Top values: 1: 220 (96%), 0: 10 (4%).
+Verdict: Integrate, the challenge result: reacted or not. Check: vocabulary-exact {0, 1}; population bound 100%.</p>
+<h5>[IP address] DSESUCPR</h5>
+<p>Dictionary: Cum successful protein. Field intent: a measure, cumulative protein in grams. Discipline: numeric; parseable 230 of 230; values only the challenge dose steps.
+Distribution: populated 230 of 230; distinct 10; parseable 230 of 230; min 0, P10 0.004, P25 0.014, median 0.144, P75 0.444, P90 1.044, max 5.044; mean 0.367678, standard deviation 0.643743; zeros 6.
+Range plausibility: the ten values are the challenge's cumulative dose steps (0, 0.001, 0.004, 0.014, 0.044, 0.144, 0.444, 1.044, 2.044, 5.044 g), bucketing by design, not provider estimates; baseline at most 1.044 g, week 52 up to 5.044 g, the protocol's maxima. Zero semantics: a real condition, a reaction at the first dose (P-2, resolved). Sibling: DSESUCC holds the same doses as grams of peanut flour, about twice the protein; the success definition is in protein, so DSESUCPR is the one integrated.
+Verdict: Integrate, cumulative peanut protein eaten without reaction. Check: range bound: one of the ten dose steps, 0 to 5.044.</p>
+<h4>2.1.2 CF6_IGE_COFAR6, the antibody results</h4>
+<p>Grain: subject, visit, antigen and antibody, 3,962 rows, 3,962 distinct, duplicates 0 (P-1). Sub-populations: 11 antigen and antibody pairs, each a different measurement (P-12); the dashboard reads PEA with IGG4, peanut IgG4, at visits 01 and 10. 11 columns; 6 in scope, 5 deferred.</p>
+<h5>[IP address] ACCESSION</h5>
+<p>Dictionary: none. Field intent: controlled discrete, the subject accession. Discipline: controlled discrete; clean.
+Populated 3962 of 3962; distinct 85. Top values: SUB204639: 80 (2%), SUB204626: 74 (2%), SUB204627: 74 (2%), SUB204643: 74 (2%), SUB204654: 74 (2%), SUB204667: 74 (2%), SUB204699: 74 (2%), SUB204641: 71 (2%).
+Verdict: Integrate, the subject of the antibody test. Check: grain-unique with VISNO, IGEANTIG, IGEANTIB; relationship to the integrated subject, 85 of 85.</p>
+<h5>[IP address] VISNO</h5>
+<p>Dictionary: Visit Number. Field intent: controlled discrete, the visit numbering of the challenge visits; 01 baseline, 10 week 52. Discipline: controlled discrete; clean, the challenge visits numbering.
+Populated 3962 of 3962; distinct 13. Top values: 01: 935 (24%), 08: 630 (16%), 10: 617 (16%), 13: 387 (10%), 11: 290 (7%), 07: 213 (5%), C08: 182 (5%), C10: 180 (5%).
+Verdict: Integrate, the visit of the antibody test. Check: vocabulary-exact against the 13 visit codes present.</p>
+<h5>[IP address] IGEANTIG</h5>
+<p>Dictionary: Antigen. Field intent: controlled discrete: peanut, three peanut components, total, egg, milk. Discipline: controlled discrete; clean, 7 codes.
+Populated 3962 of 3962; distinct 7. Top values: PEA: 1082 (27%), PEA1: 722 (18%), PEA2: 722 (18%), PEA3: 721 (18%), TOT: 541 (14%), EGG: 87 (2%), MLK: 87 (2%).
+Verdict: Integrate, the antigen tested. Check: vocabulary-exact {PEA, PEA1, PEA2, PEA3, TOT, EGG, MLK}.</p>
+<h5>[IP address] IGEANTIB</h5>
+<p>Dictionary: Antibody. Field intent: controlled discrete: IgE, IgG4. Discipline: controlled discrete; clean, 2 codes.
+Populated 3962 of 3962; distinct 2. Top values: IGE: 2341 (59%), IGG4: 1621 (41%).
+Verdict: Integrate, the antibody measured. Check: vocabulary-exact {IGE, IGG4}.</p>
+<h5>[IP address] IGERESL</h5>
+<p>Dictionary: Assay Result. Field intent: a measure, the assay result in its units. Discipline: numeric; parseable 3,962 of 3,962; 89 below detection at -0.01 (P-6, resolved).
+Distribution: populated 3962 of 3962; distinct 1636; parseable 3962 of 3962; min -0.01, P10 0.06, P25 0.39, median 5.94, P75 87.4, P90 323.8, max 15966; mean 155.642, standard deviation 538.422; zeros 43.
+Range plausibility: per pair, peanut IgG4 0 to 59.8 (median 2.84); total IgE up to 15,966, sampled: subject SUB204627 at visits C13 and C12 (15,966; 7,703), SUB204673 at visits 01 to 12 (4,507 to 6,253): consistent within each subject, so real high levels, not entry errors. Zero semantics: 43 zeros across several pairs (peanut IgG4, egg, a peanut component) and 89 values of -0.01, all in the peanut component pairs; the -0.01 values are below detection (P-6, resolved); the zeros are reported results and are kept as zero.
+Verdict: Integrate, the antibody level, with a below-detection qualifier. Check: range bound at or above -0.01; below-detection count bound 89.</p>
+<h5>[IP address] IGEGTLT</h5>
+<p>Dictionary: Greater than less than. Field intent: a flag: the result is greater than the value reported. Discipline: controlled discrete; 6 of 3,962 populated, each 1, each beside a result of 100: the assay upper limit, the result greater than reported.
+Populated 6 of 3962; distinct 1. Top values: 1: 6 (100%).
+Sampled, all six: peanut and peanut-component IgE at visits 08, 13, C08 and C10, each reported as 100, the assay's upper limit. None on peanut IgG4, the dashboard's pair.
+Verdict: Integrate, an above-range qualifier on the antibody level. Check: vocabulary-exact {1}; each populated row has IGERESL = 100.</p>
+<h4>2.1.3 SPIT_R_ASJ02, the saliva test</h4>
+<p>Grain: subject and phase, 427 rows, 427 distinct, duplicates 0 (P-1). Sub-populations: phases 1000 screening (52) through 2048 week 48 (45) and 4000 termination (1); the dashboard reads 1000 and 2024. 17 columns; 5 in scope, 12 deferred.</p>
+<h5>[IP address] SUB_ORG_ACCESSION</h5>
+<p>Dictionary: none. Field intent: controlled discrete, the subject accession. Discipline: controlled discrete; clean.
+Populated 427 of 427; distinct 52. Top values: SUB169215: 9 (2%), SUB169217: 9 (2%), SUB169218: 9 (2%), SUB169220: 9 (2%), SUB169221: 9 (2%), SUB169222: 9 (2%), SUB169223: 9 (2%), SUB169224: 9 (2%).
+Verdict: Integrate, the subject of the saliva test. Check: grain-unique with PHASE; relationship to the integrated subject, 52 of 52.</p>
+<h5>[IP address] PHASE</h5>
+<p>Dictionary: none. Field intent: controlled discrete, the phase code: 1000 screening, 20ww week ww, 4000 termination. Discipline: controlled discrete; clean, 10 phase codes.
+Populated 427 of 427; distinct 10. Top values: 1000: 52 (12%), 2004: 51 (12%), 2008: 50 (12%), 2012: 49 (11%), 2018: 47 (11%), 2024: 45 (11%), 2048: 45 (11%), 2030: 44 (10%).
+Verdict: Integrate, the visit of the saliva test. Check: vocabulary-exact against the 10 phase codes present.</p>
+<h5>[IP address] SPIT_15VOL</h5>
+<p>Dictionary: Stimulated Volume. Field intent: a measure, stimulated saliva volume in mL. Discipline: numeric; parseable 427 of 427; 10 above the dictionary's 25 mL (P-7).
+Distribution: populated 427 of 427; distinct 303; parseable 427 of 427; min 0.18, P10 1.6, P25 2.775, median 5.303, P75 9.6995, P90 15.28, max 40.752; mean 7.16311, standard deviation 6.25675; zeros 0.
+Range plausibility: 10 values above the dictionary's expected 25 mL, sampled: 6 from one subject, SUB169260, at every phase (28.3 to 40.75 mL), a consistently high producer; the others single values of 26 to 29 (P-7).
+Verdict: Integrate, stimulated saliva volume. Check: range bound 0 to 41 mL.</p>
+<h5>[IP address] SPIT_GO15TM</h5>
+<p>Dictionary: Stimulated Flow Start Time. Field intent: a time of day as text "HH MM"; the date is absent by design (relative days only). Discipline: controlled form; 427 of 427 parse as hour and minute.
+Populated 427 of 427; distinct 232. Top values: 12 01: 9 (2%), 10 30: 7 (2%), 11 46: 7 (2%), 10 21: 6 (1%), 11 16: 6 (1%), 12 16: 6 (1%), 09 26: 5 (1%), 10 20: 5 (1%).
+Missing-value semantics: none missing. End minus start: 15 minutes for 422, 14 for 2, 16 for 3 (P-4).
+Verdict: Integrate, start of the stimulated collection. Check: end minus start within 14 to 16 minutes.</p>
+<h5>[IP address] SPIT_END15TM</h5>
+<p>Dictionary: Stimulated Flow Stop Time. Field intent: a time of day as text "HH MM". Discipline: controlled form; 427 of 427 parse.
+Populated 427 of 427; distinct 233. Top values: 12 16: 9 (2%), 10 45: 7 (2%), 12 01: 7 (2%), 10 36: 6 (1%), 11 31: 6 (1%), 12 31: 6 (1%), 09 41: 5 (1%), 10 07: 5 (1%).
+Verdict: Integrate, end of the stimulated collection. Check: as SPIT_GO15TM.</p>
+<h4>2.1.4 ADMECH1_R_ASJ02, the mechanistic results</h4>
+<p>Grain: subject, phase and marker, 13,585 rows, 13,585 distinct, duplicates 0 (P-1). An analysis dataset in the CDISC ADaM form: one row per subject, visit and parameter. Sub-populations: 77 markers in 6 categories, each its own measurement (B-cell 5,460 rows, ANA panel 4,393, T-cell 2,304, cytokine 840, anti-KLH 392, complement 196); AVAL is empty for 3,170 rows, all outside CXCL13. The dashboard reads CXCL13_PG_ML: 140 rows, all populated, at phases 2000 day 0 and 2024 week 24. Its sibling CXCL13_MFI is the same assay's raw fluorescence and is not integrated. 34 columns; 4 in scope, 30 deferred.</p>
+<h5>[IP address] SUB_ORG_ACCESSION</h5>
+<p>Dictionary: Subject accession. Field intent: controlled discrete, the subject accession. Discipline: controlled discrete; clean.
+Populated 13585 of 13585; distinct 51. Top values: SUB169221: 332 (2%), SUB169223: 332 (2%), SUB169224: 332 (2%), SUB169225: 332 (2%), SUB169227: 332 (2%), SUB169229: 332 (2%), SUB169230: 332 (2%), SUB169236: 332 (2%).
+Verdict: Integrate, the subject of the mechanistic test. Check: grain-unique with PHASE and PARAMCD; relationship to the integrated subject, 51 of 51.</p>
+<h5>[IP address] PHASE</h5>
+<p>Dictionary: Visit phase code. Field intent: controlled discrete, the phase code. Discipline: controlled discrete; clean, 7 phase codes.
+Populated 13585 of 13585; distinct 7. Top values: 2000: 3138 (23%), 2024: 2975 (22%), 2012: 2830 (21%), 2004: 2622 (19%), 2048: 1530 (11%), 2008: 470 (3%), 2018: 20 (0%).
+Verdict: Integrate, the visit of the mechanistic test. Check: vocabulary-exact against the 7 phase codes present.</p>
+<h5>[IP address] PARAMCD</h5>
+<p>Dictionary: Parameter code. Field intent: controlled discrete, the ADaM parameter code. Discipline: controlled discrete; clean, 77 marker codes; CXCL13_PG_ML the one in scope.
+Populated 13585 of 13585; distinct 77. Top values: [Bm2/CD21+]CXCR5+: 210 (2%), [Bm2/CD21-]CXCR5+: 210 (2%), [Bm2]CXCR5+CD21+: 210 (2%), [Bm2]CXCR5+CD21-: 210 (2%), [Bm2]CXCR5-CD21+: 210 (2%), [Bm2]CXCR5-CD21-: 210 (2%), [Bm5/CD21+]CXCR5+: 210 (2%), [Bm5/CD21-]CD11c+: 210 (2%).
+Verdict: Integrate, the marker measured; CXCL13 in pg/mL integrated. Check: vocabulary-exact: CXCL13_PG_ML present, 140 rows.</p>
+<h5>[IP address] AVAL</h5>
+<p>Dictionary: Analysis value. Field intent: a measure, the ADaM analysis value in the parameter's unit. Discipline: numeric; parseable 10,415 of 10,415 populated; CXCL13_PG_ML 140 of 140 populated, 22.17 to 1,370.49 pg/mL.
+Distribution: populated 10415 of 13585; distinct 7910; parseable 10415 of 10415; min 0, P10 0.2, P25 0.81353, median 12.052, P75 54.0062, P90 94.7681, max 160000; mean 652.367, standard deviation 8745.08; zeros 4.
+Range plausibility for CXCL13_PG_ML: 22.17 to 1,370.49 pg/mL, median 104.0, all 140 populated.
+Verdict: Integrate, the marker level; CXCL13 in pg/mL. Check: population bound for CXCL13_PG_ML 100%; range bound above 0.</p>
+<h3>2.2 Overlap with existing sources</h3>
+<p>Answered first from the repository: clinical-udm's sources (models/sources.yml) declare none of the four tables, and no staging model reads them (searched 2026-12-05 12:40Z); so none is in Harbor. The subject is integrated (WE-2297), and every subject of the four tables matches it (P-5); the arm comes from there, not from these tables' TRT01P, which is deferred.</p>
+<h3>2.3 Machine-assisted analyses</h3>
+<p>Per-column statistics by profiling/immport/column_stats.py of clinical-udm, run 2026-12-05 10:30Z, restricted to the 19 columns in scope; grains, subject matches, collection minutes and the acceptance numbers by queries kept with this profile's branch.</p>
+<h2>3. Profile results</h2>
+<p>Numbered P-1, P-2, ... in one series. An anomaly carries SOLUTION NEEDED and closes with RESOLVED, the resolver, the date, and the solution, in that order.</p>
+<p>P-1. Every table's grain holds: subject and visit for the challenge (230 of 230) and the saliva test (427 of 427); subject, visit, antigen and antibody for the antibody results (3,962 of 3,962); subject, phase and marker for the mechanistic results (13,585 of 13,585).</p>
+<p>P-2. The peanut patch's primary outcome reproduces the published one under one reading of the success definition. Treatment success at week 52 is passing a 5,044 mg protein challenge, or a tenfold or greater increase in the protein eaten without reaction (Jones et al., J Allergy Clin Immunol, PMC8609774). Counting every randomized subject, a subject with no week-52 challenge a failure: 250 ug 12 of 25, 100 ug 11 of 25, placebo 3 of 25; published 12 of 25, 11 of 24, 3 of 25. The reading: a baseline of no protein eaten is taken as the challenge's first dose, 1 mg (0.001 g), so tenfold is 10 mg. Read literally, any increase from zero is tenfold, and placebo subject SUB204626 (0 to 1 mg) becomes a fourth placebo success. SOLUTION NEEDED: the reading to adopt. RESOLVED, Ray Serrano, 2026-12-05, a start of no protein eaten counts as the first test dose, 1 mg (answer 1a). The published 100 ug denominator of 24 stays open as a note, not an anomaly: SUB204630 completed the trial with no week-52 challenge, the likeliest exclusion; the dashboard shows our 25.</p>
+<p>P-3. The peanut patch produced its intended reaction. Peanut-specific IgG4 from baseline to week 52, median fold change: 250 ug 10.97 (25 subjects), 100 ug 7.57 (22), placebo 1.27 (22).</p>
+<p>P-4. The 15-minute assumption holds for 422 of 427 saliva tests; 2 ran 14 minutes and 3 ran 16. The flow rate is the volume divided by the test's own minutes, as the trial's registration defines it (NCT01552681).</p>
+<p>P-5. Every subject in the four tables matches an integrated clinical trial subject of dev: 84 of 84, 85 of 85, 52 of 52, 51 of 51.</p>
+<p>P-6. 89 antibody results are -0.01, below the assay's detection. They are values the lab reported, not errors; whether a fold change uses them as reported is a design choice. SOLUTION NEEDED. RESOLVED, Ray Serrano, 2026-12-05, each keeps its recorded value with a below-detection qualifier, and the smallest measurable value is used when dividing (answer 2a).</p>
+<p>P-7. 10 stimulated volumes exceed the dictionary's expected 25 mL, up to 40.75; 6 of them from one subject, SUB169260, at every phase, a consistently high producer. Kept as reported; a question for the source in section 4.</p>
+<p>P-8. Sjögren's's primary outcome reproduces the published one. Among the 45 randomized subjects with a screening and a week-24 test, stimulated flow went from 0.453 to 0.451 mL/min on baminercept (28 subjects, mean change -0.002) and from 0.511 to 0.571 on placebo (17, +0.060); published, baseline-adjusted, -0.01 against 0.07, p = 0.332, no significant difference (St Clair et al., Arthritis &amp; Rheumatology 70:1470-1480).</p>
+<p>P-9. Baminercept produced its intended reaction. CXCL13 from day 0 to week 24, median: baminercept 163.9 to 70.2 pg/mL (29 subjects, median change -84.1), placebo 98.5 to 115.1 (14, +1.2). The published abstract reports CXCL13 significantly lowered.</p>
+<p>P-10. The acceptance numbers for the integration, each a query of this profile on the landed source: P-2 (12, 11 and 3 successes of 25), P-3 (the three median fold changes), P-8 (the two mean changes), P-9 (the two median changes).</p>
+<p>P-11. The food challenge holds five sub-populations by protocol segment and visit; after week 52 the dummy group crossed over to the real patch (segment C), so only visits 1 and 10 compare the real patch against the dummy.</p>
+<p>P-12. The antibody table holds 11 antigen and antibody pairs and the mechanistic table 77 markers, each its own measurement; the dashboard reads one of each, peanut IgG4 and CXCL13 in pg/mL. IGEGTLT flags 6 results greater than the assay's upper limit of 100, none on peanut IgG4.</p>
+<p>P-13. The antibody results' units, from the trial's paper (Jones et al., J Allergy Clin Immunol, PMC8609774): peanut IgE and IgG4 were measured on the ImmunoCAP 250, the lab system, and its Table I gives peanut IgE in kUA/L, peanut IgG4 in mg/L and total IgE in kU/L. Our visit 01 medians and ranges by arm reproduce that table for the placebo and 250 ug arms (peanut IgE 58.0 and 92.1; peanut IgG4 1.05 and 0.53; total IgE 360 and 472); the 100 ug arm's medians differ (91.4 against the paper's 84.6; 444 against 452), the paper counting 24 subjects there and the source 25. Query 24, read 2026-12-06 01:58Z. The source gives no unit for the other 8 antigen and antibody pairs.</p>
+<p>P-14. Of the 84 subjects of the challenge table, 75 have an arm and 9 have none. All 75 had an allergic reaction at the baseline challenge (CHALRESU 1 at visit 1) and 68 have a visit 10; none of the 9 had one, and none has a visit 10. Query 26, read 2026-12-06 02:43Z.</p>
+<p>P-15. The challenge table writes the first visit 1 and the antibody table writes it 01; SDY1520's planned visit table names both Visit 01, and SDY823's saliva and mechanistic tables share one PHASE numbering (queries 22 and 23, read 2026-12-05 23:00Z). At visits 1 and 10 the two peanut tables hold the same subject-visits but for 4: at visit 1, 84 in both and 1 in the antibody table only; at visit 10, 67 in both, 1 in the challenge table only and 2 in the antibody table only (query 21, read 2026-12-06 02:43Z).</p>
+<h2>4. Cleansing advice for source administration</h2>
+<p>For the source administration (ImmPort, and the trials' data centers):</p>
+<ol>
+<li>
+<p>Stimulated saliva volumes above the case report form's expected range. Problem: 10 values exceed 25 mL, the dictionary's high bound, 6 from one subject. Impact: a reader cannot tell a high producer from an entry error. Recommendation: widen the stated range, or flag reviewed values as confirmed.</p>
+</li>
+<li>
+<p>Antibody results below detection recorded as -0.01. Problem: a sentinel number stands in for a qualifier. Impact: averages and ratios are wrong unless every consumer knows the convention. Recommendation: report a below-detection flag beside the value, as IGEGTLT already does for results above the upper limit.</p>
+</li>
+</ol>
+<h2>5. Integration actions</h2>
+<p>The 19 columns in scope enter the integration design of this branch, with the Volume 2 health care model (open point O-1 of knowledge 129): each challenge, antibody result, saliva test and mechanistic result is a measurement made on a subject at a visit, as reaction or outcome. The acceptance numbers of P-10 become the integration's acceptance tests.</p>
+<h2>6. Verdict summary</h2>
+<p>Each verdict names its check. For a profile of the platform's own surfaces, the verdicts read as fitness: fit, fit under named conditions, unfit.</p>
+<h3>6.1 Integrate</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Concept</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CF6_OFC_COFAR6.ACCESSION</td>
+<td>the subject of the challenge</td>
+<td>grain-unique with OFCF6VIS; relationship to the integrated subject, 84 of 84</td>
+</tr>
+<tr>
+<td>CF6_OFC_COFAR6.OFCF6VIS</td>
+<td>which challenge: baseline, week 52, week 130, crossover week 52</td>
+<td>vocabulary-exact against the dictionary code list</td>
+</tr>
+<tr>
+<td>CF6_OFC_COFAR6.CHALRESU</td>
+<td>the challenge result: reacted or not</td>
+<td>vocabulary-exact {0, 1}; population bound 100%</td>
+</tr>
+<tr>
+<td>CF6_OFC_COFAR6.DSESUCPR</td>
+<td>cumulative peanut protein eaten without reaction</td>
+<td>range bound: one of the ten dose steps, 0 to 5.044</td>
+</tr>
+<tr>
+<td>CF6_IGE_COFAR6.ACCESSION</td>
+<td>the subject of the antibody test</td>
+<td>grain-unique with VISNO, IGEANTIG, IGEANTIB; relationship to the integrated subject, 85 of 85</td>
+</tr>
+<tr>
+<td>CF6_IGE_COFAR6.VISNO</td>
+<td>the visit of the antibody test</td>
+<td>vocabulary-exact against the 13 visit codes present</td>
+</tr>
+<tr>
+<td>CF6_IGE_COFAR6.IGEANTIG</td>
+<td>the antigen tested</td>
+<td>vocabulary-exact {PEA, PEA1, PEA2, PEA3, TOT, EGG, MLK}</td>
+</tr>
+<tr>
+<td>CF6_IGE_COFAR6.IGEANTIB</td>
+<td>the antibody measured</td>
+<td>vocabulary-exact {IGE, IGG4}</td>
+</tr>
+<tr>
+<td>CF6_IGE_COFAR6.IGERESL</td>
+<td>the antibody level, with a below-detection qualifier</td>
+<td>range bound at or above -0.01; below-detection count bound 89</td>
+</tr>
+<tr>
+<td>CF6_IGE_COFAR6.IGEGTLT</td>
+<td>an above-range qualifier on the antibody level</td>
+<td>vocabulary-exact {1}; each populated row has IGERESL = 100</td>
+</tr>
+<tr>
+<td>SPIT_R_ASJ02.SUB_ORG_ACCESSION</td>
+<td>the subject of the saliva test</td>
+<td>grain-unique with PHASE; relationship to the integrated subject, 52 of 52</td>
+</tr>
+<tr>
+<td>SPIT_R_ASJ02.PHASE</td>
+<td>the visit of the saliva test</td>
+<td>vocabulary-exact against the 10 phase codes present</td>
+</tr>
+<tr>
+<td>SPIT_R_ASJ02.SPIT_15VOL</td>
+<td>stimulated saliva volume</td>
+<td>range bound 0 to 41 mL</td>
+</tr>
+<tr>
+<td>SPIT_R_ASJ02.SPIT_GO15TM</td>
+<td>start of the stimulated collection</td>
+<td>end minus start within 14 to 16 minutes</td>
+</tr>
+<tr>
+<td>SPIT_R_ASJ02.SPIT_END15TM</td>
+<td>end of the stimulated collection</td>
+<td>as SPIT_GO15TM</td>
+</tr>
+<tr>
+<td>ADMECH1_R_ASJ02.SUB_ORG_ACCESSION</td>
+<td>the subject of the mechanistic test</td>
+<td>grain-unique with PHASE and PARAMCD; relationship to the integrated subject, 51 of 51</td>
+</tr>
+<tr>
+<td>ADMECH1_R_ASJ02.PHASE</td>
+<td>the visit of the mechanistic test</td>
+<td>vocabulary-exact against the 7 phase codes present</td>
+</tr>
+<tr>
+<td>ADMECH1_R_ASJ02.PARAMCD</td>
+<td>the marker measured; CXCL13 in pg/mL integrated</td>
+<td>vocabulary-exact: CXCL13_PG_ML present, 140 rows</td>
+</tr>
+<tr>
+<td>ADMECH1_R_ASJ02.AVAL</td>
+<td>the marker level; CXCL13 in pg/mL</td>
+<td>population bound for CXCL13_PG_ML 100%; range bound above 0</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.2 Defer</h3>
+<p>All 155 other columns of the four tables, each listed in the appendix with its counts. Unblocking condition, the same for each: a dashboard view depends on it. Check: population bound at profiling, printed per column.</p>
+<h3>6.3 Reject</h3>
+<p>None.</p>
+<h2>Appendix — Column inventory</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Column</th>
+<th>Populated</th>
+<th>%</th>
+<th>Distinct</th>
+<th>Field type</th>
+<th>Discipline tier</th>
+<th>Reversal risks</th>
+<th>Verdict</th>
+<th>Reason</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>CF6_OFC_COFAR6.ACCESSION</td>
+<td>230</td>
+<td>100.0</td>
+<td>84</td>
+<td>identifier</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the subject of the challenge</td>
+<td>grain-unique with OFCF6VIS; relationship to the integrated subject, 84 of 84</td>
+</tr>
+<tr>
+<td>2</td>
+<td>CF6_OFC_COFAR6.PROTSEG</td>
+<td>230</td>
+<td>100.0</td>
+<td>3</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Protocol Segment; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CF6_OFC_COFAR6.ANTIGEN</td>
+<td>230</td>
+<td>100.0</td>
+<td>1</td>
+<td>numeric; 3 to 3</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Antigen; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>4</td>
+<td>CF6_OFC_COFAR6.OFC_DATE</td>
+<td>230</td>
+<td>100.0</td>
+<td>111</td>
+<td>numeric; -31 to 1322</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Oral Food Challenge Date; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>5</td>
+<td>CF6_OFC_COFAR6.OFCF6VIS</td>
+<td>230</td>
+<td>100.0</td>
+<td>4</td>
+<td>code</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>which challenge: baseline, week 52, week 130, crossover week 52</td>
+<td>vocabulary-exact against the dictionary code list</td>
+</tr>
+<tr>
+<td>6</td>
+<td>CF6_OFC_COFAR6.OFPRFFLW</td>
+<td>227</td>
+<td>98.7</td>
+<td>43</td>
+<td>numeric; 79 to 131</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Peak Respiratory Flow; no dashboard view depends on it</td>
+<td>population bound at profiling: 227 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>7</td>
+<td>CF6_OFC_COFAR6.OFHALFLF</td>
+<td>230</td>
+<td>100.0</td>
+<td>1</td>
+<td>numeric; 1 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>No antihist for 5 half-lf; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>8</td>
+<td>CF6_OFC_COFAR6.OFCFINDT</td>
+<td>145</td>
+<td>63.0</td>
+<td>80</td>
+<td>numeric; 352 to 1326</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Date OFC finished; no dashboard view depends on it</td>
+<td>population bound at profiling: 145 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>9</td>
+<td>CF6_OFC_COFAR6.CHALRESU</td>
+<td>230</td>
+<td>100.0</td>
+<td>2</td>
+<td>code</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the challenge result: reacted or not</td>
+<td>vocabulary-exact {0, 1}; population bound 100%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>CF6_OFC_COFAR6.OFINCHAL</td>
+<td>230</td>
+<td>100.0</td>
+<td>2</td>
+<td>numeric; 1 to 2</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Initial challenge; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>11</td>
+<td>CF6_OFC_COFAR6.OFPRURSH</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Confluent pruritic rash; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>12</td>
+<td>CF6_OFC_COFAR6.OFPPRURS</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo pruritic rash; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>13</td>
+<td>CF6_OFC_COFAR6.OFWHEEZ</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Wheezing; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>14</td>
+<td>CF6_OFC_COFAR6.OFPWHEEZ</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo wheezing; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>15</td>
+<td>CF6_OFC_COFAR6.OFINASPK</td>
+<td>226</td>
+<td>98.3</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Inability to speak; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>16</td>
+<td>CF6_OFC_COFAR6.OFPINSPK</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo inability speak; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>17</td>
+<td>CF6_OFC_COFAR6.OFSTRIDR</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Stridor; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>18</td>
+<td>CF6_OFC_COFAR6.OFPSTRDR</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo stridor; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>19</td>
+<td>CF6_OFC_COFAR6.OFDYSPH</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Dysphonia; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>20</td>
+<td>CF6_OFC_COFAR6.OFPDYSPH</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo dysphonia; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>21</td>
+<td>CF6_OFC_COFAR6.OFAPHON</td>
+<td>226</td>
+<td>98.3</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Aphonia; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>22</td>
+<td>CF6_OFC_COFAR6.OFPAPHON</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo aphonia; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>23</td>
+<td>CF6_OFC_COFAR6.OFGE3LES</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>GE 3 urticarial lesions; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>24</td>
+<td>CF6_OFC_COFAR6.OFPGE3LS</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo GE 3 urtic lesion; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>25</td>
+<td>CF6_OFC_COFAR6.OFGE1ANG</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>GE 1 site of angioedema; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>26</td>
+<td>CF6_OFC_COFAR6.OFPGE1AN</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo GE 1 angioedema; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>27</td>
+<td>CF6_OFC_COFAR6.OFGE2VOM</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>GE 2 episodes vomiting; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>28</td>
+<td>CF6_OFC_COFAR6.OFPGE2VM</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo GE 2 ep vomiting; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>29</td>
+<td>CF6_OFC_COFAR6.OFHYPOT</td>
+<td>226</td>
+<td>98.3</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Hypotension; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>30</td>
+<td>CF6_OFC_COFAR6.OFPHYPOT</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo hypotension; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>31</td>
+<td>CF6_OFC_COFAR6.OFSVRABD</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Evidence severe abd pain; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>32</td>
+<td>CF6_OFC_COFAR6.OFPABPN</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo severe abd pain; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>33</td>
+<td>CF6_OFC_COFAR6.OF1TO2LE</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>1-2 urticarial lesions; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>34</td>
+<td>CF6_OFC_COFAR6.OFP1T2LE</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo 1-2 urtic lesions; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>35</td>
+<td>CF6_OFC_COFAR6.OFVOMIT</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Single episode vomiting; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>36</td>
+<td>CF6_OFC_COFAR6.OFPVOMIT</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo 1 episode vomitin; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>37</td>
+<td>CF6_OFC_COFAR6.OFDIARRH</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Diarrhea; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>38</td>
+<td>CF6_OFC_COFAR6.OFPDIARR</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo diarrhea; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>39</td>
+<td>CF6_OFC_COFAR6.OFDSTRSS</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Notably distressed; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>40</td>
+<td>CF6_OFC_COFAR6.OFPDSTRS</td>
+<td>6</td>
+<td>2.6</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo notably distress; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>41</td>
+<td>CF6_OFC_COFAR6.OFDRYCGH</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Dry hacking cough; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>42</td>
+<td>CF6_OFC_COFAR6.OFPDRCGH</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo dry cough; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>43</td>
+<td>CF6_OFC_COFAR6.OFTHRTTG</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Throat tightness; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>44</td>
+<td>CF6_OFC_COFAR6.OFPTHRT</td>
+<td>6</td>
+<td>2.6</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo throat tightness; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>45</td>
+<td>CF6_OFC_COFAR6.OFRUBNSE</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Rubbing nose or eyes; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>46</td>
+<td>CF6_OFC_COFAR6.OFPRBNSE</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo rubbing nose; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>47</td>
+<td>CF6_OFC_COFAR6.OFRHINOR</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Persistent rhinorrhea; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>48</td>
+<td>CF6_OFC_COFAR6.OFPRHINR</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo rhinorrhea; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>49</td>
+<td>CF6_OFC_COFAR6.OFSCRTCH</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Continuous scratching; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>50</td>
+<td>CF6_OFC_COFAR6.OFPSCRTH</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo cont scratching; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>51</td>
+<td>CF6_OFC_COFAR6.OFCHAFFT</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Change in affect; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>52</td>
+<td>CF6_OFC_COFAR6.OFPCHAFF</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo change affect; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>53</td>
+<td>CF6_OFC_COFAR6.OFOTHSTP</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Other safety stop; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>54</td>
+<td>CF6_OFC_COFAR6.OFPOTSTP</td>
+<td>6</td>
+<td>2.6</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo safety stop; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>55</td>
+<td>CF6_OFC_COFAR6.OFOSTPSP</td>
+<td>70</td>
+<td>30.4</td>
+<td>67</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Other stop specify; no dashboard view depends on it</td>
+<td>population bound at profiling: 70 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>56</td>
+<td>CF6_OFC_COFAR6.OFPOSTPS</td>
+<td>4</td>
+<td>1.7</td>
+<td>4</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo oth stop specify; no dashboard view depends on it</td>
+<td>population bound at profiling: 4 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>57</td>
+<td>CF6_OFC_COFAR6.EXPSYMPO</td>
+<td>230</td>
+<td>100.0</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Participant exp symptoms; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>58</td>
+<td>CF6_OFC_COFAR6.OFPCTPRO</td>
+<td>230</td>
+<td>100.0</td>
+<td>1</td>
+<td>numeric; 50 to 50</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Percent protein active; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>59</td>
+<td>CF6_OFC_COFAR6.DSESUCPR</td>
+<td>230</td>
+<td>100.0</td>
+<td>10</td>
+<td>measure, grams of protein</td>
+<td>numeric</td>
+<td>zero start (P-2)</td>
+<td>Integrate</td>
+<td>cumulative peanut protein eaten without reaction</td>
+<td>range bound: one of the ten dose steps, 0 to 5.044</td>
+</tr>
+<tr>
+<td>60</td>
+<td>CF6_OFC_COFAR6.DSE1SYPR</td>
+<td>226</td>
+<td>98.3</td>
+<td>16</td>
+<td>numeric; 0.001 to 5.044</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Cumul first symp protein; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>61</td>
+<td>CF6_OFC_COFAR6.DSELSTPR</td>
+<td>230</td>
+<td>100.0</td>
+<td>19</td>
+<td>numeric; 0.001 to 5.044</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Cumul dose term protein; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>62</td>
+<td>CF6_OFC_COFAR6.OFRPTDOS</td>
+<td>230</td>
+<td>100.0</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Repeated active dose givn; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>63</td>
+<td>CF6_OFC_COFAR6.OFRPTDS1</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 0.002 to 0.002</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Reptd active dose 1 powdr; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>64</td>
+<td>CF6_OFC_COFAR6.OFRPD1PR</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 0.001 to 0.001</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Reptd active dose 1 protn; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>65</td>
+<td>CF6_OFC_COFAR6.OFRPTDS2</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Reptd active dose 2 powdr; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>66</td>
+<td>CF6_OFC_COFAR6.OFRPD2PR</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Reptd active dose 2 protn; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>67</td>
+<td>CF6_OFC_COFAR6.DSESUCC</td>
+<td>230</td>
+<td>100.0</td>
+<td>11</td>
+<td>numeric; 0 to 10.088</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Dose cum success consumed; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>68</td>
+<td>CF6_OFC_COFAR6.DSE1SYMP</td>
+<td>226</td>
+<td>98.3</td>
+<td>17</td>
+<td>numeric; 0.001 to 10.088</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Cum. dose first symptom; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>69</td>
+<td>CF6_OFC_COFAR6.DSELSTSY</td>
+<td>230</td>
+<td>100.0</td>
+<td>20</td>
+<td>numeric; 0.001 to 10.088</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Cumulative dose; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>70</td>
+<td>CF6_OFC_COFAR6.OFMEDGVN</td>
+<td>230</td>
+<td>100.0</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Medications given; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>71</td>
+<td>CF6_OFC_COFAR6.OFEPIPEN</td>
+<td>219</td>
+<td>95.2</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Epinephrine; no dashboard view depends on it</td>
+<td>population bound at profiling: 219 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>72</td>
+<td>CF6_OFC_COFAR6.OFEPIDOS</td>
+<td>135</td>
+<td>58.7</td>
+<td>2</td>
+<td>numeric; 1 to 2</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Epinephrine doses given; no dashboard view depends on it</td>
+<td>population bound at profiling: 135 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>73</td>
+<td>CF6_OFC_COFAR6.OFANTHIS</td>
+<td>219</td>
+<td>95.2</td>
+<td>3</td>
+<td>numeric; 0 to 9</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Antihistamines; no dashboard view depends on it</td>
+<td>population bound at profiling: 219 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>74</td>
+<td>CF6_OFC_COFAR6.OFANTDOS</td>
+<td>211</td>
+<td>91.7</td>
+<td>3</td>
+<td>numeric; 1 to 3</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Antihistamines doses give; no dashboard view depends on it</td>
+<td>population bound at profiling: 211 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>75</td>
+<td>CF6_OFC_COFAR6.OFSTERIV</td>
+<td>219</td>
+<td>95.2</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Steriods IV or oral; no dashboard view depends on it</td>
+<td>population bound at profiling: 219 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>76</td>
+<td>CF6_OFC_COFAR6.OFISTDOS</td>
+<td>45</td>
+<td>19.6</td>
+<td>2</td>
+<td>numeric; 1 to 2</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>IV steroids doses given; no dashboard view depends on it</td>
+<td>population bound at profiling: 45 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>77</td>
+<td>CF6_OFC_COFAR6.OFSTERTP</td>
+<td>219</td>
+<td>95.2</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Steriods topical; no dashboard view depends on it</td>
+<td>population bound at profiling: 219 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>78</td>
+<td>CF6_OFC_COFAR6.OFTSTDOS</td>
+<td>8</td>
+<td>3.5</td>
+<td>1</td>
+<td>numeric; 1 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Topical steroids dose giv; no dashboard view depends on it</td>
+<td>population bound at profiling: 8 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>79</td>
+<td>CF6_OFC_COFAR6.OFBETAA</td>
+<td>219</td>
+<td>95.2</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Beta-Agonists; no dashboard view depends on it</td>
+<td>population bound at profiling: 219 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>80</td>
+<td>CF6_OFC_COFAR6.OFBETDOS</td>
+<td>6</td>
+<td>2.6</td>
+<td>1</td>
+<td>numeric; 1 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Beta-agonists doses given; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>81</td>
+<td>CF6_OFC_COFAR6.OFIVFLD</td>
+<td>219</td>
+<td>95.2</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>IV-fluids; no dashboard view depends on it</td>
+<td>population bound at profiling: 219 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>82</td>
+<td>CF6_OFC_COFAR6.OFIVFDOS</td>
+<td>9</td>
+<td>3.9</td>
+<td>2</td>
+<td>numeric; 1 to 2</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>IV fluids doses given; no dashboard view depends on it</td>
+<td>population bound at profiling: 9 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>83</td>
+<td>CF6_OFC_COFAR6.OFOTMED</td>
+<td>219</td>
+<td>95.2</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Other medication; no dashboard view depends on it</td>
+<td>population bound at profiling: 219 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>84</td>
+<td>CF6_OFC_COFAR6.OFOTMDOS</td>
+<td>24</td>
+<td>10.4</td>
+<td>2</td>
+<td>numeric; 1 to 2</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Other meds doses given; no dashboard view depends on it</td>
+<td>population bound at profiling: 24 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>85</td>
+<td>CF6_OFC_COFAR6.SPOFOTME</td>
+<td>24</td>
+<td>10.4</td>
+<td>17</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Specify other medications; no dashboard view depends on it</td>
+<td>population bound at profiling: 24 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>86</td>
+<td>CF6_OFC_COFAR6.PEXPSYMP</td>
+<td>229</td>
+<td>99.6</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo exper symptoms; no dashboard view depends on it</td>
+<td>population bound at profiling: 229 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>87</td>
+<td>CF6_OFC_COFAR6.PDSSUCC</td>
+<td>229</td>
+<td>99.6</td>
+<td>2</td>
+<td>numeric; 2.088 to 10.088</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo cum success consu; no dashboard view depends on it</td>
+<td>population bound at profiling: 229 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>88</td>
+<td>CF6_OFC_COFAR6.PDS1SYMP</td>
+<td>6</td>
+<td>2.6</td>
+<td>5</td>
+<td>numeric; 0.002 to 10.088</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo cum dose 1st symp; no dashboard view depends on it</td>
+<td>population bound at profiling: 6 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>89</td>
+<td>CF6_OFC_COFAR6.PDSLSTSY</td>
+<td>229</td>
+<td>99.6</td>
+<td>2</td>
+<td>numeric; 2.088 to 10.088</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo cum dose terminat; no dashboard view depends on it</td>
+<td>population bound at profiling: 229 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>90</td>
+<td>CF6_OFC_COFAR6.OFPMEDGV</td>
+<td>229</td>
+<td>99.6</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo meds given; no dashboard view depends on it</td>
+<td>population bound at profiling: 229 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>91</td>
+<td>CF6_OFC_COFAR6.OFPEPIPN</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo epinephrine; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>92</td>
+<td>CF6_OFC_COFAR6.OFPEPIDS</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo epinephrine dose; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>93</td>
+<td>CF6_OFC_COFAR6.OFPANTIH</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo antihistamines; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>94</td>
+<td>CF6_OFC_COFAR6.OFPANTDS</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo antihistamin dose; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>95</td>
+<td>CF6_OFC_COFAR6.OFPSTERI</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo steroids IV oral; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>96</td>
+<td>CF6_OFC_COFAR6.OFPISTDS</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo steroid IV dose; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>97</td>
+<td>CF6_OFC_COFAR6.OFPSTERT</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo steroids topical; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>98</td>
+<td>CF6_OFC_COFAR6.OFPTSTDS</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo steroid top dose; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>99</td>
+<td>CF6_OFC_COFAR6.OFPBETA</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 1 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo beta agonist; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>100</td>
+<td>CF6_OFC_COFAR6.OFPBETDS</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 1 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo beta agonist dose; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>101</td>
+<td>CF6_OFC_COFAR6.OFPIVFL</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo IV fluids; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>102</td>
+<td>CF6_OFC_COFAR6.OFPIVFDS</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo IV fluid dose; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>103</td>
+<td>CF6_OFC_COFAR6.OFPOTMD</td>
+<td>1</td>
+<td>0.4</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo other medications; no dashboard view depends on it</td>
+<td>population bound at profiling: 1 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>104</td>
+<td>CF6_OFC_COFAR6.OFPOTMDS</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo other meds dose; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>105</td>
+<td>CF6_OFC_COFAR6.PSPOFOTM</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Placebo specify other med; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>106</td>
+<td>CF6_OFC_COFAR6.OFMEALGV</td>
+<td>230</td>
+<td>100.0</td>
+<td>3</td>
+<td>numeric; 1 to 3</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Meal size portion given; no dashboard view depends on it</td>
+<td>population bound at profiling: 230 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>107</td>
+<td>CF6_OFC_COFAR6.OFMEALSP</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Meal symptoms treatment; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>108</td>
+<td>CF6_OFC_COFAR6.OFREARES</td>
+<td>226</td>
+<td>98.3</td>
+<td>2</td>
+<td>numeric; 0 to 1</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Reaction resolved; no dashboard view depends on it</td>
+<td>population bound at profiling: 226 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>109</td>
+<td>CF6_OFC_COFAR6.OFCHDHOS</td>
+<td>2</td>
+<td>0.9</td>
+<td>1</td>
+<td>numeric; 0 to 0</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Participant hospitalized; no dashboard view depends on it</td>
+<td>population bound at profiling: 2 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>110</td>
+<td>CF6_OFC_COFAR6.OFDAYHOS</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Days hospitalized; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>111</td>
+<td>CF6_OFC_COFAR6.OFCHDICU</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Admitted to ICU; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>112</td>
+<td>CF6_OFC_COFAR6.OFCCOMM</td>
+<td>69</td>
+<td>30.0</td>
+<td>59</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Comments; no dashboard view depends on it</td>
+<td>population bound at profiling: 69 of 230; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>113</td>
+<td>CF6_IGE_COFAR6.ACCESSION</td>
+<td>3962</td>
+<td>100.0</td>
+<td>85</td>
+<td>identifier</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the subject of the antibody test</td>
+<td>grain-unique with VISNO, IGEANTIG, IGEANTIB; relationship to the integrated subject, 85 of 85</td>
+</tr>
+<tr>
+<td>114</td>
+<td>CF6_IGE_COFAR6.PROTSEG</td>
+<td>3962</td>
+<td>100.0</td>
+<td>3</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Protocol Segment; no dashboard view depends on it</td>
+<td>population bound at profiling: 3962 of 3962; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>115</td>
+<td>CF6_IGE_COFAR6.VISNO</td>
+<td>3962</td>
+<td>100.0</td>
+<td>13</td>
+<td>code</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the visit of the antibody test</td>
+<td>vocabulary-exact against the 13 visit codes present</td>
+</tr>
+<tr>
+<td>116</td>
+<td>CF6_IGE_COFAR6.LABSITE</td>
+<td>3962</td>
+<td>100.0</td>
+<td>1</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>no dictionary entry; no dashboard view depends on it</td>
+<td>population bound at profiling: 3962 of 3962; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>117</td>
+<td>CF6_IGE_COFAR6.IGEANTIG</td>
+<td>3962</td>
+<td>100.0</td>
+<td>7</td>
+<td>code</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the antigen tested</td>
+<td>vocabulary-exact {PEA, PEA1, PEA2, PEA3, TOT, EGG, MLK}</td>
+</tr>
+<tr>
+<td>118</td>
+<td>CF6_IGE_COFAR6.IGEANTIB</td>
+<td>3962</td>
+<td>100.0</td>
+<td>2</td>
+<td>code</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the antibody measured</td>
+<td>vocabulary-exact {IGE, IGG4}</td>
+</tr>
+<tr>
+<td>119</td>
+<td>CF6_IGE_COFAR6.IGEFCODE</td>
+<td>3962</td>
+<td>100.0</td>
+<td>7</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>F code of antigen; no dashboard view depends on it</td>
+<td>population bound at profiling: 3962 of 3962; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>120</td>
+<td>CF6_IGE_COFAR6.IGEDATE</td>
+<td>3962</td>
+<td>100.0</td>
+<td>572</td>
+<td>numeric; 9 to 1761</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Assay date; no dashboard view depends on it</td>
+<td>population bound at profiling: 3962 of 3962; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>121</td>
+<td>CF6_IGE_COFAR6.IGEGTLT</td>
+<td>6</td>
+<td>0.2</td>
+<td>1</td>
+<td>flag</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>an above-range qualifier on the antibody level</td>
+<td>vocabulary-exact {1}; each populated row has IGERESL = 100</td>
+</tr>
+<tr>
+<td>122</td>
+<td>CF6_IGE_COFAR6.IGERESL</td>
+<td>3962</td>
+<td>100.0</td>
+<td>1636</td>
+<td>measure, assay units</td>
+<td>numeric</td>
+<td>below detection (P-6)</td>
+<td>Integrate</td>
+<td>the antibody level, with a below-detection qualifier</td>
+<td>range bound at or above -0.01; below-detection count bound 89</td>
+</tr>
+<tr>
+<td>123</td>
+<td>CF6_IGE_COFAR6.IGCOMM</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Comments; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 3962; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>124</td>
+<td>SPIT_R_ASJ02.SUB_ORG_ACCESSION</td>
+<td>427</td>
+<td>100.0</td>
+<td>52</td>
+<td>identifier</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the subject of the saliva test</td>
+<td>grain-unique with PHASE; relationship to the integrated subject, 52 of 52</td>
+</tr>
+<tr>
+<td>125</td>
+<td>SPIT_R_ASJ02.PHASE</td>
+<td>427</td>
+<td>100.0</td>
+<td>10</td>
+<td>code</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the visit of the saliva test</td>
+<td>vocabulary-exact against the 10 phase codes present</td>
+</tr>
+<tr>
+<td>126</td>
+<td>SPIT_R_ASJ02.SAFFL</td>
+<td>427</td>
+<td>100.0</td>
+<td>1</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>no dictionary entry; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>127</td>
+<td>SPIT_R_ASJ02.TRT01P</td>
+<td>427</td>
+<td>100.0</td>
+<td>2</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>no dictionary entry; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>128</td>
+<td>SPIT_R_ASJ02.SCFAILFL</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>no dictionary entry; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>129</td>
+<td>SPIT_R_ASJ02.SPIT_PILOTM</td>
+<td>427</td>
+<td>100.0</td>
+<td>224</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Time Pilocarpine Given; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>130</td>
+<td>SPIT_R_ASJ02.SPIT_GO15TM</td>
+<td>427</td>
+<td>100.0</td>
+<td>232</td>
+<td>time of day, text "HH MM"</td>
+<td>controlled form</td>
+<td>none</td>
+<td>Integrate</td>
+<td>start of the stimulated collection</td>
+<td>end minus start within 14 to 16 minutes</td>
+</tr>
+<tr>
+<td>131</td>
+<td>SPIT_R_ASJ02.SPIT_END15TM</td>
+<td>427</td>
+<td>100.0</td>
+<td>233</td>
+<td>time of day, text "HH MM"</td>
+<td>controlled form</td>
+<td>none</td>
+<td>Integrate</td>
+<td>end of the stimulated collection</td>
+<td>as SPIT_GO15TM</td>
+</tr>
+<tr>
+<td>132</td>
+<td>SPIT_R_ASJ02.SPIT_15VOL</td>
+<td>427</td>
+<td>100.0</td>
+<td>303</td>
+<td>measure, mL</td>
+<td>numeric</td>
+<td>above the dictionary range (P-7)</td>
+<td>Integrate</td>
+<td>stimulated saliva volume</td>
+<td>range bound 0 to 41 mL</td>
+</tr>
+<tr>
+<td>133</td>
+<td>SPIT_R_ASJ02.SPIT_15VOL_RAW</td>
+<td>427</td>
+<td>100.0</td>
+<td>303</td>
+<td>numeric; 0.18 to 40.752</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>no dictionary entry; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>134</td>
+<td>SPIT_R_ASJ02.SPIT_UNGOTM</td>
+<td>427</td>
+<td>100.0</td>
+<td>204</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Unstimulated Flow Start Time; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>135</td>
+<td>SPIT_R_ASJ02.SPIT_UNENDTM</td>
+<td>427</td>
+<td>100.0</td>
+<td>201</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Unstimulated Flow Stop Time; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>136</td>
+<td>SPIT_R_ASJ02.SPIT_UNVOL</td>
+<td>427</td>
+<td>100.0</td>
+<td>229</td>
+<td>numeric; 0 to 18.8</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Unstimulated Volume; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>137</td>
+<td>SPIT_R_ASJ02.SPIT_UNVOL_RAW</td>
+<td>427</td>
+<td>100.0</td>
+<td>229</td>
+<td>numeric; 0 to 18.8</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>no dictionary entry; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>138</td>
+<td>SPIT_R_ASJ02.SPIT_DRGHELD</td>
+<td>427</td>
+<td>100.0</td>
+<td>2</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Has the subject taken any secretagogue (pilocarpine or cevimeline) within 48 hours prior to this assessment?; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>139</td>
+<td>SPIT_R_ASJ02.SPIT_MOUTH</td>
+<td>427</td>
+<td>100.0</td>
+<td>1</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Did the subject take anything by mouth within 60 minutes prior to this assessment?; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>140</td>
+<td>SPIT_R_ASJ02.SPIT_ASMTDY</td>
+<td>427</td>
+<td>100.0</td>
+<td>119</td>
+<td>numeric; -382 to 370</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>no dictionary entry; no dashboard view depends on it</td>
+<td>population bound at profiling: 427 of 427; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>141</td>
+<td>ADMECH1_R_ASJ02.SUB_ORG_ACCESSION</td>
+<td>13585</td>
+<td>100.0</td>
+<td>51</td>
+<td>identifier</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the subject of the mechanistic test</td>
+<td>grain-unique with PHASE and PARAMCD; relationship to the integrated subject, 51 of 51</td>
+</tr>
+<tr>
+<td>142</td>
+<td>ADMECH1_R_ASJ02.SAFFL</td>
+<td>13585</td>
+<td>100.0</td>
+<td>1</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Safety population flag; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>143</td>
+<td>ADMECH1_R_ASJ02.TRT01P</td>
+<td>13585</td>
+<td>100.0</td>
+<td>2</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Planned treatment; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>144</td>
+<td>ADMECH1_R_ASJ02.SCFAILFL</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>empty</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Screen failure flag; no dashboard view depends on it</td>
+<td>population bound at profiling: 0 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>145</td>
+<td>ADMECH1_R_ASJ02.STUDYID</td>
+<td>13585</td>
+<td>100.0</td>
+<td>1</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Study identifier; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>146</td>
+<td>ADMECH1_R_ASJ02.CYTOCLUS</td>
+<td>13585</td>
+<td>100.0</td>
+<td>4</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Cytokine cluster; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>147</td>
+<td>ADMECH1_R_ASJ02.BL_SSAB</td>
+<td>13585</td>
+<td>100.0</td>
+<td>2</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline SS-A antibody; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>148</td>
+<td>ADMECH1_R_ASJ02.BL_HYDRO</td>
+<td>13585</td>
+<td>100.0</td>
+<td>2</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline hydroxychloroquine use; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>149</td>
+<td>ADMECH1_R_ASJ02.BL_PRED</td>
+<td>13585</td>
+<td>100.0</td>
+<td>2</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline prednisone use; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>150</td>
+<td>ADMECH1_R_ASJ02.BL_CHOLI</td>
+<td>13585</td>
+<td>100.0</td>
+<td>2</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline cholinergic agonist use; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>151</td>
+<td>ADMECH1_R_ASJ02.BL_IGG</td>
+<td>13585</td>
+<td>100.0</td>
+<td>47</td>
+<td>numeric; 440 to 2690</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline IgG; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>152</td>
+<td>ADMECH1_R_ASJ02.BL_VPHY</td>
+<td>13585</td>
+<td>100.0</td>
+<td>41</td>
+<td>numeric; 2 to 80</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline physician assessment; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>153</td>
+<td>ADMECH1_R_ASJ02.BL_VPAT</td>
+<td>13585</td>
+<td>100.0</td>
+<td>34</td>
+<td>numeric; 18 to 100</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline patient assessment; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>154</td>
+<td>ADMECH1_R_ASJ02.PHASE</td>
+<td>13585</td>
+<td>100.0</td>
+<td>7</td>
+<td>code</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the visit of the mechanistic test</td>
+<td>vocabulary-exact against the 7 phase codes present</td>
+</tr>
+<tr>
+<td>155</td>
+<td>ADMECH1_R_ASJ02.ADY</td>
+<td>13543</td>
+<td>99.7</td>
+<td>84</td>
+<td>numeric; -338 to 357</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis relative day; no dashboard view depends on it</td>
+<td>population bound at profiling: 13543 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>156</td>
+<td>ADMECH1_R_ASJ02.AVISIT</td>
+<td>13585</td>
+<td>100.0</td>
+<td>7</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis visit; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>157</td>
+<td>ADMECH1_R_ASJ02.AVISITAS</td>
+<td>13585</td>
+<td>100.0</td>
+<td>7</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis visit, as scheduled; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>158</td>
+<td>ADMECH1_R_ASJ02.PHASEAS</td>
+<td>13585</td>
+<td>100.0</td>
+<td>7</td>
+<td>numeric; 2000 to 2048</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Phase, as scheduled; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>159</td>
+<td>ADMECH1_R_ASJ02.PARAMCD</td>
+<td>13585</td>
+<td>100.0</td>
+<td>77</td>
+<td>code</td>
+<td>controlled discrete</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the marker measured; CXCL13 in pg/mL integrated</td>
+<td>vocabulary-exact: CXCL13_PG_ML present, 140 rows</td>
+</tr>
+<tr>
+<td>160</td>
+<td>ADMECH1_R_ASJ02.PARAM</td>
+<td>13585</td>
+<td>100.0</td>
+<td>77</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Parameter name; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>161</td>
+<td>ADMECH1_R_ASJ02.PARAMN</td>
+<td>13585</td>
+<td>100.0</td>
+<td>77</td>
+<td>numeric; 1 to 73</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Parameter number; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>162</td>
+<td>ADMECH1_R_ASJ02.PARCAT1</td>
+<td>13585</td>
+<td>100.0</td>
+<td>6</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Parameter category; no dashboard view depends on it</td>
+<td>population bound at profiling: 13585 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>163</td>
+<td>ADMECH1_R_ASJ02.AVAL</td>
+<td>10415</td>
+<td>76.7</td>
+<td>7910</td>
+<td>measure, the marker's unit</td>
+<td>numeric</td>
+<td>none</td>
+<td>Integrate</td>
+<td>the marker level; CXCL13 in pg/mL</td>
+<td>population bound for CXCL13_PG_ML 100%; range bound above 0</td>
+</tr>
+<tr>
+<td>164</td>
+<td>ADMECH1_R_ASJ02.AVAL1</td>
+<td>837</td>
+<td>6.2</td>
+<td>256</td>
+<td>numeric; 0.001 to 1692.66</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis value 1; no dashboard view depends on it</td>
+<td>population bound at profiling: 837 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>165</td>
+<td>ADMECH1_R_ASJ02.AVAL2</td>
+<td>210</td>
+<td>1.5</td>
+<td>69</td>
+<td>numeric; 0.001 to 1433.58</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis value 2; no dashboard view depends on it</td>
+<td>population bound at profiling: 210 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>166</td>
+<td>ADMECH1_R_ASJ02.AVALC</td>
+<td>12707</td>
+<td>93.5</td>
+<td>7917</td>
+<td>mixed text and numeric</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis value, as text; no dashboard view depends on it</td>
+<td>population bound at profiling: 12707 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>167</td>
+<td>ADMECH1_R_ASJ02.AVALC1</td>
+<td>837</td>
+<td>6.2</td>
+<td>256</td>
+<td>numeric; 0.001 to 1692.66</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis value 1, as text; no dashboard view depends on it</td>
+<td>population bound at profiling: 837 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>168</td>
+<td>ADMECH1_R_ASJ02.AVALC2</td>
+<td>210</td>
+<td>1.5</td>
+<td>69</td>
+<td>numeric; 0.001 to 1433.58</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis value 2, as text; no dashboard view depends on it</td>
+<td>population bound at profiling: 210 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>169</td>
+<td>ADMECH1_R_ASJ02.AVALLOG</td>
+<td>350</td>
+<td>2.6</td>
+<td>109</td>
+<td>numeric; 1 to 5.20412</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Analysis value, log; no dashboard view depends on it</td>
+<td>population bound at profiling: 350 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>170</td>
+<td>ADMECH1_R_ASJ02.BASELOG</td>
+<td>346</td>
+<td>2.5</td>
+<td>43</td>
+<td>numeric; 1 to 5.08991</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline value, log; no dashboard view depends on it</td>
+<td>population bound at profiling: 346 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>171</td>
+<td>ADMECH1_R_ASJ02.BASE</td>
+<td>10200</td>
+<td>75.1</td>
+<td>1929</td>
+<td>numeric; 0 to 123000</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Baseline value; no dashboard view depends on it</td>
+<td>population bound at profiling: 10200 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>172</td>
+<td>ADMECH1_R_ASJ02.CHG</td>
+<td>7387</td>
+<td>54.4</td>
+<td>5757</td>
+<td>numeric; -10000 to 158400</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Change from baseline; no dashboard view depends on it</td>
+<td>population bound at profiling: 7387 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>173</td>
+<td>ADMECH1_R_ASJ02.CHGCAT</td>
+<td>1665</td>
+<td>12.3</td>
+<td>4</td>
+<td>text</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Change category; no dashboard view depends on it</td>
+<td>population bound at profiling: 1665 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+<tr>
+<td>174</td>
+<td>ADMECH1_R_ASJ02.CHGLOG</td>
+<td>173</td>
+<td>1.3</td>
+<td>114</td>
+<td>numeric; -0.113943 to 2</td>
+<td>not assessed</td>
+<td>not assessed</td>
+<td>Defer</td>
+<td>Change, log; no dashboard view depends on it</td>
+<td>population bound at profiling: 173 of 13585; unblocked when a dashboard view depends on it</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-05 12:55Z by Claude.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 943 186): every template section present and filled; unresolved placeholders 0; sections not found 0.</p>
+<p><strong>Principles of Standard: Profiling (k10ki15)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Section</th>
+<th>Passage that meets it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every column of every table in scope gets a verdict</td>
+<td>3, 7</td>
+<td>Appendix: all 174 columns of the four tables; 19 Integrate, 155 Defer, 0 Reject</td>
+</tr>
+<tr>
+<td>Each verdict names a machine-verifiable check</td>
+<td>3</td>
+<td>6.1 and the appendix: grain-unique, vocabulary-exact, range bound, population bound, relationship match, collection minutes</td>
+</tr>
+<tr>
+<td>Field intent and discipline tier per column</td>
+<td>2, 5</td>
+<td>[IP address] to [IP address] for the 19; for the 155 deferred, field type and counts, intent and tier assessed when a view needs them (consumer-based scope, Ray, 07:40 ET, answer 1y)</td>
+</tr>
+<tr>
+<td>Numeric distribution, mean, standard deviation, zeros, parseability, range plausibility</td>
+<td>5</td>
+<td>[IP address], [IP address], [IP address], [IP address]</td>
+</tr>
+<tr>
+<td>Samples for what is not obvious</td>
+<td>8</td>
+<td>[IP address] (the highest antibody results), [IP address] (all six above-range flags), [IP address] (the volumes above 25 mL)</td>
+</tr>
+<tr>
+<td>Grain verified with its duplicate count</td>
+<td>5</td>
+<td>Each table's opening line: duplicates 0</td>
+</tr>
+<tr>
+<td>Sub-populations audited</td>
+<td>9</td>
+<td>Each table's opening line; P-11, P-12</td>
+</tr>
+<tr>
+<td>Join paths with cardinality and match rate</td>
+<td>6, 9</td>
+<td>Source ERD: each table many-to-one to the integrated subject, 100% matched (P-5)</td>
+</tr>
+<tr>
+<td>Overlap answered first from the repository</td>
+<td>6</td>
+<td>2.2 Overlap with existing sources: no source or staging model reads the four tables</td>
+</tr>
+<tr>
+<td>Anomalies flagged and closed RESOLVED with resolver, date, solution</td>
+<td>3, 6</td>
+<td>P-2, P-6</td>
+</tr>
+<tr>
+<td>Profile counts reconciled with the source and the integrated data (layer 6, extension 6c)</td>
+<td>0</td>
+<td>With the source: met. With the integrated data: NOT MET yet; met when the integration is built, by the acceptance numbers of P-10</td>
+</tr>
+<tr>
+<td>Compliance record before agreement</td>
+<td>k12ki27</td>
+<td>This section</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>By</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope worked back from the dashboard: 19 columns integrated</td>
+<td>Ray, 2026-12-05 05:22 ET, answer 1y</td>
+<td>Scope</td>
+</tr>
+<tr>
+<td>Every other column deferred until a dashboard view depends on it</td>
+<td>Ray, 07:40 ET, answer 1y</td>
+<td>6.2, appendix</td>
+</tr>
+<tr>
+<td>A start of no protein eaten counts as 1 mg</td>
+<td>Ray, 07:35 ET, answer 1a</td>
+<td>P-2</td>
+</tr>
+<tr>
+<td>Below-detection results keep their value with a qualifier; the smallest measurable value when dividing</td>
+<td>Ray, 07:35 ET, answer 2a</td>
+<td>P-6</td>
+</tr>
+</tbody>
+</table></div></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

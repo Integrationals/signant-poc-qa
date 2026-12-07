@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design document · The treatment outcomes · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Design document · The treatment outcomes</h1><p class="lead">Tests, findings and units into the universal model.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The treatment outcomes: design document. Built from Pilot, our knowledge base, knowledge 129 item 946, as of 2026-12-06 07:08 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Design Document</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 3 — Design Document</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2348 — Treatment outcomes — branch <code>claude_ws/we-2348-treatment-outcomes</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Profiling: WE-2348 Profile: the treatment outcome columns (k129ki943), agreed — related records: the integration layer's design k121ki865 (the health care delivery mapping, D-11, D-13, D-15); Standard: Interpreting results for their audiences (k17ki944); UDM Expansion Practice (k20ki103, measured findings as items); Volume 2's health care delivery diagram; Volume 2's Figure 4.6 text and Table 4.7 (Ray's pages, 2026-12-05); UDM Instance Model Standards (Luminary knowledge 49); the data model page, Treatment outcomes data model, a wide-screen view of this design's diagram, keys, map and instance table; Jones et al., J Allergy Clin Immunol, PMC8609774 (the antibody units, Table I); ImmPort's subject de-identification (no dates, every time point from study day 0)</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v11 — AGREED 2026-12-06 (Ray)</strong> — written 2026-12-06 07:04Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, product owner; the implementer of the guide that follows</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-05</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>0. Target ERD</h2>
+<p><svg aria-roledescription="er" role="graphics-document document" viewBox="0 0 1789.[id] 772" style="max-width: 1789.155517578125px;" xmlns="http://www.w3.org/2000/svg" width="100%" id="erd-svg"><style>#erd-svg{font-family:"Schibsted Grotesk",sans-serif;font-size:13px;fill:#111111;}#erd-svg .error-icon{fill:hsl(180, 0%, 100%);}#erd-svg .error-text{fill:rgb(0, 0, 0);stroke:rgb(0, 0, 0);}#erd-svg .edge-thickness-normal{stroke-width:1px;}#erd-svg .edge-thickness-thick{stroke-width:3.5px;}#erd-svg .edge-pattern-solid{stroke-dasharray:0;}#erd-svg .edge-thickness-invisible{stroke-width:0;fill:none;}#erd-svg .edge-pattern-dashed{stroke-dasharray:3;}#erd-svg .edge-pattern-dotted{stroke-dasharray:2;}#erd-svg .marker{fill:#57524b;stroke:#57524b;}#erd-svg .marker.cross{stroke:#57524b;}#erd-svg svg{font-family:"Schibsted Grotesk",sans-serif;font-size:13px;}#erd-svg p{margin:0;}#erd-svg .entityBox{fill:#ffffff;stroke:#57524b;}#erd-svg .attributeBoxOdd{fill:#ffffff;stroke:#57524b;}#erd-svg .attributeBoxEven{fill:#f3f1ed;stroke:#57524b;}#erd-svg .relationshipLabelBox{fill:hsl(180, 0%, 100%);opacity:0.7;background-color:hsl(180, 0%, 100%);}#erd-svg .relationshipLabelBox rect{opacity:0.5;}#erd-svg .relationshipLine{stroke:#57524b;}#erd-svg .entityTitleText{text-anchor:middle;font-size:18px;fill:#111111;}#erd-svg #MD_PARENT_START{fill:#f5f5f5!important;stroke:#57524b!important;stroke-width:1;}#erd-svg #MD_PARENT_END{fill:#f5f5f5!important;stroke:#57524b!important;stroke-width:1;}#erd-svg :root{--mermaid-font-family:"Schibsted Grotesk",sans-serif;}</style><g></g><defs><marker orient="auto" markerHeight="240" markerWidth="190" refY="7" refX="0" id="MD_PARENT_START"><path d="M 18,7 L9,13 L1,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="28" markerWidth="20" refY="7" refX="19" id="MD_PARENT_END"><path d="M 18,7 L9,13 L1,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="18" markerWidth="18" refY="9" refX="0" id="ONLY_ONE_START"><path d="M9,0 L9,18 M15,0 L15,18" fill="none" stroke="gray"></path></marker></defs><defs><marker orient="auto" markerHeight="18" markerWidth="18" refY="9" refX="18" id="ONLY_ONE_END"><path d="M3,0 L3,18 M9,0 L9,18" fill="none" stroke="gray"></path></marker></defs><defs><marker orient="auto" markerHeight="18" markerWidth="30" refY="9" refX="0" id="ZERO_OR_ONE_START"><circle r="6" cy="9" cx="21" fill="white" stroke="gray"></circle><path d="M9,0 L9,18" fill="none" stroke="gray"></path></marker></defs><defs><marker orient="auto" markerHeight="18" markerWidth="30" refY="9" refX="30" id="ZERO_OR_ONE_END"><circle r="6" cy="9" cx="9" fill="white" stroke="gray"></circle><path d="M21,0 L21,18" fill="none" stroke="gray"></path></marker></defs><defs><marker orient="auto" markerHeight="36" markerWidth="45" refY="18" refX="18" id="ONE_OR_MORE_START"><path d="M0,18 Q 18,0 36,18 Q 18,36 0,18 M42,9 L42,27" fill="none" stroke="gray"></path></marker></defs><defs><marker orient="auto" markerHeight="36" markerWidth="45" refY="18" refX="27" id="ONE_OR_MORE_END"><path d="M3,9 L3,27 M9,18 Q27,0 45,18 Q27,36 9,18" fill="none" stroke="gray"></path></marker></defs><defs><marker orient="auto" markerHeight="36" markerWidth="57" refY="18" refX="18" id="ZERO_OR_MORE_START"><circle r="6" cy="18" cx="48" fill="white" stroke="gray"></circle><path d="M0,18 Q18,0 36,18 Q18,36 0,18" fill="none" stroke="gray"></path></marker></defs><defs><marker orient="auto" markerHeight="36" markerWidth="57" refY="18" refX="39" id="ZERO_OR_MORE_END"><circle r="6" cy="18" cx="9" fill="white" stroke="gray"></circle><path d="M21,18 Q39,0 57,18 Q39,36 21,18" fill="none" stroke="gray"></path></marker></defs><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ONE_OR_MORE_END)" d="M116.29,88L116.29,96.333C116.29,104.667,116.29,121.333,164.177,138.779C212.065,156.226,307.84,174.451,355.728,183.564L403.616,192.677" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ONE_OR_MORE_END)" d="M418.396,88L408.476,96.333C398.555,104.667,378.714,121.333,384.893,138C391.072,154.667,423.271,171.333,439.371,179.667L455.47,188" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ZERO_OR_MORE_END)" d="M850.428,76.5L834.964,86.75C819.499,97,788.571,117.5,743.685,136.083C698.798,154.667,639.954,171.333,610.532,179.667L581.11,188" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ONE_OR_MORE_END)" d="M403.616,231.01L361.116,239.841C318.617,248.673,233.618,266.337,195.88,283.502C158.143,300.667,167.666,317.333,172.428,325.667L177.19,334" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ZERO_OR_MORE_END)" d="M242.657,234L243.651,242.333C244.645,250.667,246.632,267.333,242.863,284C239.095,300.667,229.571,317.333,224.809,325.667L220.047,334" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ONE_OR_MORE_END)" d="M502.647,234L503.641,242.333C504.634,250.667,506.622,267.333,520.036,284C533.45,300.667,558.292,317.333,570.712,325.667L583.133,334" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ZERO_OR_MORE_END)" d="M769.444,234L769.444,242.333C769.444,250.667,769.444,267.333,757.023,284C744.603,300.667,719.761,317.333,707.341,325.667L694.92,334" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ZERO_OR_MORE_END)" d="M605.166,81.388L655.564,90.824C705.961,100.259,806.757,119.129,883.027,136.898C959.297,154.667,1011.042,171.333,1036.914,179.667L1062.786,188" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ZERO_OR_MORE_END)" d="M1184.194,87.5L1184.194,95.917C1184.194,104.333,1184.194,121.167,1178.486,137.917C1172.778,154.667,1161.363,171.333,1155.655,179.667L1149.947,188" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ONE_OR_MORE_END)" d="M596.195,230.021L641.736,239.018C687.278,248.014,778.361,266.007,855.548,285.754C932.735,305.5,996.025,327,1027.67,337.75L1059.315,348.5" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ZERO_OR_MORE_END)" d="M1426.775,233.5L1426.775,241.917C1426.775,250.333,1426.775,267.167,1389.948,286.333C1353.121,305.5,1279.467,327,1242.641,337.75L1205.814,348.5" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ONE_OR_MORE_END)" d="M1127.021,394.5L1127.021,405.25C1127.021,416,1127.021,437.5,1154.161,456.583C1181.3,475.667,1235.579,492.333,1262.719,500.667L1289.858,509" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ZERO_OR_ONE_START)" marker-end="url(#ZERO_OR_MORE_END)" d="M1422.506,409L1422.506,417.333C1422.506,425.667,1422.506,442.333,1420.331,459C1418.157,475.667,1413.808,492.333,1411.633,500.667L1409.459,509" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ONE_OR_MORE_END)" d="M1400.587,577L1400.587,585.333C1400.587,593.667,1400.587,610.333,1415.064,627C1429.542,643.667,1458.496,660.333,1472.973,668.667L1487.451,677" class="er relationshipLine"></path><path style="stroke: gray; fill: none;" marker-start="url(#ONLY_ONE_START)" marker-end="url(#ZERO_OR_MORE_END)" d="M1704.61,566L1704.61,576.167C1704.61,586.333,1704.61,606.667,1690.132,625.167C1675.655,643.667,1646.7,660.333,1632.223,668.667L1617.746,677" class="er relationshipLine"></path><g transform="translate(20,20 )" id="entity-HEALTHCAREVISIT-[id]"><rect height="68" width="192.[id]" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(96.[id],12)" y="0" x="0" id="text-entity-HEALTHCAREVISIT-[id]" class="er entityLabel">HEALTHCARE_VISIT</text><rect height="22" width="57.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-HEALTHCAREVISIT-[id]-attr-1-type" class="er entityLabel">timestamp</text><rect height="22" width="96.[id]" y="24" x="57.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(62.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREVISIT-[id]-attr-1-name" class="er entityLabel">FROM_DATETIME</text><rect height="22" width="38.[id]" y="24" x="153.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(158.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREVISIT-[id]-attr-1-comment" class="er entityLabel">empty</text><rect height="22" width="57.[id]" y="46" x="0" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,57)" y="0" x="0" id="text-entity-HEALTHCAREVISIT-[id]-attr-2-type" class="er entityLabel">timestamp</text><rect height="22" width="96.[id]" y="46" x="57.[id]" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(62.[id],57)" y="0" x="0" id="text-entity-HEALTHCAREVISIT-[id]-attr-2-name" class="er entityLabel">THRU_DATETIME</text><rect height="22" width="38.[id]" y="46" x="153.[id]" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(158.[id],57)" y="0" x="0" id="text-entity-HEALTHCAREVISIT-[id]-attr-2-comment" class="er entityLabel">empty</text></g><g transform="translate(403.[id],188 )" id="entity-HEALTHCAREDELIVERY-[id]"><rect height="46" width="192.[id]" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(96.[id],12)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERY-[id]" class="er entityLabel">HEALTHCARE_DELIVERY</text><rect height="22" width="57.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERY-[id]-attr-1-type" class="er entityLabel">timestamp</text><rect height="22" width="96.[id]" y="24" x="57.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(62.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERY-[id]-attr-1-name" class="er entityLabel">FROM_DATETIME</text><rect height="22" width="38.[id]" y="24" x="153.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(158.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERY-[id]-attr-1-comment" class="er entityLabel">empty</text></g><g transform="translate(312.[id],20 )" id="entity-HEALTHCAREEPISODE-[id]"><rect height="68" width="292.[id]" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(146.[id],12)" y="0" x="0" id="text-entity-HEALTHCAREEPISODE-[id]" class="er entityLabel">HEALTHCARE_EPISODE</text><rect height="22" width="44.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-HEALTHCAREEPISODE-[id]-attr-1-type" class="er entityLabel">date</text><rect height="22" width="133.[id]" y="24" x="44.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(49.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREEPISODE-[id]-attr-1-name" class="er entityLabel">EPISODE_CREATE_DATE</text><rect height="22" width="114.203125" y="24" x="178.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(183.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREEPISODE-[id]-attr-1-comment" class="er entityLabel">empty</text><rect height="22" width="44.[id]" y="46" x="0" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,57)" y="0" x="0" id="text-entity-HEALTHCAREEPISODE-[id]-attr-2-type" class="er entityLabel">varchar</text><rect height="22" width="133.[id]" y="46" x="44.[id]" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(49.[id],57)" y="0" x="0" id="text-entity-HEALTHCAREEPISODE-[id]-attr-2-name" class="er entityLabel">DESCRIPTION</text><rect height="22" width="114.203125" y="46" x="178.[id]" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(183.[id],57)" y="0" x="0" id="text-entity-HEALTHCAREEPISODE-[id]-attr-2-comment" class="er entityLabel">the presenting problem</text></g><g transform="translate(795.[id],31.5 )" id="entity-HEALTHCAREOFFERING-[id]"><rect height="45" width="178.46875" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(89.234375,12)" y="0" x="0" id="text-entity-HEALTHCAREOFFERING-[id]" class="er entityLabel">HEALTHCARE_OFFERING</text><rect height="21" width="91.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,34.5)" y="0" x="0" id="text-entity-HEALTHCAREOFFERING-[id]-attr-1-type" class="er entityLabel">varchar</text><rect height="21" width="86.[id]" y="24" x="91.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(96.[id],34.5)" y="0" x="0" id="text-entity-HEALTHCAREOFFERING-[id]-attr-1-name" class="er entityLabel">NAME</text></g><g transform="translate(91.[id],334 )" id="entity-HEALTHCAREDELIVERYROLE-[id]"><rect height="75" width="214.96875" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(107.484375,37.5)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYROLE-[id]" class="er entityLabel">HEALTHCARE_DELIVERY_ROLE</text></g><g transform="translate(176.[id],188 )" id="entity-PARTYROLE-[id]"><rect height="46" width="127.[id]" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(63.[id],12)" y="0" x="0" id="text-entity-PARTYROLE-[id]" class="er entityLabel">PARTY_ROLE</text><rect height="22" width="44.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-PARTYROLE-[id]-attr-1-type" class="er entityLabel">varchar</text><rect height="22" width="37.[id]" y="24" x="44.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(49.[id],35)" y="0" x="0" id="text-entity-PARTYROLE-[id]-attr-1-name" class="er entityLabel">ROLE</text><rect height="22" width="44.[id]" y="24" x="82.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(87.[id],35)" y="0" x="0" id="text-entity-PARTYROLE-[id]-attr-1-comment" class="er entityLabel">existing</text></g><g transform="translate(523.[id],334 )" id="entity-HEALTHCAREDELIVERYEFFORT-[id]"><rect height="75" width="230.7265625" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(115.36328125,37.5)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYEFFORT-[id]" class="er entityLabel">HEALTHCARE_DELIVERY_EFFORT</text></g><g transform="translate(704.[id],188 )" id="entity-WORKEFFORT-[id]"><rect height="46" width="129.[id]" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(64.[id],12)" y="0" x="0" id="text-entity-WORKEFFORT-[id]" class="er entityLabel">WORK_EFFORT</text><rect height="22" width="44.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-WORKEFFORT-[id]-attr-1-type" class="er entityLabel">varchar</text><rect height="22" width="39.[id]" y="24" x="44.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(49.[id],35)" y="0" x="0" id="text-entity-WORKEFFORT-[id]-attr-1-name" class="er entityLabel">NAME</text><rect height="22" width="44.[id]" y="24" x="84.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(89.[id],35)" y="0" x="0" id="text-entity-WORKEFFORT-[id]-attr-1-comment" class="er entityLabel">existing</text></g><g transform="translate(1006.[id],188 )" id="entity-HEALTHCAREDIAGNOSIS-[id]"><rect height="46" width="255.[id]" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(127.[id],12)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSIS-[id]" class="er entityLabel">HEALTHCARE_DIAGNOSIS</text><rect height="22" width="57.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSIS-[id]-attr-1-type" class="er entityLabel">timestamp</text><rect height="22" width="123.[id]" y="24" x="57.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(62.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSIS-[id]-attr-1-name" class="er entityLabel">DIAGNOSIS_DATETIME</text><rect height="22" width="75.[id]" y="24" x="180.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(185.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSIS-[id]-attr-1-comment" class="er entityLabel">empty, implied</text></g><g transform="translate(1073.[id],20.5 )" id="entity-HEALTHCAREDIAGNOSISTYPE-[id]"><rect height="67" width="221.171875" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(110.5859375,12)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSISTYPE-[id]" class="er entityLabel">HEALTHCARE_DIAGNOSIS_TYPE</text><rect height="21" width="82.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,34.5)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSISTYPE-[id]-attr-1-type" class="er entityLabel">varchar</text><rect height="21" width="138.[id]" y="24" x="82.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(87.[id],34.5)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSISTYPE-[id]-attr-1-name" class="er entityLabel">DESCRIPTION</text><rect height="22" width="82.[id]" y="45" x="0" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,56)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSISTYPE-[id]-attr-2-type" class="er entityLabel">varchar</text><rect height="22" width="138.[id]" y="45" x="82.[id]" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(87.[id],56)" y="0" x="0" id="text-entity-HEALTHCAREDIAGNOSISTYPE-[id]-attr-2-name" class="er entityLabel">ICD_10_CM_CODE</text></g><g transform="translate(1005.[id],348.5 )" id="entity-HEALTHCAREDELIVERYOUTCOME-[id]"><rect height="46" width="243.609375" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(121.8046875,12)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOME-[id]" class="er entityLabel">HEALTHCARE_DELIVERY_OUTCOME</text><rect height="22" width="74.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOME-[id]-attr-1-type" class="er entityLabel">varchar</text><rect height="22" width="168.[id]" y="24" x="74.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(79.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOME-[id]-attr-1-name" class="er entityLabel">OUTCOME_EXPLANATION</text></g><g transform="translate(1362.[id],188.5 )" id="entity-OUTCOMETYPE-[id]"><rect height="45" width="129.359375" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(64.6796875,12)" y="0" x="0" id="text-entity-OUTCOMETYPE-[id]" class="er entityLabel">OUTCOME_TYPE</text><rect height="21" width="47.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,34.5)" y="0" x="0" id="text-entity-OUTCOMETYPE-[id]-attr-1-type" class="er entityLabel">varchar</text><rect height="21" width="82.[id]" y="24" x="47.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(52.[id],34.5)" y="0" x="0" id="text-entity-OUTCOMETYPE-[id]-attr-1-name" class="er entityLabel">DESCRIPTION</text></g><g transform="translate(1261.[id],509 )" id="entity-HEALTHCAREDELIVERYOUTCOMEITEM-[id]"><rect height="68" width="278.953125" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(139.4765625,12)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOMEITEM-[id]" class="er entityLabel">HEALTHCARE_DELIVERY_OUTCOME_ITEM</text><rect height="22" width="125.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOMEITEM-[id]-attr-1-type" class="er entityLabel">number</text><rect height="22" width="153.[id]" y="24" x="125.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(130.[id],35)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOMEITEM-[id]-attr-1-name" class="er entityLabel">ITEM_VALUE</text><rect height="22" width="125.[id]" y="46" x="0" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,57)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOMEITEM-[id]-attr-2-type" class="er entityLabel">varchar</text><rect height="22" width="153.[id]" y="46" x="125.[id]" class="er attributeBoxEven"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(130.[id],57)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOMEITEM-[id]-attr-2-name" class="er entityLabel">ITEM_TEXT</text></g><g transform="translate(1348.[id],334 )" id="entity-UNITOFMEASURE-[id]"><rect height="75" width="147.359375" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(73.6796875,37.5)" y="0" x="0" id="text-entity-UNITOFMEASURE-[id]" class="er entityLabel">UNIT_OF_MEASURE</text></g><g transform="translate(1360.[id],677 )" id="entity-HEALTHCAREDELIVERYOUTCOMEITEMCLASSIFICATION-[id]"><rect height="75" width="383.421875" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(191.7109375,37.5)" y="0" x="0" id="text-entity-HEALTHCAREDELIVERYOUTCOMEITEMCLASSIFICATION-[id]" class="er entityLabel">HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</text></g><g transform="translate(1640.[id],520 )" id="entity-CATEGORY-[id]"><rect height="46" width="129.[id]" y="0" x="0" class="er entityBox"></rect><text style="dominant-baseline: middle; text-anchor: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" transform="translate(64.[id],12)" y="0" x="0" id="text-entity-CATEGORY-[id]" class="er entityLabel">CATEGORY</text><rect height="22" width="44.[id]" y="24" x="0" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(5,35)" y="0" x="0" id="text-entity-CATEGORY-[id]-attr-1-type" class="er entityLabel">varchar</text><rect height="22" width="39.[id]" y="24" x="44.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(49.[id],35)" y="0" x="0" id="text-entity-CATEGORY-[id]-attr-1-name" class="er entityLabel">NAME</text><rect height="22" width="44.[id]" y="24" x="84.[id]" class="er attributeBoxOdd"></rect><text style="dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 10.2px;" transform="translate(89.[id],35)" y="0" x="0" id="text-entity-CATEGORY-[id]-attr-1-comment" class="er entityLabel">existing</text></g><rect height="14" width="67.369140625" y="154.[id]" x="211.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="161.[id]" x="245.[id]" id="rel1" class="er relationshipLabel">consisting of</text><rect height="14" width="62.046875" y="140.[id]" x="360.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="147.[id]" x="391.[id]" id="rel2" class="er relationshipLabel">treated with</text><rect height="14" width="95.390625" y="137.[id]" x="673.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="144.[id]" x="721.[id]" id="rel3" class="er relationshipLabel">the description for</text><rect height="14" width="46.703125" y="254.[id]" x="243.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="261.[id]" x="266.[id]" id="rel4" class="er relationshipLabel">involving</text><rect height="14" width="56.703125" y="279.[id]" x="213.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="286.[id]" x="242.[id]" id="rel5" class="er relationshipLabel">involved in</text><rect height="14" width="82.734375" y="286.[id]" x="487.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="293.[id]" x="529.[id]" id="rel6" class="er relationshipLabel">delivered under</text><rect height="14" width="72.71875" y="287.[id]" x="711.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="294.[id]" x="747.[id]" id="rel7" class="er relationshipLabel">the setting for</text><rect height="14" width="71.390625" y="119.[id]" x="800.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="126.[id]" x="835.[id]" id="rel8" class="er relationshipLabel">diagnosed as</text><rect height="14" width="95.390625" y="134.1259765625" x="1129.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="141.1259765625" x="1177.[id]" id="rel9" class="er relationshipLabel">the description for</text><rect height="14" width="36.35546875" y="272.[id]" x="812.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="279.[id]" x="830.[id]" id="rel10" class="er relationshipLabel">lead to</text><rect height="14" width="95.390625" y="302.[id]" x="1284.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="309.[id]" x="1332.[id]" id="rel11" class="er relationshipLabel">the description for</text><rect height="14" width="67.369140625" y="467.[id]" x="1153.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="474.[id]" x="1186.[id]" id="rel12" class="er relationshipLabel">consisting of</text><rect height="14" width="56.705078125" y="452.[id]" x="1391.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="459.[id]" x="1420.[id]" id="rel13" class="er relationshipLabel">the unit for</text><rect height="14" width="65.375" y="631.[id]" x="1394.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="638.[id]" x="1427.[id]" id="rel14" class="er relationshipLabel">classified by</text><rect height="14" width="83.390625" y="628.[id]" x="1639.[id]" class="er relationshipLabelBox"></rect><text style="text-anchor: middle; dominant-baseline: middle; font-family: &quot;Schibsted Grotesk&quot;, sans-serif; font-size: 12px;" y="635.[id]" x="1680.[id]" id="rel15" class="er relationshipLabel">the category for</text></svg></p>
+<p>The diagram is drawn in crow's-foot notation, adapted from Volume 2's healthcare delivery model: a bar is one, a ring zero, the three-pronged foot many. PARTY_ROLE, WORK_EFFORT and CATEGORY exist and are unchanged; the thirteen other tables are new; keys, each table's code and audit columns are implied, the codes listed with every column in 6.3 and built in the key levels of D-19; the required dates are drawn as empty columns, a departure (D-18). A delivery leads to one or more outcomes (D-6); an episode is diagnosed as zero or more diagnoses (D-16).</p>
+<h2>1. Purpose</h2>
+<p>This design decides how the outcomes of the peanut patch trial (CoFAR6) and the Sjögren's trial (ASJ02) enter the Clinical UDM: each test a subject underwent, the treatment arm it was given under, what it found, and the measured findings with their units, at the visits the dashboard reads. It serves the dashboard of the Treatment outcomes increment, whose main chart, the chain chart, shows each treatment in the body and then for the person, real treatment against dummy, driven by the strength of the body response and by who is counted (knowledge 129). It decides the integration only, the layer that holds each source's facts in the Universal Data Model's tables. The person's verdict, such as eating ten times more peanut, is a metric computed downstream from what this design integrates: in the mart, the tables the dashboard reads, and the semantic layer, where each metric is defined once for the dashboard and the agent. Five terms of the two trials recur. An antibody is a protein the body makes against a substance it meets. IgE is the antibody that raises the alarm in an allergy, and IgG4 the antibody that goes with tolerating a food. Ara h 1, Ara h 2 and Ara h 3 are three proteins of the peanut, each tested apart from the whole peanut. CXCL13 is a signal protein in the blood that the Sjögren's treatment is meant to lower.</p>
+<h2>2. Consumer questions</h2>
+<h3>2.1 Questions from consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked by</th>
+<th>Asked at</th>
+<th>Origin</th>
+<th>Question in the asker's words</th>
+<th>Goal the answer enables</th>
+<th>Answer</th>
+<th>Decision(s)</th>
+<th>Test probe</th>
+<th>State and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Ray Serrano, for Ed Martini and the general public</td>
+<td>2026-12-04 23:47 ET</td>
+<td>Task 2348</td>
+<td>"Effectiveness is Monday's story" : did the peanut patch work?</td>
+<td>To know whether the trial proved its hypothesis: that the treatment gives the patient the desired outcome</td>
+<td>Each challenge integrated as a delivery with its findings, the result and the protein eaten (D-4, D-6, D-7); the success verdict computed in the mart</td>
+<td>D-1, D-4, D-6, D-7, D-11</td>
+<td>Probe Q-1</td>
+<td>Answered</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>as Q-1</td>
+<td>2026-12-04 23:47 ET</td>
+<td>Task 2348</td>
+<td>Did the calming shot work?</td>
+<td>The same goal, for the Sjögren's trial</td>
+<td>Each saliva test integrated with its volume and its collection minutes (D-8)</td>
+<td>D-4, D-6, D-8</td>
+<td>Probe Q-2</td>
+<td>Answered</td>
+</tr>
+<tr>
+<td>Q-3</td>
+<td>as Q-1</td>
+<td>2026-12-05 00:13 ET</td>
+<td>Task 2348</td>
+<td>Did the treatment produce the intended reaction in the body?</td>
+<td>To tell a treatment that failed to act on the body apart from one that acted but did not help the patient</td>
+<td>Each antibody and CXCL13 test integrated as a delivery with its level, unit and qualifiers (D-6, D-9)</td>
+<td>D-4, D-6, D-9</td>
+<td>Probe Q-3</td>
+<td>Answered</td>
+</tr>
+<tr>
+<td>Q-4</td>
+<td>as Q-1</td>
+<td>2026-12-05 06:54 ET</td>
+<td>Task 2348</td>
+<td>Does the outcome follow the strength of the body response, person by person?</td>
+<td>To see whether the hypothesis's second link holds: that a stronger reaction in the body goes with a better outcome for the person</td>
+<td>Body response and outcome kept as separate deliveries of the same subject, joined through the subject (D-5)</td>
+<td>D-5</td>
+<td>Probe Q-4</td>
+<td>Answered</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 Questions to consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes and clock</th>
+<th>State or answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None open</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 Questions to source owners</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes and clock</th>
+<th>State or answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-1</td>
+<td>The data center of CoFAR, the research group that ran the peanut patch trial, through ImmPort, the repository that publishes both trials' data</td>
+<td>Claude, 2026-12-05 13:20Z</td>
+<td>In what unit is the antibody result (IGERESL, profile [IP address]) reported, per antigen and antibody? The source's dictionary gives no unit</td>
+<td>D-9: the antibody level's unit</td>
+<td>Peanut IgE, peanut IgG4 and total IgE: the trial's paper (P-13). The Ara h 1 to 3 tests, egg and milk: assumed the same units, a POC assumption taken for expediency (D-9)</td>
+<td>8 of the 11 antibody offerings carry an assumed unit, SOURCE_LAND.IMMPORT.CF6_IGE_COFAR6, read 2026-12-06 01:58Z</td>
+<td>Answered for 3 offerings from the paper; OPEN for 8</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Concept</h2>
+<p>A trial is healthcare given before its benefit is proven. In each trial a subject has an episode: one occurrence of the problem they present with, reactions to peanut or dry mouth and eyes; a randomized subject's episode is diagnosed as peanut allergy or Sjögren's. The subject comes to visits, and at a visit undergoes tests: a peanut oral food challenge, a saliva collection, a blood test. Each test is a healthcare delivery of a healthcare offering, part of one visit, treatment for the episode, and given under the trial arm the subject is in, or under the trial when the subject has no arm; and each leads to outcomes: the findings package of what the test found. These trials' findings are measured quantities or stated results, protein in grams, saliva in millilitres, an antibody in its lab unit, a marker in picograms per millilitre, so each finding is an item of the outcome, with its value, its unit and its qualifiers. Whether the treatment worked for a person is judged from two findings, at the start and at the endpoint visit, and that judgment is computed downstream, not integrated. The source is de-identified under HIPAA's Safe Harbor method: it records no dates, and every time point is a visit number.</p>
+<h2>4. Data reality</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Measured fact</th>
+<th>Design consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>Grains hold, duplicates 0: challenge by subject and visit, 230 rows; antibody by subject, visit, antigen and antibody, 3,962; saliva by subject and phase, 427; mechanistic by subject, phase and marker, 13,585; read 2026-12-05 10:40Z. At the visits the dashboard reads: 152, 1,552, 97 and 90 (CXCL13), read 2026-12-05 16:01Z</td>
+<td>One delivery per source row at those visits (D-1, D-4)</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>A start of no protein eaten occurs in 5 randomized subjects, read 2026-12-05 11:20Z; counted as the first dose, 1 mg (resolved)</td>
+<td>The protein eaten is integrated as sent, 0 included; the 1 mg reading is applied in the mart (D-11)</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Saliva collection minutes: 15 for 422 tests, 14 for 2, 16 for 3; read 2026-12-05 10:45Z</td>
+<td>The minutes are integrated as a finding beside the volume (D-8)</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Every subject of the four tables matches an integrated subject: 84, 85, 52 and 51 of each; read 2026-12-05 10:45Z</td>
+<td>The patient of each delivery is the integrated subject's party (D-5)</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>89 antibody results of -0.01, below detection, read 2026-12-05 10:30Z (resolved: kept, with a qualifier)</td>
+<td>A below-detection qualifier on the item (D-9)</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>10 stimulated saliva volumes above the dictionary's 25 mL, 6 from one subject; read 2026-12-05 12:50Z</td>
+<td>Kept as reported; a detector reports them (section 8, layer 5)</td>
+</tr>
+<tr>
+<td>P-11</td>
+<td>The challenge holds five sub-populations, read 2026-12-05 12:50Z; after week 52 the dummy group crossed over</td>
+<td>Only visits 1 and 10 are integrated, so no crossover test enters and every delivery's arm is the treatment given (D-1, D-15)</td>
+</tr>
+<tr>
+<td>P-12</td>
+<td>11 antigen and antibody pairs; 77 markers, CXCL13 in pg/mL the one in scope (140 rows); 6 results flagged above the assay's limit; read 2026-12-05 12:50Z</td>
+<td>One offering per pair and for CXCL13 (D-3); an above-range qualifier (D-9)</td>
+</tr>
+<tr>
+<td>P-13</td>
+<td>The trial's paper measured peanut IgE and IgG4 on the ImmunoCAP 250, the lab system that measures antibodies in blood, and reports peanut IgE in kUA/L, peanut IgG4 in mg/L and total IgE in kU/L; our visit 01 medians and ranges reproduce its Table I for the placebo and 250 ug arms; the 100 ug arm's medians differ, the paper counting 24 subjects there and the source 25; read 2026-12-06 01:58Z</td>
+<td>The three units are taken from the paper (D-9)</td>
+</tr>
+<tr>
+<td>P-14</td>
+<td>Of the 84 subjects of the challenge table, 75 have an arm and 9 have none; none of the 9 had an allergic reaction at the baseline challenge and none has a visit 10; read 2026-12-06 02:43Z</td>
+<td>Their deliveries are under the trial (D-15); they get no diagnosis (D-16)</td>
+</tr>
+<tr>
+<td>P-15</td>
+<td>The challenge table writes the first visit 1, the antibody table 01; SDY1520's planned visit table names them one Visit 01; SDY823's saliva and marker tables share one PHASE numbering, read 2026-12-05 23:00Z; at visits 1 and 10 the two peanut tables hold the same subject-visits but for 4, read 2026-12-06 02:43Z</td>
+<td>One visit, its number the string 01, through the trials' code mapping seed, the one seed where each code a source sends is decided (D-12, D-13)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Decisions</h2>
+<p>Decision ids are D-1, D-2, D-3, numbered in order within the document.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Rationale</th>
+<th>Supporting evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1</td>
+<td>The design integrates the 19 columns the profile verdicts Integrate, at the visits the dashboard reads, and nothing else: peanut challenge visits 1 and 10 and antibody visits 01 and 10 (the protocol segments the profile names A and B, P-11); saliva phases 1000 and 2024; CXCL13 phases 2000 and 2024. The 155 deferred columns and the other visits stay in the landing</td>
+<td>The profile's Integrate list is the map's input; scope is worked back from what the consumer reads, and no crossover test enters (P-11)</td>
+<td>k129ki943, 6.1; P-11</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>HEALTHCARE_EPISODE: one occurrence of the problem, named as the patient presents with it (a cancer in remission and returning is two episodes); in these trials one per subject per trial; DESCRIPTION from the presenting problem seed, by trial: "Reactions to peanut" (SDY1520), "Dry mouth and eyes" (SDY823); key from the subject code and the presenting problem (D-19, level 8); no join to the subject</td>
+<td>Volume 2: an episode captures one injury, disease or ailment, tracked as a case (Table 4.7 names it as presented); it is treated with deliveries and diagnosed as diagnoses, and joins no party</td>
+<td>Volume 2, Figure 4.6 text and Table 4.7</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>HEALTHCARE_OFFERING: one per test, named as lab reports name it: the peanut oral food challenge; 11 antibody tests, Peanut IgE test and Peanut IgG4 test (PEA), Peanut Ara h 1, Ara h 2 and Ara h 3 IgE test and IgG4 test (PEA1, PEA2, PEA3), Total IgE test (TOT), Egg IgE test (EGG), Milk IgE test (MLK); the stimulated whole saliva collection; the plasma CXCL13 test; 14 rows, from the offering mapping seed. An antibody test's code is the source's pair, the substance and the antibody, as PEA IGE and PEA IGG4; the lab's own code for the substance (f13 for peanut) is on two tests each, so it is not the offering code and is not integrated</td>
+<td>Volume 2: a delivery is of an offering; an offering per test keeps a delivery one test; Ara h 1 to 3 are the names the lab system's maker, Thermo Fisher, gives the three peanut parts the source writes PEA1 to PEA3</td>
+<td>P-12</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td>HEALTHCARE_DELIVERY: one per source row in scope, of its offering, part of its visit, treatment for its episode, under its arm or trial (D-15); key from the visit's components, the source table and, for the antibody and marker tables, the test's parts (D-19, level 3); its datetimes empty, no source sends them</td>
+<td>Volume 2's delivery; grain-unique per P-1; no calendar dates (the integration layer's design, D-15; P-15)</td>
+<td>P-1</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>HEALTHCARE_DELIVERY_ROLE: on each delivery, the subject's existing PARTY_ROLE row, role type CLINICAL_TRIAL_SUBJECT, by PARTY_ROLE_ID; body response and outcome of one subject join through it</td>
+<td>The reference architecture holds a role once, in PARTY_ROLE, and events point at it, as WORK_EFFORT_ROLE does; Volume 2's PARTY plus delivery role type is replaced by it (a departure, D-18); in a trial the person a test is given to is the subject</td>
+<td>P-5; the integrator of the subject party role</td>
+</tr>
+<tr>
+<td>D-6</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME, the findings package: a delivery leads to one or more outcomes, as Volume 2 has it, one each in this POC; typed by OUTCOME_TYPE, kept generic as in Volume 2 (Challenge result, Laboratory result, Saliva collection result); its explanation a sentence built from its items; key from the delivery's components and the outcome type (D-19, level 5)</td>
+<td>Volume 2's delivery outcome and outcome type; the model is not narrowed to one POC's data; a child is named after its parent</td>
+<td>P-1</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM, one per finding, each finding's details, conjugated from PARTY_ITEM, the reference architecture's table of a party's measured attributes (a value or a text with its unit, one row each). The challenge's two findings, in consumer language: "Allergic reaction in the challenge", CHALRESU through the trials' code mapping seed, 1 "Allergic reaction" and 0 "No allergic reaction", the source's positive and negative never reaching a consumer surface; and "Peanut protein tolerated", DSESUCPR, the total grams eaten before any allergic reaction, in g</td>
+<td>Measured findings as items (k20ki103); PARTY_ITEM verifies the conjugation; the source's "positive" is the bad result (Standard k17ki944)</td>
+<td>P-1, P-2</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>The saliva test's items: "Stimulated saliva volume" in mL, and "Collection minutes" in min, the end time minus the start time; the times of day are not kept, having no date to anchor them; the flow rate is computed in the mart</td>
+<td>The rate is a division of two findings; de-identification removed the dates (P-15)</td>
+<td>P-4</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>The antibody and CXCL13 items: the level as sent, with its unit as a row of UNIT_OF_MEASURE. CXCL13 in pg/mL, from the source's test code CXCL13_PG_ML. Peanut IgE in kUA/L, total IgE in kU/L and peanut IgG4 in mg/L, from the trial's paper (P-13). The Ara h 1 to 3 tests, egg and milk are assumed the same units, each IgE in kUA/L and each IgG4 in mg/L, measured on the same lab system: a POC assumption taken for expediency, not yet answered by the data center (S-1). The qualifiers Below detection (a result of -0.01) and Above range (the source's above-range flag, IGEGTLT, set to 1) as classifications of the item</td>
+<td>P-6 resolved; P-13; the classification construct of PARTY_ITEM</td>
+<td>P-6, P-12, P-13</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>ITEM_VALUE is NUMBER(38,6), wider than PARTY_ITEM's two decimals</td>
+<td>Findings as small as 0.001 g</td>
+<td>P-2</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>No verdict is integrated: treatment success, more saliva, the halves by body response and who is counted are metrics of the mart; EPISODE_OUTCOME is not built</td>
+<td>The source records no verdict</td>
+<td>The profile: no column of the four tables records a verdict (6.1, 6.2)</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>HEALTHCARE_VISIT: one per subject and visit number, derived from both tables of a trial, so its key carries no table (D-19, level 2); the visit number is a string, the trials' code mapping seed mapping the challenge table's 1 and the antibody table's 01 to 01, holding SDY823's phases unchanged, and holding every visit outside D-1 as excluded, so a visit code never decided is reported, not dropped in silence; the visit carries HEALTHCARE_VISIT_CODE; the visit joins no episode, both meeting at the delivery</td>
+<td>One visit written two ways (P-15); a string, so a source that numbers visits with letters fits; Volume 2's visit has no code, and the integration layer carries a natural code beside each identity, so the code is a departure (D-18)</td>
+<td>P-15; Volume 2's model</td>
+</tr>
+<tr>
+<td>D-13</td>
+<td>New objects follow Object Naming (k12ki147): staging stg_harbor__immport_cf6_ofc_cofar6, stg_harbor__immport_cf6_ige_cofar6, stg_harbor__immport_spit_r_asj02, stg_harbor__immport_admech1_r_asj02; their histories hist_immport_<div class="tw"><table>; integrators integrator_<source><em><object></em><div class="tw"><table><em><word> (Object Naming, rule 6), one per source table and target, as integrator_immport_cf6_ofc_cofar6_healthcare_delivery_outcome_item_challenge, and for the delivery effort, integrator_immport</em><source table><em>healthcare_delivery_effort_arm; the visit, the episode and the diagnosis, each derived from a trial's two tables, are written by one integrator per trial, reading a model of the trial's subject-visits, stg_harbor__immport</em><trial><em>visit_subject, so each of their rows has one integrator and one retraction scope: integrator_immport</em><trial><em>healthcare_visit_subject, integrator_immport</em><trial><em>healthcare_episode_presenting and integrator_immport</em><trial><em>healthcare_diagnosis_eligibility; reference rows in the seed tables (Object Naming, rule 5, SEED</em><thing>) seed_healthcare_offering (the offering mapping seed), seed_outcome_type, seed_unit_of_measure (the unit seed, with each offering's unit), seed_healthcare_diagnosis_type, and seed_presenting_problem, and new rows in the existing seed_category and seed_category_type, each read by its staging model stg_harbor__<seed>; the three mappings of source codes, the visit number, the challenge result and the finding qualifiers, are not reference data and get no seed of their own: each is a code list in the existing seed_immport_vocabulary, the trials' code mapping seed, read through its gate macro normalize_immport_vocabulary, with a detector for each of the three mappings that reports a code outside its list (the include-list pattern, k14ki33, and its gate, k14ki41; the reference data seed pattern, k14ki900, convention 5); the two qualifiers are separate lists, one per source column, so a level of 1 is never read as the flag's 1</td>
+<td>The integration layer's patterns: Source Staging, which lands each source table once with its keys hashed from natural values (k14ki37), and the History-fed Integrator, which writes the integration tables from each source's history (k14ki39)</td>
+<td>The repository at c04028e</td>
+</tr>
+<tr>
+<td>D-14</td>
+<td>UNIT_OF_MEASURE, one table for the POC, copied from the reference architecture's table, its rows g, mL, min, pg/mL, kUA/L, kU/L and mg/L; every finding's unit is a row here, referenced by UNIT_OF_MEASURE_ID, never written into the value</td>
+<td>The sibling verifies it (k20ki103); the reference architecture's unit of measure model has more tables (DD-5)</td>
+<td>The reference architecture at d514d7c</td>
+</tr>
+<tr>
+<td>D-15</td>
+<td>HEALTHCARE_DELIVERY_EFFORT, a new intersection of WORK_EFFORT and HEALTHCARE_DELIVERY: each delivery joined to the work effort it was delivered under, the arm of the subject's WORK_EFFORT_ROLE in that trial; for the 9 subjects with no arm, whose trial role is on the trial, the trial SDY1520 (P-14); the trial of an arm reached through WORK_EFFORT_ASSOCIATION, not stored; no classification, the one relationship "delivered under" implied; key from the delivery's components and the work effort code (D-19, level 11)</td>
+<td>An intersection, not a column, as Silverston's work effort reaches what it fulfils (WORK ORDER ITEM FULFILLMENT); real against dummy is read on each test; at the visits integrated the subject's arm is the treatment given (P-11)</td>
+<td>Volume 1's work effort model (Luminary knowledge 49); P-14</td>
+</tr>
+<tr>
+<td>D-16</td>
+<td>HEALTHCARE_DIAGNOSIS and HEALTHCARE_DIAGNOSIS_TYPE: one diagnosis per episode of a randomized subject (P-14, P-5), of its trial's diagnosis type, implied by enrollment, its datetime empty and no practitioner; the 9 subjects with no arm get none, nothing in the data suggesting one (P-14); HEALTHCARE_DIAGNOSIS_TYPE seeded with its ICD-10-CM code (the United States' clinical modification of the World Health Organization's International Classification of Diseases, tenth revision): Z91.010 Allergy to peanuts, M35.00 Sjögren syndrome, unspecified</td>
+<td>Volume 2: an episode is diagnosed as diagnoses, each described by a diagnosis type; in a trial the diagnosis is the eligibility diagnosis; the codes are a handful, so seeds</td>
+<td>ICD-10-CM, read 2026-12-05 14:49Z; P-14</td>
+</tr>
+<tr>
+<td>D-17</td>
+<td>Volume 2's entities used: episode, diagnosis, diagnosis type, visit, offering, delivery, delivery role, delivery outcome, outcome type. Unused, each for want of source data: incident, visit reason, symptom, facility, visit status, practitioner and practitioner diagnosis, diagnosis treatment, delivery association, certification, episode outcome (D-11)</td>
+<td>The trials use only what the columns or seeds fill</td>
+<td>The profile, 6.1 and 6.2</td>
+</tr>
+<tr>
+<td>D-18</td>
+<td>Departures from Volume 2, each with its reason: the delivery role points at PARTY_ROLE (D-5); HEALTHCARE_DELIVERY_OUTCOME_ITEM extends the outcome with measured findings (D-7); the required dates of the episode, visit and diagnosis are empty, the source being de-identified (the integration layer's design, D-15); the diagnosis is implied, with no datetime or practitioner (D-16); HEALTHCARE_DELIVERY_EFFORT is not in Volume 2 (D-15); the visit carries a code (D-12); "healthcare" is one word in every name, the current mainstream spelling, where Volume 2 writes two, and the diagnosis tables carry the HEALTHCARE_ prefix, diagnosis not being a healthcare word only</td>
+<td>A departure is written where it is made, so the model's reader sees each</td>
+<td>Volume 2's model</td>
+</tr>
+<tr>
+<td>D-19</td>
+<td>Every key is surrogate_id over its components, joined with '-' and hashed as dbt_utils does, so existing keys are unchanged. Components are named once and built parent to child, a child's being its parents' plus its own; each carries its source system and table where it is a source value (table_code and value_code, joined with '|'), the table naming the namespace in which a source's values are integrated; no literal value, each part coming from a source column, an existing row or a seed; no key built from a parent's id, which would hash twice and break parallel loading. When one record is in two tables the system of record is picked; a record derived from two tables carries no table. The twelve levels, 0 the table codes to 11 the delivery effort, follow this table. The delivery role's key lists the subject code twice, as the delivery's and as the party role's (DD-6)</td>
+<td>One method for every agent and every source (DD-6)</td>
+<td>macros/pipeline/surrogate_id.sql and key_components.sql, checked on Snowflake for SUB204640</td>
+</tr>
+</tbody>
+</table></div>
+<p>The key levels of D-19. Each key is surrogate_id over the components listed, in order; a component named in an earlier level is reused as built there.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Key</th>
+<th>Components, parent to child</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Table codes, the namespace a source value is read in</td>
+<td>source system, from seed_source_system; table code = source system | table, as IMMPORT|SUBJECT, the subject table, and IMMPORT|CF6_OFC_COFAR6, the challenge table, from the staging model's record source</td>
+<td>IMMPORT|CF6_OFC_COFAR6</td>
+</tr>
+<tr>
+<td>1</td>
+<td>PARTY_ROLE_ID, existing</td>
+<td>subject code = the subject table's code | the subject column's value; role type CLINICAL_TRIAL_SUBJECT, from seed_role_type</td>
+<td>SUB204640: subject code IMMPORT|SUBJECT|SUB204640; key 8d91018e6cba1f422fd5f5d6cb959445, the key already on dev</td>
+</tr>
+<tr>
+<td>2</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>subject code; visit number, the source's visit or phase column as a string through the trials' code mapping seed</td>
+<td>SUB204640, visit 01</td>
+</tr>
+<tr>
+<td>3</td>
+<td>HEALTHCARE_DELIVERY_ID</td>
+<td>subject code; visit number; the source table's code; where a table holds several tests at one visit, the test's parts: the substance and the antibody (IGEANTIG, IGEANTIB), or the marker code (PARAMCD)</td>
+<td>SUB204640's challenge at visit 01: his subject code, 01, IMMPORT|CF6_OFC_COFAR6</td>
+</tr>
+<tr>
+<td>4</td>
+<td>HEALTHCARE_DELIVERY_ROLE_ID</td>
+<td>the delivery's components (level 3); the party role's components (level 1), so the subject code is listed twice</td>
+<td>SUB204640 on his challenge at visit 01</td>
+</tr>
+<tr>
+<td>5</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ID</td>
+<td>the delivery's components; outcome type, from seed_outcome_type</td>
+<td>That challenge's outcome of type CHALLENGE_RESULT</td>
+</tr>
+<tr>
+<td>6</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID</td>
+<td>the outcome's components (level 5); finding classification, its code from seed_category</td>
+<td>That outcome's finding PEANUT_PROTEIN_TOLERATED</td>
+</tr>
+<tr>
+<td>7</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION_ID</td>
+<td>the finding's components (level 6); the category the row carries, a finding classification or a qualifier, from seed_category</td>
+<td>That finding's classification row</td>
+</tr>
+<tr>
+<td>8</td>
+<td>HEALTHCARE_EPISODE_ID</td>
+<td>subject code; presenting problem, from the presenting problem seed by trial, the trial reached through the subject's existing trial role</td>
+<td>SUB204640, Reactions to peanut</td>
+</tr>
+<tr>
+<td>9</td>
+<td>HEALTHCARE_DIAGNOSIS_ID</td>
+<td>the episode's components (level 8); diagnosis type, from seed_healthcare_diagnosis_type by trial</td>
+<td>SUB204640's episode, peanut allergy</td>
+</tr>
+<tr>
+<td>10</td>
+<td>HEALTHCARE_OFFERING_ID</td>
+<td>offering code, from the offering mapping seed: by the table's code for a table of one test, and by the test's parts for the antibody and marker tables</td>
+<td>PEA IGG4, the Peanut IgG4 test</td>
+</tr>
+<tr>
+<td>11</td>
+<td>HEALTHCARE_DELIVERY_EFFORT_ID</td>
+<td>the delivery's components (level 3); the existing work effort code of the subject's arm, or of the trial for a subject with no arm, from his trial role</td>
+<td>SUB204640's challenge at visit 01 under 250 ug Peanut Patch</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Domain specification</h2>
+<h3>6.1 source-to-target map</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Source table</th>
+<th>Source column</th>
+<th>UDM table</th>
+<th>UDM column</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImmPort, SDY1520</td>
+<td>CF6_OFC_COFAR6</td>
+<td>ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>PARTY_ROLE_ID</td>
+<td>The subject who took the challenge, as his existing party role. Key: level 1. Examples, one delivery role each: (1) SUB204640's visit 01 challenge points to SUB204640, trial subject. (2) SUB204616's visit 01 challenge points to SUB204616, trial subject.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, OFCF6VIS</td>
+<td>HEALTHCARE_VISIT</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>One row per subject-visit, derived from the challenge and antibody tables. Key: level 2. Examples, one visit each: (1) SUB204640's baseline visit, 01. (2) SUB204640's week 52 visit, 10.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, OFCF6VIS</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_DELIVERY_ID</td>
+<td>One row per challenge row. Key: level 3. Examples, one challenge each: (1) SUB204640's peanut challenge at visit 01. (2) SUB204640's peanut challenge at visit 10.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, OFCF6VIS</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>The delivery is part of its visit: level 2's key. Examples, one challenge each: (1) his visit 01 challenge is part of visit 01. (2) his visit 10 challenge is part of visit 10.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>HEALTHCARE_DELIVERY_ROLE_ID</td>
+<td>One row per challenge row. Key: level 4. Examples, one delivery role each: (1) SUB204640 on his visit 01 challenge. (2) SUB204640 on his visit 10 challenge.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, OFCF6VIS</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ID</td>
+<td>The findings package: what the challenge led to, holding each of its findings. One row per challenge row, of type Challenge result. Key: level 5. Examples, one outcome each: (1) SUB204640's baseline challenge result, visit 01. (2) SUB204640's week 52 challenge result, visit 10.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>CHALRESU</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>ITEM_TEXT</td>
+<td>One finding row per challenge row: <strong>Allergic reaction in the challenge</strong>, whether the subject had an allergic reaction to the peanut protein he was given. The value through the trials' code mapping seed: 1 "Allergic reaction" (the source dictionary's "positive": the test found the allergy, the bad result), 0 "No allergic reaction". No consumer surface says positive or negative. <strong>Key</strong> = surrogate_id([the outcome's components, finding classification]). Examples, one finding each, from SUB204640's baseline package: (1) allergic reaction in the challenge: "Allergic reaction". (2) peanut protein tolerated: 0.014 g, the package's other finding, from DSESUCPR.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>CHALRESU</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>One row per finding: its finding classification, "Allergic reaction in the challenge", from seed_category. Key: level 7. Examples, one classification each: (1) "Allergic reaction in the challenge". (2) "Peanut protein tolerated".</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>DSESUCPR</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>ITEM_VALUE</td>
+<td>One finding row per challenge row, in the same findings package as the allergic reaction: <strong>Peanut protein tolerated</strong>, the total grams of peanut protein eaten before any allergic reaction (the source dictionary's entry, spelled out: cumulative successful protein). Taken as sent, 0 included; the first-dose reading of a 0 is the mart's (profile P-2). Key: level 6, its finding classification "Peanut protein tolerated". Examples, one finding each: (1) SUB204640 at visit 01: 0.014. (2) SUB204640 at visit 10: 0.144.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>DSESUCPR</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>UNIT_OF_MEASURE_ID</td>
+<td>The finding's unit: grams, from the unit of measure reference rows. Examples, one unit each: (1) SUB204640's 0.014 peanut protein tolerated, in g. (2) SUB169221's 2.3 stimulated saliva volume, in mL, from the saliva table.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>DSESUCPR</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>One row per finding: its finding classification, "Peanut protein tolerated", from seed_category. Key: level 7. Examples, one classification each: (1) SUB204640's visit 01 protein finding: "Peanut protein tolerated". (2) the same package's other finding: "Allergic reaction in the challenge".</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION</td>
+<td>HEALTHCARE_EPISODE</td>
+<td>HEALTHCARE_EPISODE_ID</td>
+<td>One row per subject and presenting problem: his case. DESCRIPTION from the presenting problem seed, by trial. Key: level 8. Examples: (1) SUB204640: "Reactions to peanut". (2) SUB169221: "Dry mouth and eyes", from the saliva table.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION</td>
+<td>HEALTHCARE_DIAGNOSIS</td>
+<td>HEALTHCARE_DIAGNOSIS_ID</td>
+<td>One row per episode of a randomized subject: the eligibility diagnosis, implied by enrollment, no datetime. The 9 subjects with no arm get none: nothing in the data suggests one. Its type from seed_healthcare_diagnosis_type, by trial. Key: level 9. Examples: (1) SUB204640's case: peanut allergy, ICD-10-CM Z91.010. (2) SUB169221's case: Sjögren syndrome, M35.00.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, OFCF6VIS</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_EPISODE_ID</td>
+<td>The challenge is treatment for the subject's episode: level 8's key. Examples: (1) SUB204640's visit 01 challenge: his "Reactions to peanut" case. (2) his visit 10 challenge: the same case, so the episode gathers both.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>(the table)</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_OFFERING_ID</td>
+<td>Every challenge row is the same test: the offering from the offering mapping seed, by table code. Key: level 10. Examples: (1) SUB204640's visit 01 challenge: "Peanut oral food challenge". (2) an antibody row: "Peanut IgG4 test", from the antibody table.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_EFFORT</td>
+<td>WORK_EFFORT_ID</td>
+<td>One row per challenge row: the arm of the subject's existing trial role. Key: level 11. A subject with no arm, whose trial role is on the trial (9 subjects, SUB204616 among them), has the challenge delivered under the trial, SDY1520. Examples: (1) SUB204640's visit 01 challenge: under "250 ug Peanut Patch". (2) SUB169221's saliva collection at 1000: under "Baminercept Experimental".</td>
+</tr>
+<tr>
+<td>ImmPort, SDY1520</td>
+<td>CF6_IGE_COFAR6</td>
+<td>ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>PARTY_ROLE_ID</td>
+<td>As the challenge table: the subject's existing party role. Key: level 1. Examples: (1) SUB204640's visit 01 peanut IgG4 test: SUB204640, trial subject. (2) SUB204616's visit 01 peanut IgG4 test: SUB204616, trial subject.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, VISNO</td>
+<td>HEALTHCARE_VISIT</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>As the challenge table: the same visit rows. VISNO's "01" and "10" through the trials' code mapping seed, unchanged. Key: level 2. Examples: (1) SUB204640's visit 01, the same row as his challenge's. (2) SUB204640's visit 10.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, VISNO, IGEANTIG, IGEANTIB</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_DELIVERY_ID</td>
+<td>One row per antibody row: one test (D-3). Key: level 3 with the test's parts, antigen and antibody. Examples: (1) SUB204640's peanut IgG4 test at visit 01. (2) SUB204640's peanut IgE test at visit 01.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, VISNO</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>The test is part of its visit: level 2's key. Examples: (1) his peanut IgG4 test at 01 is part of visit 01. (2) his peanut IgG4 test at 10 is part of visit 10.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>IGEANTIG, IGEANTIB</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_OFFERING_ID</td>
+<td>The pair through the offering mapping seed: 11 pairs, 11 offerings. The offering code is the pair itself, the substance and the antibody; the lab's code (f13, f422 to f424) names the substance only, two tests each, so it is not the code. Key: level 10. Examples: (1) PEA and IGG4: code "PEA IGG4", "Peanut IgG4 test". (2) PEA2 and IGE: code "PEA2 IGE", "Peanut Ara h 2 IgE test", Ara h 2 being the name lab reports use for PEA2.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>HEALTHCARE_DELIVERY_ROLE_ID</td>
+<td>One row per antibody row. Key: level 4. Examples: (1) SUB204640 on his visit 01 peanut IgG4 test. (2) SUB204640 on his visit 01 peanut IgE test.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_EFFORT</td>
+<td>WORK_EFFORT_ID</td>
+<td>As the challenge table: the subject's arm. Key: level 11. Examples: (1) his visit 01 peanut IgG4 test: under "250 ug Peanut Patch". (2) his visit 10 peanut IgG4 test: the same arm.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ACCESSION, VISNO, IGEANTIG, IGEANTIB</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ID</td>
+<td>The findings package: one per antibody row, of type Laboratory result. Key: level 5. Examples: (1) the package of SUB204640's visit 01 peanut IgG4 test. (2) the package of his visit 10 peanut IgG4 test.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>IGERESL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>ITEM_VALUE</td>
+<td>One finding per antibody row: <strong>Antibody level</strong>, as sent; -0.01 kept, with the qualifier below. Key: level 6. Examples: (1) SUB204640, peanut IgG4, visit 01: 1.76. (2) SUB204640, peanut IgG4, visit 10: 13.7.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>IGERESL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>UNIT_OF_MEASURE_ID</td>
+<td>The unit by the test, from the offering's unit seed: each IgE test kUA/L, except total IgE, kU/L; each IgG4 test mg/L. Peanut IgE, peanut IgG4 and total IgE: from the trial's paper (Jones et al., PMC8609774, Table I), whose baseline values ours match. Ara h 1 to 3, egg and milk: <strong>assumed</strong> the same units, as measured on the same lab system; a POC assumption for expediency, not yet answered by the data center. Examples: (1) SUB204640, peanut IgG4, visit 01, 1.76: mg/L. (2) SUB204640, peanut IgE, visit 01: kUA/L.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>IGERESL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>One row per finding: its finding classification, "Antibody level". Key: level 7. Examples: (1) SUB204640's 1.76: "Antibody level". (2) his 0.014 from the challenge table: "Peanut protein tolerated".</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>IGERESL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>Where the level is -0.01, one more row: the qualifier "Below detection", through the trials' code mapping seed. Key: level 7. Examples: (1) SUB204621, Peanut Ara h 1 IgE, visit 01, -0.01: "Below detection". (2) SUB204619, the same test at visit 10, -0.01: "Below detection".</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>IGEGTLT</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>Where the flag is 1, one more row: the qualifier "Above range", through the trials' code mapping seed. None at visits 01 and 10, so no rows in this release; mapped for completeness. Key: level 7. Examples: (1) a level flagged 1 at a later visit: "Above range". (2) a level of -0.01: "Below detection", the qualifier's other value.</td>
+</tr>
+<tr>
+<td>ImmPort, SDY823</td>
+<td>SPIT_R_ASJ02</td>
+<td>SUB_ORG_ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>PARTY_ROLE_ID</td>
+<td>As the challenge table, the subject's code read in the subject table's namespace. Key: level 1. Examples: (1) SUB169221, trial subject. (2) SUB169215, trial subject.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION, PHASE</td>
+<td>HEALTHCARE_VISIT</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>PHASE as the visit number, written as the trial's schedule writes it, so the trials' code mapping seed holds it unchanged. Key: level 2. Examples: (1) SUB169221's screening visit, 1000. (2) SUB169221's week 24 visit, 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION, PHASE</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_DELIVERY_ID</td>
+<td>One row per saliva row: one collection. Key: level 3. Examples: (1) SUB169221's saliva collection at 1000. (2) SUB169221's saliva collection at 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION, PHASE</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>Part of its visit: level 2's key. Examples: (1) his collection at 1000 is part of visit 1000. (2) his collection at 2024 is part of visit 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>(the table)</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_OFFERING_ID</td>
+<td>Every row the same test: "Stimulated whole saliva collection", from the offering mapping seed. Key: level 10. Examples: (1) SUB169221 at 1000: "Stimulated whole saliva collection". (2) a marker row: "Plasma CXCL13 test", from the marker table.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>HEALTHCARE_DELIVERY_ROLE_ID</td>
+<td>One row per saliva row. Key: level 4. Examples: (1) SUB169221 on his collection at 1000. (2) SUB169221 on his collection at 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_EFFORT</td>
+<td>WORK_EFFORT_ID</td>
+<td>The subject's arm. Key: level 11. Examples: (1) SUB169221's collection at 1000: under "Baminercept Experimental". (2) SUB204640's visit 01 challenge: under "250 ug Peanut Patch", from the challenge table.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION, PHASE</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ID</td>
+<td>The findings package: one per saliva row, of type Saliva collection result. Key: level 5. Examples: (1) the package of SUB169221's collection at 1000. (2) the package of his collection at 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SPIT_15VOL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>ITEM_VALUE</td>
+<td>One finding per saliva row: <strong>Stimulated saliva volume</strong>, as sent, in mL; its classification "Stimulated saliva volume". Key: level 6. Examples: (1) SUB169221 at 1000: 2.3 mL. (2) SUB169221 at 2024: 3.7 mL.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SPIT_15VOL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>UNIT_OF_MEASURE_ID</td>
+<td>The finding's unit, mL, a row in UNIT_OF_MEASURE from the unit seed; the source's dictionary gives the volume in mL. Examples: (1) SUB169221 at 1000, 2.3: mL. (2) his collection minutes at 1000, 15: min, the next row's unit.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SPIT_15VOL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>One row per finding: its finding classification, "Stimulated saliva volume". Key: level 7. Examples: (1) SUB169221's 2.3 at 1000: "Stimulated saliva volume". (2) his 15 at 1000: "Collection minutes", the next rows'.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SPIT_GO15TM, SPIT_END15TM</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>ITEM_VALUE</td>
+<td>One more finding per saliva row: <strong>Collection minutes</strong>, the end time minus the start time, each written as hours and minutes; in min; its classification "Collection minutes". The times of day themselves are not kept: no date to anchor them. Key: level 6. Examples: (1) SUB169221 at 1000: 10 21 to 10 36, 15 min. (2) SUB169215 at 1000: 14 27 to 14 42, 15 min.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SPIT_GO15TM, SPIT_END15TM</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>UNIT_OF_MEASURE_ID</td>
+<td>The finding's unit, min, a row in UNIT_OF_MEASURE from the unit seed. Examples: (1) SUB169221 at 1000, 15: min. (2) his saliva volume at 1000, 2.3: mL.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SPIT_GO15TM, SPIT_END15TM</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>One row per finding: its finding classification, "Collection minutes". Key: level 7. Examples: (1) SUB169221's 15 at 1000: "Collection minutes". (2) his 2.3 at 1000: "Stimulated saliva volume".</td>
+</tr>
+<tr>
+<td>ImmPort, SDY823</td>
+<td>ADMECH1_R_ASJ02</td>
+<td>SUB_ORG_ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>PARTY_ROLE_ID</td>
+<td>As the saliva table. Key: level 1. Examples: (1) SUB169221, trial subject. (2) SUB169215, trial subject.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION, PHASE</td>
+<td>HEALTHCARE_VISIT</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>As the saliva table: the same visit rows, one numbering (the trial's schedule). Key: level 2. Examples: (1) SUB169221's day 0 visit, 2000. (2) SUB169221's week 24 visit, 2024, the same row as his saliva collection's.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION, PHASE, PARAMCD</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_DELIVERY_ID</td>
+<td>One row per marker row, CXCL13_PG_ML only. Key: level 3 with the test's part, the marker code. Examples: (1) SUB169221's CXCL13 test at 2000. (2) SUB169221's CXCL13 test at 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION, PHASE</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_VISIT_ID</td>
+<td>Part of its visit: level 2's key. Examples: (1) his CXCL13 test at 2000 is part of visit 2000. (2) his CXCL13 test at 2024 is part of visit 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>PARAMCD</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_OFFERING_ID</td>
+<td>The marker code through the offering mapping seed. Key: level 10. Examples: (1) CXCL13_PG_ML: "Plasma CXCL13 test". (2) the saliva table's rows: "Stimulated whole saliva collection".</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>HEALTHCARE_DELIVERY_ROLE_ID</td>
+<td>One row per marker row. Key: level 4. Examples: (1) SUB169221 on his CXCL13 test at 2000. (2) SUB169221 on his CXCL13 test at 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION</td>
+<td>HEALTHCARE_DELIVERY_EFFORT</td>
+<td>WORK_EFFORT_ID</td>
+<td>The subject's arm. Key: level 11. Examples: (1) his CXCL13 test at 2000: under "Baminercept Experimental". (2) SUB169215's CXCL13 test at 2000: the same arm.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>SUB_ORG_ACCESSION, PHASE, PARAMCD</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ID</td>
+<td>The findings package: one per marker row, of type Laboratory result. Key: level 5. Examples: (1) the package of SUB169221's CXCL13 test at 2000. (2) the package of his CXCL13 test at 2024.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>AVAL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>ITEM_VALUE</td>
+<td>One finding per marker row: <strong>CXCL13 level</strong>, as sent, in pg/mL; its classification "CXCL13 level". Key: level 6. Examples: (1) SUB169221 at 2000: 117.8 pg/mL. (2) SUB169221 at 2024: 29.24 pg/mL.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>AVAL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>UNIT_OF_MEASURE_ID</td>
+<td>The finding's unit, pg/mL, a row in UNIT_OF_MEASURE from the unit seed, read from the source's test code CXCL13_PG_ML. Examples: (1) SUB169221 at 2000, 117.8: pg/mL. (2) SUB204640's peanut IgG4 at visit 01, 1.76: mg/L, from the antibody table.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>AVAL</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>One row per finding: its finding classification, "CXCL13 level". Key: level 7. Examples: (1) SUB169221's 117.8 at 2000: "CXCL13 level". (2) SUB204640's 1.76: "Antibody level", from the antibody table.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A blank Source, Source table or Source column repeats the value above it. "Key: level N" in a row's notes is a level of D-19. Every row is the profile's verdict Integrate, lands in the INTEGRATION area, is written by the History-fed Integrator pattern (D-13) and is additive: no existing row or column changes. The rows carry the decisions D-2 to D-9, D-12 and D-14 to D-16, each named in the dictionary below. Deliberate omissions: DSESUCC, the same doses in peanut flour, deferred; the collection's times of day, which have no date to anchor them; the other 76 markers' rows, CXCL13 the one in scope; the visits other than those of D-1. Deferred, and named absent: the 155 other columns of the four tables, listed in the profile's 6.2, each unblocked when a dashboard view depends on it.</p>
+<p>Completion check: every profiling Integrate row has a destination; every Defer and Reject is named as absent; every written target column traces to a source column or stated derivation.</p>
+<h3>6.2 Dictionary</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Business meaning</th>
+<th>source-to-target mapping</th>
+<th>Mapping state</th>
+<th>Decision</th>
+<th>Verified example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Episode</td>
+<td>One occurrence of the problem a subject presents with, tracked as a case</td>
+<td>HEALTHCARE_EPISODE</td>
+<td>PROPOSED</td>
+<td>D-2</td>
+<td>Reactions to peanut, SUB204640 in SDY1520</td>
+</tr>
+<tr>
+<td>Diagnosis</td>
+<td>The clinical judgment of an episode; here the eligibility diagnosis, implied by enrollment</td>
+<td>HEALTHCARE_DIAGNOSIS</td>
+<td>PROPOSED</td>
+<td>D-16</td>
+<td>Peanut allergy, for SUB204640's episode</td>
+</tr>
+<tr>
+<td>Diagnosis type</td>
+<td>A classification of diagnosis, with its ICD-10-CM code</td>
+<td>HEALTHCARE_DIAGNOSIS_TYPE</td>
+<td>PROPOSED</td>
+<td>D-16</td>
+<td>Peanut allergy, Z91.010</td>
+</tr>
+<tr>
+<td>Visit</td>
+<td>One occasion of the subject's care in the trial</td>
+<td>HEALTHCARE_VISIT</td>
+<td>PROPOSED</td>
+<td>D-12</td>
+<td>SUB204640, visit 10, week 52</td>
+</tr>
+<tr>
+<td>Offering</td>
+<td>A test, as lab reports name it</td>
+<td>HEALTHCARE_OFFERING</td>
+<td>PROPOSED</td>
+<td>D-3</td>
+<td>Peanut Ara h 2 IgE test, code PEA2 IGE</td>
+</tr>
+<tr>
+<td>Delivery</td>
+<td>One test of a subject at a visit</td>
+<td>HEALTHCARE_DELIVERY</td>
+<td>PROPOSED</td>
+<td>D-4</td>
+<td>SUB204640's challenge at visit 10</td>
+</tr>
+<tr>
+<td>Arm of a test</td>
+<td>The work effort a test was delivered under, the subject's arm or, with no arm, the trial</td>
+<td>HEALTHCARE_DELIVERY_EFFORT</td>
+<td>PROPOSED</td>
+<td>D-15</td>
+<td>That challenge, under 250 ug Peanut Patch</td>
+</tr>
+<tr>
+<td>Subject on a test</td>
+<td>The trial subject's party role a test involved</td>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>PROPOSED</td>
+<td>D-5</td>
+<td>SUB204640, trial subject, on that challenge</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>The findings package: what a test led to</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME</td>
+<td>PROPOSED</td>
+<td>D-6</td>
+<td>That challenge's Challenge result</td>
+</tr>
+<tr>
+<td>Finding</td>
+<td>One finding's details: its value or text, its unit and its classifications</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM and its classification</td>
+<td>PROPOSED</td>
+<td>D-7, D-8, D-9</td>
+<td>Peanut protein tolerated, 0.144 g</td>
+</tr>
+<tr>
+<td>Allergic reaction in the challenge</td>
+<td>Whether the subject had an allergic reaction to the peanut protein he was given</td>
+<td>ITEM_TEXT, Allergic reaction or No allergic reaction</td>
+<td>PROPOSED</td>
+<td>D-7</td>
+<td>Allergic reaction, SUB204640 at visit 10</td>
+</tr>
+<tr>
+<td>Peanut protein tolerated</td>
+<td>The total grams of peanut protein eaten before any allergic reaction</td>
+<td>ITEM_VALUE, g</td>
+<td>PROPOSED</td>
+<td>D-7</td>
+<td>0.144 g, SUB204640 at visit 10</td>
+</tr>
+<tr>
+<td>Unit of measure</td>
+<td>The unit a finding's value is in</td>
+<td>UNIT_OF_MEASURE</td>
+<td>PROPOSED</td>
+<td>D-14</td>
+<td>mg/L, for SUB204640's peanut IgG4 of 13.7</td>
+</tr>
+<tr>
+<td>Qualifier</td>
+<td>A condition on a finding</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION, Below detection or Above range</td>
+<td>PROPOSED</td>
+<td>D-9</td>
+<td>An antibody result of -0.01, below detection</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.3 Domain content</h3>
+<p>New tables, each with the integration layer's audit columns (<TABLE>_HDIFF, CREATED_AT, CREATED_BY, UPDATED_AT, UPDATED_BY) and its primary and foreign keys declared:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HEALTHCARE_EPISODE</td>
+<td>HEALTHCARE_EPISODE_ID, HEALTHCARE_EPISODE_CODE, EPISODE_CREATE_DATE (empty), DESCRIPTION</td>
+</tr>
+<tr>
+<td>HEALTHCARE_VISIT</td>
+<td>HEALTHCARE_VISIT_ID, HEALTHCARE_VISIT_CODE, FROM_DATETIME and THRU_DATETIME (empty)</td>
+</tr>
+<tr>
+<td>HEALTHCARE_OFFERING</td>
+<td>HEALTHCARE_OFFERING_ID, HEALTHCARE_OFFERING_CODE, NAME, SOURCE_SYSTEM_ID</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_DELIVERY_ID, HEALTHCARE_VISIT_ID, HEALTHCARE_EPISODE_ID, HEALTHCARE_OFFERING_ID, FROM_DATETIME and THRU_DATETIME (empty), DELIVERY_NOTES</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>HEALTHCARE_DELIVERY_ROLE_ID, HEALTHCARE_DELIVERY_ID, PARTY_ROLE_ID, FROM_DATETIME and THRU_DATETIME (empty)</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_EFFORT</td>
+<td>HEALTHCARE_DELIVERY_EFFORT_ID, HEALTHCARE_DELIVERY_ID, WORK_EFFORT_ID, FROM_DATE and THRU_DATE (empty)</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DIAGNOSIS</td>
+<td>HEALTHCARE_DIAGNOSIS_ID, HEALTHCARE_EPISODE_ID, HEALTHCARE_DIAGNOSIS_TYPE_ID, DIAGNOSIS_DATETIME (empty)</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DIAGNOSIS_TYPE</td>
+<td>HEALTHCARE_DIAGNOSIS_TYPE_ID, HEALTHCARE_DIAGNOSIS_TYPE_CODE, DESCRIPTION, ICD_10_CM_CODE, SOURCE_SYSTEM_ID</td>
+</tr>
+<tr>
+<td>OUTCOME_TYPE</td>
+<td>OUTCOME_TYPE_ID, OUTCOME_TYPE_CODE, DESCRIPTION, SOURCE_SYSTEM_ID</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ID, HEALTHCARE_DELIVERY_ID, OUTCOME_TYPE_ID, OUTCOME_EXPLANATION</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID, HEALTHCARE_DELIVERY_OUTCOME_ID, ITEM_VALUE NUMBER(38,6), ITEM_TEXT, UNIT_OF_MEASURE_ID</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION_ID, HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID, CATEGORY_ID, FROM_DATE, THRU_DATE</td>
+</tr>
+<tr>
+<td>UNIT_OF_MEASURE</td>
+<td>UNIT_OF_MEASURE_ID, UNIT_OF_MEASURE_CODE, ABBREVIATION, DESCRIPTION, SOURCE_SYSTEM_ID</td>
+</tr>
+</tbody>
+</table></div>
+<p>Volume 2 marks the visit's FROM DATETIME, the episode's create date and the diagnosis datetime as required; these trials send no calendar dates, so all three are empty by design (the integration layer's design, D-15). Reference rows, staged like the integration layer's types: OUTCOME_TYPE CHALLENGE_RESULT, LABORATORY_RESULT, SALIVA_COLLECTION_RESULT; CATEGORY_TYPE FINDING_CLASSIFICATION with ALLERGIC_REACTION_IN_CHALLENGE, PEANUT_PROTEIN_TOLERATED, ANTIBODY_LEVEL, STIMULATED_SALIVA_VOLUME, COLLECTION_MINUTES, CXCL13_LEVEL; CATEGORY_TYPE FINDING_QUALIFIER with BELOW_DETECTION, ABOVE_RANGE; the 14 offerings of D-3; the 7 units of D-14; the 2 diagnosis types of D-16; the 2 presenting problems of D-2; the visit numbers of D-12; the 2 challenge results of D-7.</p>
+<h3>6.4 Instance models</h3>
+<p>In the form of Volume 2's Table 4.7, a departure from the block form of the UDM Instance Model Standards: each column is a table, each row traces one finding, a repeated value is left blank. Real rows read from SOURCE_LAND.IMMPORT and the integration layer on dev, 2026-12-05 13:44Z (SUB204640) and 14:55Z (SUB169221). The model's tables and joins are drawn in section 0; the same table, with the delivery effort as its own column, is on the data model page.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Party role (trial subject)</th>
+<th>Episode</th>
+<th>Diagnosis</th>
+<th>Visit</th>
+<th>Offering</th>
+<th>Arm (delivery effort)</th>
+<th>Outcome type</th>
+<th>Finding</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUB204640</td>
+<td>Reactions to peanut</td>
+<td>Peanut allergy, Z91.010</td>
+<td>01, baseline</td>
+<td>Peanut oral food challenge</td>
+<td>250 ug Peanut Patch</td>
+<td>Challenge result</td>
+<td>Allergic reaction in the challenge</td>
+<td>Allergic reaction</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Peanut protein tolerated</td>
+<td>0.014 g</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Peanut IgG4 test</td>
+<td>250 ug Peanut Patch</td>
+<td>Laboratory result</td>
+<td>Antibody level</td>
+<td>1.76 mg/L</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>10, week 52</td>
+<td>Peanut oral food challenge</td>
+<td>250 ug Peanut Patch</td>
+<td>Challenge result</td>
+<td>Allergic reaction in the challenge</td>
+<td>Allergic reaction</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Peanut protein tolerated</td>
+<td>0.144 g</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Peanut IgG4 test</td>
+<td>250 ug Peanut Patch</td>
+<td>Laboratory result</td>
+<td>Antibody level</td>
+<td>13.7 mg/L</td>
+</tr>
+<tr>
+<td>SUB169221</td>
+<td>Dry mouth and eyes</td>
+<td>Sjögren syndrome, M35.00</td>
+<td>1000, screening</td>
+<td>Stimulated whole saliva collection</td>
+<td>Baminercept Experimental</td>
+<td>Saliva collection result</td>
+<td>Stimulated saliva volume</td>
+<td>2.3 mL</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Collection minutes</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>2000, day 0</td>
+<td>Plasma CXCL13 test</td>
+<td>Baminercept Experimental</td>
+<td>Laboratory result</td>
+<td>CXCL13 level</td>
+<td>117.8 pg/mL</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>2024, week 24</td>
+<td>Stimulated whole saliva collection</td>
+<td>Baminercept Experimental</td>
+<td>Saliva collection result</td>
+<td>Stimulated saliva volume</td>
+<td>3.7 mL</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Collection minutes</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Plasma CXCL13 test</td>
+<td>Baminercept Experimental</td>
+<td>Laboratory result</td>
+<td>CXCL13 level</td>
+<td>29.24 pg/mL</td>
+</tr>
+</tbody>
+</table></div>
+<p>The consumer projection, computed in the mart: SUB204640's body response 13.7 / 1.76 = 7.8 times, his outcome 0.144 g against ten times 0.014 g, a success; SUB169221's body response 29.24 / 117.8 = 0.25, the signal down by three quarters, his saliva 0.153 to 0.247 mL a minute, more saliva.</p>
+<h3>6.5 Worked examples</h3>
+<p>Ana is in a peanut allergy trial. At her first visit she eats small, rising amounts of peanut and has an allergic reaction after a little. At her one-year visit she eats ten times as much before an allergic reaction. Her blood is tested at both visits for the tolerance antibody, which rises eightfold. One of her blood results, for a part of the peanut protein, is too small for the test to read, so it carries the note "below detection".</p>
+<div class="highlight"><pre><span></span><code>Ana's illness in the trial (episode)
+  visit "start":     peanut test -&gt; found: allergic reaction; tolerated 14 mg
+                     antibody test -&gt; found: 1.8 mg/L
+  visit "one year":  peanut test -&gt; found: allergic reaction; tolerated 144 mg
+                     antibody test -&gt; found: 13.7 mg/L
+</code></pre></div>
+<p>Nothing records "Ana succeeded": the mart compares her two peanut findings and calls it, and compares her two antibody findings to place her body response.</p>
+<p>Ben is in a trial for a dry-mouth illness. At his first visit he is given a pill that boosts saliva and spits into a cup for 15 minutes: 2.3 mL. At week 24 he does the same: 3.7 mL, also over 15 minutes. His blood is tested for a signal protein at the start and at week 24; it falls from 118 to 29.</p>
+<div class="highlight"><pre><span></span><code>Ben's illness in the trial (episode)
+  visit "start":    saliva test -&gt; found: 2.3 mL; 15 min
+                    signal test -&gt; found: 118 pg/mL
+  visit "week 24":  saliva test -&gt; found: 3.7 mL; 15 min
+                    signal test -&gt; found: 29 pg/mL
+</code></pre></div>
+<p>The mart divides each volume by its minutes, 0.15 then 0.25 mL a minute, and calls Ben's saliva more; the minutes are kept as a finding so the division uses each test's own time.</p>
+<h2>7. Deferred decisions</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Deferred decision</th>
+<th>Reason</th>
+<th>Unblocking condition</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DD-1</td>
+<td>EPISODE_OUTCOME, the person's verdict as integrated data</td>
+<td>The source records no verdict (D-11)</td>
+<td>A source that records a verdict</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-2</td>
+<td>Visit and delivery day numbers, counted from the trial's day 0</td>
+<td>The assessment day columns are deferred in the profile</td>
+<td>A dashboard view over time, such as the time point control</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-3</td>
+<td>The delivery's subtype, examination</td>
+<td>No consumer reads it</td>
+<td>A view that separates classifications of delivery</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-4</td>
+<td>The delivery's join to the trial's planned task</td>
+<td>The plan is not integrated</td>
+<td>The visit schedule's integration</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-5</td>
+<td>UNIT_OF_MEASURE as the reference architecture models it, in more than one table</td>
+<td>One table holds this release's seven units (D-14)</td>
+<td>A unit conversion, or a second system of units</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-6</td>
+<td>One id formula kept for every agent, as a table of keys and their formulas or as macros that build each formula; and whether a child's key lists a component its two parents share once or twice</td>
+<td>The three macros of D-19 serve this release</td>
+<td>A second source or a second agent building keys</td>
+<td>Ray</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. Testing plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Required proof or artifact</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: built-in dbt tests</td>
+<td>Primary keys unique and not null on the thirteen tables; every foreign key resolves; the codes of offering, outcome type, unit, diagnosis type, finding classification and qualifier in their reference lists</td>
+<td>Applies: new tables</td>
+</tr>
+<tr>
+<td>2: dbt-expectations</td>
+<td>Ranges: protein eaten one of the ten dose steps; collection minutes 14 to 16; CXCL13 above 0; volume 0 to 41 mL</td>
+<td>Applies: the profile's range checks</td>
+</tr>
+<tr>
+<td>3: PCM unit tests</td>
+<td>Unit tests of the visit number mapping (1 and 01 to 01), the collection minutes from start and end, the challenge result mapping (1 to Allergic reaction, 0 to No allergic reaction), the qualifiers (-0.01 to Below detection; IGEGTLT 1 to Above range), and surrogate_id against dbt_utils for a known key</td>
+<td>Applies: five derivations</td>
+</tr>
+<tr>
+<td>4: logic assertions</td>
+<td>One delivery per subject, visit and offering; at least one outcome per delivery; at least one finding per outcome; every item has exactly one finding classification and exactly one unit when it carries a value; every delivery has one delivery role, a party role of type CLINICAL_TRIAL_SUBJECT; every delivery has exactly one delivery effort, to the arm of its subject, or to the trial for a subject with no arm; every episode of a randomized subject has exactly one diagnosis and every other episode none; only the visits of D-1 are present</td>
+<td>Applies</td>
+</tr>
+<tr>
+<td>5: detectors</td>
+<td>detector_immport_saliva_volume_above_range (P-7); detector_immport_antibody_below_detection (P-6), each writing what it finds to OCEAN.CONFIG.DATA_FINDING, the table where every detector records its findings; and one detector for each of the three mappings, reporting a source code its list never decided: detector_immport_visit_code_outside_dictionary, detector_immport_challenge_result_code_outside_dictionary and detector_immport_antibody_qualifier_code_outside_dictionary, after the exemplar detector_immport_center_code_outside_dictionary</td>
+<td>Applies: two source conditions kept as reported, and three code lists</td>
+</tr>
+<tr>
+<td>6: reconciliation</td>
+<td>Rows integrated against the landing at the visits of D-1, per table (152, 1,552, 97, 90; read 2026-12-05 16:01Z) and the profile's counts, reconciled with the integrated data as the testing methodology's extension 6c asks, each a source query against a target query</td>
+<td>Applies</td>
+</tr>
+<tr>
+<td>7: semantic surface</td>
+<td>NA for the integration; the mart design proves the semantic surface. The consumer probes below run on the integration</td>
+<td>NA: no semantic object in this design</td>
+</tr>
+<tr>
+<td>Full-build guardrails, not a methodology layer</td>
+<td>The full build from empty on dev, then on QA by the QA identity</td>
+<td>Applies</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Consumer-question probes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Success at week 52 by arm from the integration, under the first-dose reading, against query 05 on the landing</td>
+<td>The two agree, by arm</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>More boosted saliva at week 24 than at screening, by arm, from the integration, against query 07</td>
+<td>The two agree</td>
+</tr>
+<tr>
+<td>Q-3</td>
+<td>Median body response by arm (peanut IgG4 ratio; CXCL13 ratio) from the integration, against query 09</td>
+<td>The two agree</td>
+</tr>
+<tr>
+<td>Q-4</td>
+<td>The halves by body response and their outcomes from the integration, against query 10</td>
+<td>The two agree</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Checks from the profile</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Check</th>
+<th>Layer</th>
+<th>Planned artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>Grain-unique per source table, carried to one delivery per subject, visit and offering</td>
+<td>4</td>
+<td>logic_one_delivery_per_subject_visit_offering</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>Protein eaten one of the ten dose steps</td>
+<td>2</td>
+<td>expectation on ITEM_VALUE where classification PEANUT_PROTEIN_TOLERATED</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Collection minutes 14 to 16</td>
+<td>2</td>
+<td>expectation on ITEM_VALUE where classification COLLECTION_MINUTES</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Every patient an integrated subject</td>
+<td>4</td>
+<td>logic_delivery_patient_is_trial_subject</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Every result of -0.01 is reported as below detection: the landing's count of them against the detector's findings (89, read 2026-12-05 10:30Z)</td>
+<td>5</td>
+<td>detector_immport_antibody_below_detection</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>Every stimulated volume above 25 mL is reported: the landing's count of them against the detector's findings (10, read 2026-12-05 12:50Z)</td>
+<td>5</td>
+<td>detector_immport_saliva_volume_above_range</td>
+</tr>
+<tr>
+<td>P-12</td>
+<td>Offerings: 11 antibody tests and CXCL13</td>
+<td>1</td>
+<td>accepted values on HEALTHCARE_OFFERING_CODE</td>
+</tr>
+<tr>
+<td>P-14</td>
+<td>The 9 subjects with no arm: deliveries under the trial, no diagnosis</td>
+<td>4</td>
+<td>logic_no_arm_subject_under_trial_without_diagnosis</td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Handoff boundary</h2>
+<p>The implementation guide builds what section 6 names: the thirteen tables in the target DDL with their delta, the reference rows and seeds, four staging models and their histories, the integrators with their keys by D-19, and the tests and detectors of section 8, and proves the probes. It adds no decision. The mart, the semantic layer, the Hex app, which is the dashboard, and Sisu, the agent that answers from the same semantic layer, are designed after, from this integration.</p>
+<h3>Finance workbook and initial UAT</h3>
+<p>For finance reporting branches, state the workbook's consumer, scope, business questions, expected behavior, preliminary-review conditions and final acceptance criteria under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-06 02:56Z by Claude, for v9, after a certification of v3 by a second model that found one design defect and eleven gaps against the standards, each fixed in v4 to v9 on Ray's answers. Brought to v10 at 2026-12-06 05:34Z: the three mappings of source codes moved from seeds of their own into the trials' code mapping seed (D-7, D-12, D-13, their map rows, key level 2, and layers 3 and 5 of section 8), on Ray's answers 1c and 1a of 2026-12-06 00:30 and 00:33 ET; of the decided rows only D-7, D-12 and D-13 changed. Brought to v11 at 2026-12-06 07:04Z: D-13 names the one integrator per trial of the visit, the episode and the diagnosis, as agreed in the implementation guide, and section 6.3 lists the source system column on the three other reference tables, on Ray's answer 1y of 2026-12-06 02:03 ET to the code review's finding F-7 (k129ki953); of the decided rows only D-13 changed; v10 and v11 are not yet certified by a second reader.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 946 175): every template section present and filled; unresolved placeholders 0; sections not found 0.</p>
+<p><strong>The four authoring passes (k12ki27, C4)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Done</th>
+<th>What it found and fixed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digest pass: every term taught before first use</td>
+<td>Yes</td>
+<td>Taught in place: the mart and the semantic layer (Purpose), the antibody result column (S-1), PARTY_ITEM (D-7), the above-range flag (D-9), Source Staging and the History-fed Integrator (D-13), OCEAN.CONFIG.DATA_FINDING (layer 5); in v2, the episode as one occurrence (Concept, D-2), ICD-10-CM (D-16), the delivery effort (D-15); in v3, de-identification and HIPAA's Safe Harbor method (Concept), the findings package (D-6), ImmunoCAP and Ara h 1 to 3 (D-3, P-13), surrogate_id, table_code and value_code (D-19), each seed by what it maps (D-13); in v9, the chain chart, antibody, IgE, IgG4, Ara h 1 to 3 and CXCL13 (Purpose), CoFAR and ImmPort (S-1), the ImmunoCAP 250 (P-13), Sisu and the Hex app (section 9). Profile result ids (P-n) are taught by the cited profile; decision ids by section 5</td>
+</tr>
+<tr>
+<td>Style pass, AI Writing Style Guide (k11ki16)</td>
+<td>Yes</td>
+<td>No em dash or double hyphen in the design's own text; the template's header lines keep theirs, being the governed template's</td>
+</tr>
+<tr>
+<td>Resolve-to-code audit</td>
+<td>NA</td>
+<td>Defined for the implementation guide</td>
+</tr>
+<tr>
+<td>Cross-reference pass</td>
+<td>Yes</td>
+<td>Every decision, profile result, deferred decision, question and key level cited resolves to its row, checked by script; every citation resolves: section 8 and its layers; 6.1; the profile's [IP address], 2.2, 6.1 and 6.2 (the profile's table sections renumbered 2.1.1 to 2.1.4 so they no longer collide with its 2.2 and 2.3)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Principles of Standard: Branch Delivery Documents (k12ki27)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Passage that meets it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header, Status cell with version, state and write time</td>
+<td>Header: v9 DRAFT, its write time taken from the clock at the write</td>
+</tr>
+<tr>
+<td>Authorship: written by Ray Serrano, edited by Claude</td>
+<td>Header, Author</td>
+</tr>
+<tr>
+<td>A snapshot, not a log: no dated entries, attribution stamps or corrections in the body</td>
+<td>Body: no date or attribution outside the consumer questions, which keep their asker and time as the standard asks, and the read times of data numbers; what is left for later sits in section 7</td>
+</tr>
+<tr>
+<td>Every data number carries the time it was read</td>
+<td>Data reality rows; instance models (13:44Z, 14:55Z); S-1's stakes (01:58Z); the samples beside the two detector checks; D-16's counts cited as P-14 and P-5</td>
+</tr>
+<tr>
+<td>Target ERD first, crow's-foot, every table created, enforced relationships solid</td>
+<td>Section 0: thirteen new tables and the three existing ones they join, every relationship solid. Columns: each table's own attributes are drawn; keys, codes and audit columns are implied, said in the caption, and listed whole in 6.3 (a stated convention against the standard's "with its columns", decided 2026-12-05 21:52 ET)</td>
+</tr>
+<tr>
+<td>Purpose; consumer questions with answers, decisions and probes; questions to consumers and source owners</td>
+<td>Sections 1 and 2; each question with the goal its answer enables</td>
+</tr>
+<tr>
+<td>Concept before modeling</td>
+<td>Section 3</td>
+</tr>
+<tr>
+<td>Data reality cited by profile result</td>
+<td>Section 4, P-1 to P-15, each a result of the profile at v2.1</td>
+</tr>
+<tr>
+<td>Decisions numbered with rationale and evidence, no attribution</td>
+<td>Section 5, D-1 to D-19</td>
+</tr>
+<tr>
+<td>Map from the profile's Integrate list; every Defer named absent; identity, pattern and additivity per row</td>
+<td>6.1 in the standard's six columns, 54 rows, one per source column and destination, each ending in two examples; all 19 Integrate columns present; the key of each row a level of D-19's table in section 5; pattern, additivity, omissions and the 155 deferred columns stated once under the table</td>
+</tr>
+<tr>
+<td>Grain check against Harbor's existing records of the same events</td>
+<td>Harbor holds none (the profile's 2.2); one test per delivery row (D-4)</td>
+</tr>
+<tr>
+<td>Object Naming (k12ki147) for every object the guide creates</td>
+<td>D-13, checked against the Object Naming standard's rules 1 to 6: tables singular with class suffixes and no source; staging, histories and detectors with their source; integrators with source, source object, table and closing word; seeds SEED_<thing></td>
+</tr>
+<tr>
+<td>Dictionary born PROPOSED, each with a verified example</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td>Instance models from real rows at a stated clock through to the consumer projection; the text version agreed before the visual</td>
+<td>6.4, in Volume 2's Table 4.7 form, agreed 2026-12-05 10:25 ET. The block form of the UDM Instance Model Standards is departed from for Monday on Ray's word (09:46 ET), the departure written here</td>
+</tr>
+<tr>
+<td>Worked examples in plain names, apart from the instance models</td>
+<td>6.5, Ana and Ben</td>
+</tr>
+<tr>
+<td>Testing plan by layer, a probe per question, the profile's checks</td>
+<td>Section 8</td>
+</tr>
+<tr>
+<td>Handoff boundary</td>
+<td>Section 9</td>
+</tr>
+<tr>
+<td>Each decision checked on its own against its content</td>
+<td>The table below</td>
+</tr>
+<tr>
+<td>Map rows resolved by Ray by number</td>
+<td>Met: every row settled with Ray one source table at a time, 2026-12-05 11:34 to 21:09 ET, each by number and letter; the offering code corrected at 21:32 ET</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Each decision against its content</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Map row (6.1)</th>
+<th>Instance model (6.4)</th>
+<th>Worked example (6.5)</th>
+<th>Dictionary (6.2)</th>
+<th>Tests (8)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1 the 19 columns at the dashboard's visits</td>
+<td>Every row; the Defer row; the visits named on the subject rows</td>
+<td>Only visits 1 and 10, 1000, 2000 and 2024 appear</td>
+<td>Only findings from them</td>
+<td>NA: a scope decision</td>
+<td>Layer 4 only the visits of D-1 present; layer 6 row counts at those visits</td>
+</tr>
+<tr>
+<td>D-2 episode, one occurrence</td>
+<td>Challenge subject row</td>
+<td>Reactions to peanut; Dry mouth and eyes</td>
+<td>Ana's and Ben's illness in the trial</td>
+<td>Episode</td>
+<td>Layer 1 keys</td>
+</tr>
+<tr>
+<td>D-3 offerings, named as lab reports name them, coded by the source's pair</td>
+<td>Antigen and antibody row; marker row</td>
+<td>Peanut IgG4 test; Plasma CXCL13 test; the challenge; the saliva collection</td>
+<td>Peanut test; antibody test; signal test</td>
+<td>Offering</td>
+<td>Layer 1 accepted values</td>
+</tr>
+<tr>
+<td>D-4 delivery per source row</td>
+<td>Every visit and offering row</td>
+<td>Six deliveries shown</td>
+<td>One test per line</td>
+<td>Delivery</td>
+<td>Layer 4 one delivery per subject, visit and offering</td>
+</tr>
+<tr>
+<td>D-5 the subject's party role on each test</td>
+<td>Each subject row, to PARTY_ROLE_ID</td>
+<td>SUB204640 and SUB169221, trial subject</td>
+<td>Ana and Ben on their tests</td>
+<td>Subject on a test</td>
+<td>Layer 4 every delivery role a CLINICAL_TRIAL_SUBJECT party role</td>
+</tr>
+<tr>
+<td>D-6 the findings package, one or more per delivery</td>
+<td>Result, level and volume rows</td>
+<td>Challenge, laboratory and saliva collection results</td>
+<td>"found:" per test</td>
+<td>Outcome</td>
+<td>Layer 4 at least one outcome per delivery</td>
+</tr>
+<tr>
+<td>D-7 challenge findings in consumer language</td>
+<td>Challenge result and protein rows</td>
+<td>Allergic reaction; 0.014 g and 0.144 g</td>
+<td>Allergic reaction; tolerated 14 mg, then 144 mg</td>
+<td>Allergic reaction in the challenge; Peanut protein tolerated</td>
+<td>Layer 2 protein one of the dose steps; layer 3 the challenge result mapping</td>
+</tr>
+<tr>
+<td>D-8 saliva volume and minutes</td>
+<td>Volume row; start and end row</td>
+<td>2.3 mL, 15 min; 3.7 mL, 15 min</td>
+<td>Ben's 2.3 and 3.7 mL over 15 minutes</td>
+<td>Finding</td>
+<td>Layer 2 minutes 14 to 16; layer 3 minutes from times</td>
+</tr>
+<tr>
+<td>D-9 levels, units from the paper and assumed, qualifiers</td>
+<td>Level, flag and marker rows</td>
+<td>1.76 and 13.7 mg/L; 117.8 and 29.24 pg/mL</td>
+<td>Ana's 1.8 and 13.7 mg/L; Ben's 118 and 29 pg/mL; "below detection"</td>
+<td>Qualifier; unit of measure</td>
+<td>Layer 3 qualifiers; layer 4 one unit per valued item; layer 5 below-detection detector</td>
+</tr>
+<tr>
+<td>D-10 ITEM_VALUE NUMBER(38,6)</td>
+<td>Protein row</td>
+<td>0.014 g kept</td>
+<td>14 mg</td>
+<td>NA: a column width</td>
+<td>Layer 2 dose steps, which fail if a value is rounded</td>
+</tr>
+<tr>
+<td>D-11 no verdict integrated</td>
+<td>No row writes a verdict</td>
+<td>The consumer projection paragraph</td>
+<td>"Nothing records Ana succeeded"</td>
+<td>NA: an absence</td>
+<td>NA: no table to test; DD-1</td>
+</tr>
+<tr>
+<td>D-12 the visit derived from both tables, its number the string 01</td>
+<td>Visit and phase rows</td>
+<td>Visit 01 shared by the challenge and antibody</td>
+<td>NA: one schedule in plain names</td>
+<td>Visit</td>
+<td>Layer 3 the visit number mapping</td>
+</tr>
+<tr>
+<td>D-13 object names</td>
+<td>Pattern column</td>
+<td>NA: naming</td>
+<td>NA: naming</td>
+<td>NA: naming</td>
+<td>Code review (k12ki19)</td>
+</tr>
+<tr>
+<td>D-14 UNIT_OF_MEASURE, seven rows, every unit a row</td>
+<td>Protein, volume, minutes, level rows</td>
+<td>g, mL, min, mg/L, pg/mL</td>
+<td>mg, mL, min, mg/L, pg/mL</td>
+<td>Unit of measure</td>
+<td>Layer 1 accepted unit codes; layer 4 one unit per valued item</td>
+</tr>
+<tr>
+<td>D-15 the delivery effort, to the arm or the trial</td>
+<td>The derived arm row; each subject row</td>
+<td>250 ug Peanut Patch; Baminercept Experimental on each test</td>
+<td>NA: the worked examples name no arm</td>
+<td>Arm of a test</td>
+<td>Layer 4 exactly one delivery effort, to the subject's arm or the trial; P-14's check</td>
+</tr>
+<tr>
+<td>D-16 diagnosis for randomized subjects only</td>
+<td>The seed row; each subject row</td>
+<td>Peanut allergy, Z91.010; Sjögren syndrome, M35.00</td>
+<td>NA: the worked examples name no diagnosis</td>
+<td>Diagnosis; diagnosis type</td>
+<td>Layer 1 accepted diagnosis type codes; layer 4 one diagnosis per randomized subject's episode, none otherwise; P-14's check</td>
+</tr>
+<tr>
+<td>D-17 the entities used</td>
+<td>Only tables of the used entities appear as targets</td>
+<td>Only those tables' rows</td>
+<td>NA: a scope decision</td>
+<td>NA</td>
+<td>NA: an absence</td>
+</tr>
+<tr>
+<td>D-18 departures written</td>
+<td>Each departure's row: subject rows (D-5), level rows (D-7), the visit rows (D-12), the derived arm row (D-15), the seeded diagnosis row (D-16); every table name spelled HEALTHCARE_</td>
+<td>The empty dates absent from the instance rows</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA: a statement of the model</td>
+</tr>
+<tr>
+<td>D-19 the key method</td>
+<td>The identity recipe of every row, a level</td>
+<td>NA: keys are implied in the instance table</td>
+<td>NA: plain names</td>
+<td>NA: a method</td>
+<td>Layer 1 keys unique and not null; layer 3 surrogate_id against dbt_utils</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried:</strong> D-1 to D-19, for agreement; S-1 answered for 3 antibody offerings from the trial's paper and open for 8, carried as a POC assumption in D-9. Ray's answers of 2026-12-05 07:56 to 21:09 ET are written in the decisions they settle.</p>
+<p><strong>Not met:</strong> the instance models are in Table 4.7's form, not the block form of the UDM Instance Model Standards, a departure on Ray's word written in 6.4. The diagram's columns follow the stated convention above. The worked examples do not show the arm or the diagnosis (D-15, D-16); the instance model does.</p>
+<p><strong>Certification:</strong> read against the Branch Delivery Documents standard, the Object Naming standard and the AI Writing Style Guide by a second model, Claude Fable 5.2, 2026-12-06 02:56Z: certified, with the two departures named under Not met, each made on Ray's decision.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

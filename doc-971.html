@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test plan · Sisu, the research agent · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Test plan · Sisu, the research agent</h1><p class="lead">Sisu&#x27;s paths and the test that proves each.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">Sisu, the research agent: test plan. Built from Pilot, our knowledge base, knowledge 133 item 971, as of 2026-12-07 00:29 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Test Plan</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Test Plan</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2357 (Manager task 2357, Sisu agent, under task 2347, Enrollment panel and agent) — Sisu agent — branch <code>claude_ws/we-2357-sisu-agent</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2357 Design: Sisu, the POC's agent (k133ki970, v1) — implementation guide: WE-2357 Implementation Guide: Sisu, the POC's agent (k133ki972, v1) — QA standard: K#2 I#167</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1 — AGREED 2026-12-06 (Ray)</strong> — written 2026-12-07 00:29Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, who decides; the session that builds and tests Sisu</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Executive summary</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Logic areas</th>
+<th>Brute-force paths</th>
+<th>Unique paths after collapse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agent.routes.dbt_semantic_layer</td>
+<td>LA-1, the three tools</td>
+<td>10</td>
+<td>8</td>
+</tr>
+<tr>
+<td>agent.core.plugins and agent.personas.sisu</td>
+<td>LA-2, choosing persona and route</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>agent.core.conversation and asgi</td>
+<td>LA-3, Morgan's loop and guard, kept; LA-4, Sisu's plain evidence</td>
+<td>21; 4</td>
+<td>21; 3</td>
+</tr>
+<tr>
+<td>agent.deploy</td>
+<td>LA-5, the environment</td>
+<td>4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Logic areas</h2>
+<h3>LA-1: the three tools (route)</h3>
+<p>Dimensions: the listing of the tools (1); list-metrics answered (1); get-dimensions answered or refusing an unknown metric (2); query-metrics answered, refusing an unknown metric, refusing an unknown dimension, or refused by the Semantic Layer (4); the catalogue inside or past its 15 minutes (2). Brute force 10. Collapse: query-metrics' unknown-metric refusal is get-dimensions' own check, and every other path already runs inside a fresh catalogue, so 8 paths. These are Morgan's route tests, kept, with the settings pointed at Clinical UDM (design D-2, D-3).</p>
+<h3>LA-2: choosing persona and route (plugins)</h3>
+<p>Dimensions: the persona setting known or unknown, the route setting known or unknown. Brute force 4: both known loads Sisu and the route; an unknown persona fails at start naming the setting; so does an unknown route; and Sisu's persona must carry its four suggested questions and its instruction against names (design D-1, D-4). Unique 4.</p>
+<h3>LA-3: Morgan's loop and guard (core), kept</h3>
+<p>Morgan's own 21 core tests, one per path of his loop, kept and run against a stub route with the persona sisu: the access code, the allowance, history shaping, retries, the catalogue cache, the loop's tools and queries, the guard that serves no figure without a query, streaming, the tool-call ceiling, prompt caching (design D-1). 21 paths, run as one group, P-13.</p>
+<h3>LA-4: Sisu's plain evidence (new)</h3>
+<p>Dimensions: the evidence entry's fields, plain or carrying a name; the trials' release dates read or not. Brute force 4. Collapse: a name in the evidence is refused whatever the dates do, so 3 paths: plain evidence; the release dates attached to the answer; the release read failing, the answer still served without them (design D-5).</p>
+<h3>LA-5: the environment (deployment)</h3>
+<p>Dimensions: dev, qa, none, or another. Brute force 4, unique 4: dev's and qa's names, origins and secret prefixes; none refused; any other, production included, refused, since the site has no production (design D-7).</p>
+<p>Every path runs offline: the Semantic Layer, Anthropic and AWS are stubbed, as in Morgan's tests. The real calls are proved by the deployment's read-back and the probes (sections 3.1 and 4).</p>
+<p>Each logic area states its dimensions, brute-force count, collapse and reason, then provides this table:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Scenario</th>
+<th>Expected result</th>
+<th>Unit-test name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>list_tools</td>
+<td>The three tools, named as Morgan's</td>
+<td>test_list_tools</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>list-metrics</td>
+<td>Every metric with name, label, description</td>
+<td>test_list_metrics</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>get-dimensions, a known metric</td>
+<td>Its dimension names</td>
+<td>test_get_dimensions</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>get-dimensions, an unknown metric</td>
+<td>Refusal naming the known metrics</td>
+<td>test_unknown_metric_refused</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>query-metrics answered</td>
+<td>Rows and labels; the query carries the metric and grouping</td>
+<td>test_query_metrics</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>query-metrics refused by the Semantic Layer</td>
+<td>Refusal carrying its error</td>
+<td>test_failed_query_refused</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>query-metrics with an unknown dimension</td>
+<td>Refusal naming the metric's dimensions</td>
+<td>test_unknown_dimension_refused</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>The catalogue past its 15 minutes</td>
+<td>A new catalogue version</td>
+<td>test_manifest_version_changes_each_fifteen_minutes</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>Persona sisu, route dbt_semantic_layer</td>
+<td>Sisu and the route loaded</td>
+<td>test_plugins_load</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td>Persona unknown</td>
+<td>Start fails, naming the setting</td>
+<td>test_unknown_persona</td>
+</tr>
+<tr>
+<td>P-11</td>
+<td>Route unknown</td>
+<td>Start fails, naming the setting</td>
+<td>test_unknown_route</td>
+</tr>
+<tr>
+<td>P-12</td>
+<td>Sisu's persona</td>
+<td>Four suggested questions; its instructions forbid metric names, SQL and tables</td>
+<td>test_sisu_persona</td>
+</tr>
+<tr>
+<td>P-13</td>
+<td>Morgan's 21 core tests</td>
+<td>Each as in Morgan's branch</td>
+<td>agent/tests/test_core.py</td>
+</tr>
+<tr>
+<td>P-14</td>
+<td>An answer with two queries</td>
+<td>Each evidence entry holds a label, the grouping's labels and a row count, and no metric or dimension name</td>
+<td>test_evidence_is_plain</td>
+</tr>
+<tr>
+<td>P-15</td>
+<td>Release dates read with the catalogue</td>
+<td>The answer carries each trial's condition and latest release date</td>
+<td>test_answer_carries_release_dates</td>
+</tr>
+<tr>
+<td>P-16</td>
+<td>The release read refused</td>
+<td>The answer served without dates; the refusal logged</td>
+<td>test_release_read_failure_serves_answer</td>
+</tr>
+<tr>
+<td>P-17</td>
+<td>deploy --env dev</td>
+<td>signant-sisu-conversation-dev, /signant/sisu-dev, the dev site's origin</td>
+<td>test_deploy_dev_names</td>
+</tr>
+<tr>
+<td>P-18</td>
+<td>deploy --env qa</td>
+<td>signant-sisu-conversation-qa, /signant/sisu-qa, the QA site's origin</td>
+<td>test_deploy_qa_names</td>
+</tr>
+<tr>
+<td>P-19</td>
+<td>deploy with no environment</td>
+<td>Refused before any AWS call</td>
+<td>test_deploy_no_environment_refused</td>
+</tr>
+<tr>
+<td>P-20</td>
+<td>deploy --env prod, or any other</td>
+<td>Refused before any AWS call</td>
+<td>test_deploy_unknown_environment_refused</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.1 Coverage by changed file, all seven layers</h3>
+<p>Every code file the branch changes or adds, from <code>git diff --name-only</code> against its base at a stated clock, one row per file: every layer filled with its named artifacts, or "n/a: reason" (COVERAGE: EVERY FILE, EVERY LAYER, K#2 I#226). The row count equals the diff's; existing tests on a changed file are kept and named beside the new.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+<th>1 Built-ins</th>
+<th>2 Expectations</th>
+<th>3 Unit tests</th>
+<th>4 Logic assertions</th>
+<th>5 Detectors</th>
+<th>6 Reconciliations</th>
+<th>7 Semantic surface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clinical-udm: agent/<strong>init</strong>.py</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: package marker</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/core/<strong>init</strong>.py</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: package marker</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/core/asgi.py</td>
+<td>added, copied from Morgan and changed</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>P-13, P-14, P-15</td>
+<td>n/a: no data</td>
+<td>CloudWatch events after the probes</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/core/conversation.py</td>
+<td>added, copied from Morgan and changed</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>P-13 to P-16</td>
+<td>the guard (P-13)</td>
+<td>CloudWatch events after the probes</td>
+<td>the probes against the saved queries</td>
+<td>the catalogue and the evidence labels</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/core/plugins.py</td>
+<td>added, copied from Morgan and changed</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>P-9 to P-11</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/core/web.py</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>P-13</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/deploy.py</td>
+<td>added, copied from Morgan and changed</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>P-17 to P-20</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/personas/<strong>init</strong>.py</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: package marker</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/personas/sisu.py</td>
+<td>added, new</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>P-12</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/requirements-lambda.txt</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: versions only; proved by the package build</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/routes/<strong>init</strong>.py</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: package marker</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/routes/dbt_semantic_layer.py</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>P-1 to P-8</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>the probes against the saved queries</td>
+<td>the catalogue and the evidence labels</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/run.sh</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: starts the server; proved by the deployed function (G-1)</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/tests/<strong>init</strong>.py</td>
+<td>added, copied from Morgan</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: package marker</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/tests/test_core.py</td>
+<td>added, copied from Morgan and changed</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: the test itself</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/tests/test_deploy_environment.py</td>
+<td>added, copied from Morgan and changed</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: the test itself</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/tests/test_evidence.py</td>
+<td>added, new</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: the test itself</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+<tr>
+<td>clinical-udm: agent/tests/test_route.py</td>
+<td>added, copied from Morgan and changed</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: not a dbt model</td>
+<td>n/a: the test itself</td>
+<td>n/a: no data</td>
+<td>n/a: no data</td>
+<td>n/a: no figures</td>
+<td>n/a: no metrics</td>
+</tr>
+</tbody>
+</table></div>
+<p>The planned files, eighteen, from Morgan's folder at databp-dbt 553f290 with morgan.py replaced by sisu.py and test_evidence.py added; regenerated from <code>git diff --name-only 9744ecf</code> after the build.</p>
+<h2>3. Seven-layer proof plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Named artifacts</th>
+<th>Expected result</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Built-ins</td>
+<td>None</td>
+<td>None</td>
+<td>NA: no dbt model changes</td>
+</tr>
+<tr>
+<td>2 — Expectations</td>
+<td>None</td>
+<td>None</td>
+<td>NA: no dbt model changes</td>
+</tr>
+<tr>
+<td>3 — Unit tests</td>
+<td>agent/tests: test_route.py, test_core.py, test_evidence.py, test_deploy_environment.py, paths P-1 to P-20</td>
+<td>Each new test seen failing before its code, then every test passing, none failing</td>
+<td>Applies: LA-1 to LA-5</td>
+</tr>
+<tr>
+<td>4 — Logic assertions</td>
+<td>The guard: a planted reply with a figure and no query is never served (in P-13)</td>
+<td>No text released; an error returned</td>
+<td>Applies: the page's promise, design D-1</td>
+</tr>
+<tr>
+<td>5 — Detectors</td>
+<td>CloudWatch events start, catalogue, model call, tool request and upstream error, read after the probes</td>
+<td>Each present for the probes' conversations</td>
+<td>Applies: the function's operational log</td>
+</tr>
+<tr>
+<td>6 — Reconciliations</td>
+<td>Each probe figure against the same saved query read through the Semantic Layer</td>
+<td>Equal</td>
+<td>Applies: Sisu and the Hex app must agree</td>
+</tr>
+<tr>
+<td>7 — Semantic surface</td>
+<td>The catalogue Sisu is given; each probe's evidence labels</td>
+<td>The Semantic Layer's metrics, all of them; labels that are real metrics' labels</td>
+<td>Applies: the Semantic Layer is Sisu's only input</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.1 Full-build guardrails</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifacts</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G-1: each function read back after deploy: its name, origin, reserved concurrency 2, response streaming, daily allowance 200, model claude-sonnet-5-5; G-2: no secret in the package; G-3: a call carrying another site's origin refused; G-4: a wrong access code refused</td>
+<td>G-1 as design D-7 sets; G-2 none found; G-3 and G-4 refused</td>
+</tr>
+<tr>
+<td>The structure comparison: each committed DDL file, one per data model the branch maintains, compared with the structure the build left in that environment, after every build in dev, QA and production (Ray, 2026-11-01)</td>
+<td>Identical, keys and descriptions included; a difference fails the cycle</td>
+</tr>
+</tbody>
+</table></div>
+<p>The structure comparison does not apply here: the branch maintains no data model and commits no DDL.</p>
+<h2>4. Consumer-question probes</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Dev's function asked "Did the peanut patch work?" with the access code</td>
+<td>Its figures equal the saved query on the patch's success read through the Semantic Layer; its evidence plain</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>Ray reads Sisu's answers on the dev site, once the site's page calls it</td>
+<td>Ray's approval of the voice and the evidence</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.1 Finance workbook and initial UAT proofs</h3>
+<p>For finance reporting branches, name row/key/value parity checks against the shared report query, totals at the declared grain, Excel types/date/rounding checks and refresh preservation of consumer observations. State consumer-review cases, dispositions and acceptance evidence for the exact workbook revision under K#12 I#27. Technical verification does not imply consumer acceptance. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>5. QA on production-shaped data</h2>
+<h3>5.1 Added and changed tests on QA data</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The unit tests on qa's merge</td>
+<td>Every test passes, none fails</td>
+</tr>
+<tr>
+<td>QA's function deployed and read back (G-1 to G-4)</td>
+<td>As in dev</td>
+</tr>
+<tr>
+<td>The Q-1 probe against QA's function</td>
+<td>As in dev</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.2 Regression against production</h3>
+<p>NA: the branch adds a folder and changes no model; the dbt project's own tests are unaffected, checked by a dbt parse on qa.</p>
+<h3>5.3 Consumer probes and reconciliations on QA data</h3>
+<p>The Q-1 probe against QA's function, its figures against the saved query.</p>
+<h3>5.4 Layer 7 in the QA collection</h3>
+<p>The catalogue QA's function is given equals the Semantic Layer's metrics.</p>
+<h2>6. Test artifact inventory</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifact classification</th>
+<th>Count</th>
+<th>Sections that make up the count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layer 3 unit tests</td>
+<td>40: P-1 to P-12 and P-14 to P-20, and Morgan's 21 core tests in P-13</td>
+<td>Sections 2 and 3</td>
+</tr>
+<tr>
+<td>Guardrails</td>
+<td>4</td>
+<td>Section 3.1</td>
+</tr>
+<tr>
+<td>Consumer-question probes</td>
+<td>2</td>
+<td>Section 4</td>
+</tr>
+<tr>
+<td>QA tests</td>
+<td>3</td>
+<td>Section 5.1</td>
+</tr>
+</tbody>
+</table></div>
+<h2>7. Origin</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test or proof</th>
+<th>Design decision proved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1 to P-8</td>
+<td>D-2, D-3</td>
+</tr>
+<tr>
+<td>P-9 to P-12</td>
+<td>D-1, D-4</td>
+</tr>
+<tr>
+<td>P-13</td>
+<td>D-1</td>
+</tr>
+<tr>
+<td>P-14 to P-16</td>
+<td>D-5</td>
+</tr>
+<tr>
+<td>P-17 to P-20</td>
+<td>D-6, D-7</td>
+</tr>
+<tr>
+<td>G-1 to G-4</td>
+<td>D-6, D-7, D-8</td>
+</tr>
+<tr>
+<td>Q-1, Q-2 probes</td>
+<td>D-1 to D-5</td>
+</tr>
+</tbody>
+</table></div>
+<p>This plan cites the design's decisions and adds none. A test requiring a missing decision returns to the design.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-07 00:25Z by the author, before agreement, from the standards as read at 2026-12-07 00:25Z: Branch Delivery Documents (K#12 I#27), its testing methodology's PCM (K#2 I#83) and coverage (K#2 I#226) items, Test-Driven Development (K#23 I#224) and the AI Writing Style Guide (K#11 I#16). Each row quotes the sentence it checks.</p>
+<h3>Sections of the template</h3>
+<p>compliance_sections.py, run against this item and the test plan template: every section present and filled; unresolved placeholders 0; sections not found 0.</p>
+<h3>Principles for every delivery document</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>The standard's sentence</th>
+<th>Passage that meets it</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"[C1] Every document is a snapshot of current understanding, never a log of its own evolution." (K#12 I#27)</td>
+<td>Body read whole: it states the current understanding only</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"No dated entries, no attribution stamps on content, no update-notes, no corrections standing beside the text they correct." (K#12 I#27)</td>
+<td>Dates stand only where a template field asks for them or a fact carries its reading time; no update note</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"Version and state live in the header's Status cell and nowhere else; the document carries no changes-versus-prior narration, no version archaeology, no authorial confession." (K#12 I#27)</td>
+<td>Header; the body narrates no earlier version</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"[C1] The Status cell is the only place version and state appear, and it carries the write timestamp (UTC, to the minute) -- updated by the author on every write, so a stale read is visible at a glance." (K#12 I#27)</td>
+<td>Status: written 2026-12-07 00:25Z</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"[C1a] ATTRIBUTION: every document states authorship as written by Ray Serrano and edited by Claude -- the human author is responsible for the content in the world; the digital mind edits." (K#12 I#27)</td>
+<td>The Author cell reads Ray Serrano; edited by Claude; the item's author field is set by Pilot's server as Claude for Ray Serrano, which the author cannot change</td>
+<td>Partly met</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"Every data number in any delivery document carries the time it was read." (K#12 I#27)</td>
+<td>Each measured number carries its reading date or clock</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"No number is absolute, test plans included: no count or amount is an expected value." (K#12 I#27)</td>
+<td>Expected results are states or equalities; counts shown are dated samples, or count paths and artifacts</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"[C4] Authoring passes, required before any review, four of them: the DIGEST pass (RULED Ray, 2026-08-05: the standard for all documentation going forward) -- the author re-reads the whole document as a reader holding no session context and no code mappings; every term teaches before first use, once, and later mentions point at that teaching; plain literal language; the tabulated, numbered forms; no passage may require the session's code mappings to resolve." (K#12 I#27)</td>
+<td>Reread as a reader without this session: each term taught at first use or pointed to its home</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"Then the style pass -- branch delivery documents comply with the AI Writing Style Guide (K#11 I#16), applied as the final pass over the text -- and the resolve-to-code audit defined in the Implementation Guide section below; and the CROSS-REFERENCE pass -- every citation of a section, row or step inside the document (Section N, row N, Step N) is resolved against the document's own headings and rows before the write, and a citation resolving to nothing or to the wrong heading is a finding to fix." (K#12 I#27)</td>
+<td>No em dash or double hyphen of the author's in the body; the quoted sentences of this section keep the standard's own; every section, row and step cited resolves</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"No irreferents: a term, code, or convention appears only after the document (or a cited canonical home) has defined it; section order follows from this." (K#12 I#27)</td>
+<td>Codes such as D-n, P-n and GD-n are defined in their own tables before they are cited elsewhere</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"Names are literal; metaphor-derived names are barred from reference data, vocabularies, and document headings." (K#12 I#27)</td>
+<td>Headings literal; Sisu is a persona's name chosen by Ray (k122ki870), used in no heading and no reference data</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"A branch record is instantiated from its official template by AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE; it is never composed from remembered precedent." (K#12 I#27)</td>
+<td>Created by the procedure from its template; the item records the template and its hash</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"A finance branch without a report states non-applicability and its reason." (K#12 I#27)</td>
+<td>The finance part reads NA: not a finance reporting branch</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"Each principle row of a compliance section quotes the standard's own sentence it checks, taken from the standard as read in the same step, never written from memory (Ray, 2026-12-06 16:22 ET, answer 2y, after a site design's compliance section, written from memory, marked five unmet principles as met)." (K#12 I#27)</td>
+<td>Every row here quotes its sentence from the standard as read at 2026-12-07 00:25Z</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>15</td>
+<td>"A requirement without evidence is listed as not met, never presented as done." (K#12 I#27)</td>
+<td>Rows without full evidence read Partly met or Not met</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>16</td>
+<td>"Do not use em dashes anywhere, and do not use the double hyphen as its stand-in; it serves the same banned function (ruled by Ray Serrano, 2026-08-24, during the DAT-37 second review)." (K#11 I#16)</td>
+<td>As row 9</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<h3>The test plan's required sections</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>The standard's sentence</th>
+<th>Passage that meets it</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"The official header, with Level: Test Plan (Level 4)." (K#12 I#27)</td>
+<td>Header</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"Executive summary: one table, one row per model with business logic, with its logic areas, its brute-force path count and its unique path count after collapse." (K#12 I#27)</td>
+<td>Section 1: route, plugins and persona, core, deployment, with 10, 4, 21 and 4, and 4 brute-force paths</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"Logic areas: one section per logic area of each model." (K#12 I#27)</td>
+<td>Section 2: LA-1 to LA-5, dimensions, brute force, collapse, P-1 to P-20, each with its test</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"NA is a verdict, never an omission." (K#12 I#27)</td>
+<td>Section 3: layers 1 and 2 NA with reasons; 3.1 guardrails, the structure comparison stated not to apply</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"The consumer questions' probes: one runnable probe per consumer question of the design, cited by Q-n, that shows the answer stands at testing." (K#12 I#27)</td>
+<td>Section 4: Q-1 and Q-2</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"QA: created before the pull request to qa opens by copying the official Branch QA Test and Certification template (K#2 I#168)." (K#12 I#27)</td>
+<td>Section 5 supplies the branch's QA tests, probes and surface; the QA item is copied at the QA step</td>
+<td>Met as plan</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"Test artifact inventory: one table, one row per type, with the count; the counts agree with sections 3 to 6." (K#12 I#27)</td>
+<td>Section 6: 40, 4, 2 and 3, as sections 2 to 5 count</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"Origin: the design's decisions each test proves, cited by D-n." (K#12 I#27)</td>
+<td>Section 7: D-1 to D-8; D-9, the page's handoff, is carried by the guide's step 7, with no test</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"The plan cites the design's ids and adds no decision of its own; a test that needs a decision the design does not have is returned to the design." (K#12 I#27)</td>
+<td>The stand-ins and stubs are ways of testing, not decisions</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"Every code file a branch changes or adds, read from git diff against its base, carries all seven layers: each layer applied with its named artifacts, or declared not applicable with the reason." (K#2 I#226)</td>
+<td>Section 2.1: eighteen planned files, one row each across the seven layers</td>
+<td>Met as plan</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"The discipline is path collapse: enumerate the brute-force combination space, collapse to the distinct behavioral paths, test each once (corpus exemplar: 12 paths from 96 brute-force, an 87.5% collapse -- item 39; further exemplars items 40-41, 509-511)." (K#2 I#83)</td>
+<td>Section 2: each logic area's brute force collapsed, with its reason</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"The agreed test plan precedes all code; the before-code run, red then green, applies to the affected Layer 3 behavioral paths, not to every test across the delivery." (K#23 I#224)</td>
+<td>No code is on the branch; the guide's step 2 writes the tests first</td>
+<td>Met as plan</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Every layer for every module, with the named tests counted</h3>
+<p>"No delivery document is presented for agreement without its compliance record, built by the author before the reviewer sees the document: every section and field of its template, shown present and filled; every rule of this standard and of the standards it cites, each with the passage that meets it; for a test plan, every layer of the testing methodology (knowledge 2) for every model the design changes, with the named tests counted per layer; and every design decision, with the path or step that carries it." (K#12 I#27)</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Route</td>
+<td>NA</td>
+<td>NA</td>
+<td>8 tests, P-1 to P-8</td>
+<td>NA</td>
+<td>NA</td>
+<td>The Q-1 probe</td>
+<td>The catalogue, 1 check</td>
+</tr>
+<tr>
+<td>Plugins and persona</td>
+<td>NA</td>
+<td>NA</td>
+<td>4 tests, P-9 to P-12</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>NA</td>
+<td>NA</td>
+<td>21 tests in P-13; 3 tests, P-14 to P-16</td>
+<td>The guard, in P-13</td>
+<td>Events read after the probes</td>
+<td>The Q-1 probe</td>
+<td>The evidence labels, 1 check</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>NA</td>
+<td>NA</td>
+<td>4 tests, P-17 to P-20</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Each design decision and the test that carries it</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Proved by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1 Morgan copied</td>
+<td>P-13</td>
+</tr>
+<tr>
+<td>D-2, D-3 The route and its catalogue</td>
+<td>P-1 to P-8; layer 7</td>
+</tr>
+<tr>
+<td>D-1, D-4 The persona and the plugins</td>
+<td>P-9 to P-12; the Q-2 probe</td>
+</tr>
+<tr>
+<td>D-5 Plain evidence and release dates</td>
+<td>P-14 to P-16; the Q-1 probe</td>
+</tr>
+<tr>
+<td>D-6, D-7, D-8 Secrets, functions, model</td>
+<td>P-17 to P-20; G-1 to G-4</td>
+</tr>
+<tr>
+<td>D-9 The page is the site's</td>
+<td>No test: the guide's step 7 hands it over</td>
+</tr>
+</tbody>
+</table></div>
+<p>Verdict: complies, but for the item's author field, which Pilot's server sets.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

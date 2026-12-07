@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mart design · The outcome marts and metrics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Mart design · The outcome marts and metrics</h1><p class="lead">The 24 questions, the metrics that answer them, and the tables behind them.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The outcome marts and metrics: mart design. Built from Pilot, our knowledge base, knowledge 130 item 956, as of 2026-12-06 19:39 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Mart Design Document</h3>
+<p>Template version: 2 | Updated: 2026-10-11 UTC</p>
+<p><em>Branch Delivery Document</em> - <strong>Level 3 - Design Document</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2353 - Outcome marts and metrics, piece 1 of the dashboard (task 2347, Enrollment panel and agent) - branch <code>claude_ws/we-2353-outcome-marts-and-metrics</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td>Standard: Branch Delivery Documents (knowledge 12, item 27); Data Mart Design Principles, v4 (knowledge 12, item 104); the workgroup datamart standard (knowledge 17, item 118).</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Profiling: the integration layers' profiles and designs: the first batch's design k121ki865 (P-1 to P-14) and the treatment outcomes' profile k129ki943 and design k129ki946 (P-1 to P-15); this design's own data reality, section 2.1, read from CLINICAL_UDM_QA, 2026-12-06 12:24Z to 12:46Z, and from DEV__CLINICAL_UDM__CLAUDE_WS, 2026-12-04 22:20Z to 2026-12-05 00:05Z; related records: the enrollment and disposition mart draft k128ki942 (v3, unagreed), whose questions, metrics, grains and dimensions this design takes in; the treatment outcomes' QA certification k129ki954; the capabilities explored on QA (Manager task 2347, comment 2278); Data Mart Design Principles k12ki104; the workgroup datamart standard k17ki118; Object Naming k12ki147; DataBP's semantic files (Integrationals/databp-dbt, models/marts) as the latest-spec precedent; test plan: the paired test plan, an item of knowledge 130 created from template k12ki177 once this design is agreed.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v4 - AGREED 2026-12-06</strong>: v4 adds D-33, the zero counts, on Ray's 1a of 14:29 ET, written 19:45Z; v3: v2 agreed by Ray 11:50 ET (1y), written 16:42Z; v3 brings in the build's changes Ray agreed at 12:40 ET (D-28 to D-32) and the code review's findings (k130ki960, F-7), on his answer 1y of 13:11 ET, written 18:25Z. The diagrams of sections 0 and 3.2 are v2's: they still draw a verdict on the change table and lack the finding's baseline band (D-30, D-31)</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, product owner; Edward Martini, VP Technology and Head of AI at Signant Health, the first consumer, in Monday's walkthrough (2026-12-07 10:00 ET); the implementer and the QA tester</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude - 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal - Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Instantiate this governed template through AGENTIC.PILOT.KNOWLEDGE_ITEM_FROM_TEMPLATE; retain the source template number and SHA-256 recorded by the procedure.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>How to complete this template</h2>
+<p>This template specializes the Branch Delivery Design Document template (knowledge 12, item 175) for mart design. The design owns WHAT and WHY, including all source-to-column mappings. The implementation guide owns HOW; the test plan owns the detailed runnable proof. Neither adds an unresolved design decision.</p>
+<p>Complete the workflow in order: consumer questions and metric definitions; required grains and existing-fact search; missing measures and dimensions; MetricFlow definitions and consumer views; validation and approval. Read the existing branch code and warehouse objects before declaring an object reusable, insufficient, or absent. Use current evidence with its environment and clock. Do not propose new physical objects before completing the metric, grain, and existing-fact analysis. Record not applicable with a reason instead of omitting a required field. Replace every placeholder before instantiation.</p>
+<p>A measure describes one row at a declared fact grain. A metric answers a consumer's question over a population. A calculated value can still be a measure at the row grain. A qualifier describes, filters, or groups the rows and belongs in a dimension. For example, an amount applied by one payment to one invoice is a measure; its total across the selected population is a metric; payment status is a qualifier.</p>
+<h2>0. Target ERD</h2>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="900" height="1075" font-family="Arial" font-size="11"><text x="20" y="22" font-weight="bold" font-size="13">Target ERD: the five metric tables (blue) and their dimensions; every relationship enforced by a Layer 1 test, so drawn solid</text><line x1="330" y1="153.5" x2="250" y2="52" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="52" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="153.5" x2="250" y2="177" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="171" x2="258" y2="183" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="177" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="171" x2="632" y2="183" stroke="#555"/><line x1="330" y1="153.5" x2="250" y2="272" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="266" x2="258" y2="278" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="302" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="296" x2="632" y2="308" stroke="#555"/><line x1="330" y1="153.5" x2="250" y2="367" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="361" x2="258" y2="373" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="412" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="406" x2="632" y2="418" stroke="#555"/><line x1="330" y1="153.5" x2="250" y2="447" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="441" x2="258" y2="453" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="507" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="501" x2="632" y2="513" stroke="#555"/><line x1="560" y1="309" x2="590" y2="309" stroke="#555"/><line x1="590" y1="309" x2="590" y2="52" stroke="#555"/><line x1="590" y1="52" x2="560" y2="52" stroke="#555"/><line x1="330" y1="373.0" x2="250" y2="52" stroke="#555"/><line x1="330" y1="373.0" x2="318" y2="367.0" stroke="#555"/><line x1="330" y1="373.0" x2="318" y2="379.0" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="373.0" x2="640" y2="52" stroke="#555"/><line x1="560" y1="373.0" x2="572" y2="367.0" stroke="#555"/><line x1="560" y1="373.0" x2="572" y2="379.0" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="373.0" x2="250" y2="177" stroke="#555"/><line x1="330" y1="373.0" x2="318" y2="367.0" stroke="#555"/><line x1="330" y1="373.0" x2="318" y2="379.0" stroke="#555"/><line x1="258" y1="171" x2="258" y2="183" stroke="#555"/><line x1="560" y1="373.0" x2="640" y2="177" stroke="#555"/><line x1="560" y1="373.0" x2="572" y2="367.0" stroke="#555"/><line x1="560" y1="373.0" x2="572" y2="379.0" stroke="#555"/><line x1="632" y1="171" x2="632" y2="183" stroke="#555"/><line x1="330" y1="373.0" x2="250" y2="272" stroke="#555"/><line x1="330" y1="373.0" x2="318" y2="367.0" stroke="#555"/><line x1="330" y1="373.0" x2="318" y2="379.0" stroke="#555"/><line x1="258" y1="266" x2="258" y2="278" stroke="#555"/><line x1="560" y1="373.0" x2="640" y2="302" stroke="#555"/><line x1="560" y1="373.0" x2="572" y2="367.0" stroke="#555"/><line x1="560" y1="373.0" x2="572" y2="379.0" stroke="#555"/><line x1="632" y1="296" x2="632" y2="308" stroke="#555"/><line x1="330" y1="373.0" x2="250" y2="367" stroke="#555"/><line x1="330" y1="373.0" x2="318" y2="367.0" stroke="#555"/><line x1="330" y1="373.0" x2="318" y2="379.0" stroke="#555"/><line x1="258" y1="361" x2="258" y2="373" stroke="#555"/><line x1="560" y1="491" x2="590" y2="491" stroke="#555"/><line x1="590" y1="491" x2="590" y2="52" stroke="#555"/><line x1="590" y1="52" x2="560" y2="52" stroke="#555"/><line x1="330" y1="562.5" x2="250" y2="52" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="556.5" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="568.5" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="562.5" x2="640" y2="52" stroke="#555"/><line x1="560" y1="562.5" x2="572" y2="556.5" stroke="#555"/><line x1="560" y1="562.5" x2="572" y2="568.5" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="562.5" x2="250" y2="177" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="556.5" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="568.5" stroke="#555"/><line x1="258" y1="171" x2="258" y2="183" stroke="#555"/><line x1="330" y1="562.5" x2="250" y2="542" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="556.5" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="568.5" stroke="#555"/><line x1="258" y1="536" x2="258" y2="548" stroke="#555"/><line x1="560" y1="562.5" x2="640" y2="602" stroke="#555"/><line x1="560" y1="562.5" x2="572" y2="556.5" stroke="#555"/><line x1="560" y1="562.5" x2="572" y2="568.5" stroke="#555"/><line x1="632" y1="596" x2="632" y2="608" stroke="#555"/><line x1="330" y1="562.5" x2="250" y2="667" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="556.5" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="568.5" stroke="#555"/><line x1="258" y1="661" x2="258" y2="673" stroke="#555"/><line x1="330" y1="562.5" x2="250" y2="367" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="556.5" stroke="#555"/><line x1="330" y1="562.5" x2="318" y2="568.5" stroke="#555"/><line x1="258" y1="361" x2="258" y2="373" stroke="#555"/><line x1="560" y1="688" x2="590" y2="688" stroke="#555"/><line x1="590" y1="688" x2="590" y2="52" stroke="#555"/><line x1="590" y1="52" x2="560" y2="52" stroke="#555"/><line x1="330" y1="782.0" x2="250" y2="52" stroke="#555"/><line x1="330" y1="782.0" x2="318" y2="776.0" stroke="#555"/><line x1="330" y1="782.0" x2="318" y2="788.0" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="782.0" x2="640" y2="52" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="776.0" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="788.0" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="782.0" x2="250" y2="177" stroke="#555"/><line x1="330" y1="782.0" x2="318" y2="776.0" stroke="#555"/><line x1="330" y1="782.0" x2="318" y2="788.0" stroke="#555"/><line x1="258" y1="171" x2="258" y2="183" stroke="#555"/><line x1="560" y1="782.0" x2="640" y2="177" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="776.0" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="788.0" stroke="#555"/><line x1="632" y1="171" x2="632" y2="183" stroke="#555"/><line x1="560" y1="782.0" x2="640" y2="602" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="776.0" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="788.0" stroke="#555"/><line x1="632" y1="596" x2="632" y2="608" stroke="#555"/><line x1="560" y1="782.0" x2="640" y2="772" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="776.0" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="788.0" stroke="#555"/><line x1="632" y1="766" x2="632" y2="778" stroke="#555"/><line x1="330" y1="782.0" x2="250" y2="777" stroke="#555"/><line x1="330" y1="782.0" x2="318" y2="776.0" stroke="#555"/><line x1="330" y1="782.0" x2="318" y2="788.0" stroke="#555"/><line x1="258" y1="771" x2="258" y2="783" stroke="#555"/><line x1="560" y1="782.0" x2="640" y2="412" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="776.0" stroke="#555"/><line x1="560" y1="782.0" x2="572" y2="788.0" stroke="#555"/><line x1="632" y1="406" x2="632" y2="418" stroke="#555"/><line x1="330" y1="782.0" x2="250" y2="367" stroke="#555"/><line x1="330" y1="782.0" x2="318" y2="776.0" stroke="#555"/><line x1="330" y1="782.0" x2="318" y2="788.0" stroke="#555"/><line x1="258" y1="361" x2="258" y2="373" stroke="#555"/><line x1="560" y1="930" x2="590" y2="930" stroke="#555"/><line x1="590" y1="930" x2="590" y2="52" stroke="#555"/><line x1="590" y1="52" x2="560" y2="52" stroke="#555"/><line x1="560" y1="971.5" x2="640" y2="602" stroke="#555"/><line x1="560" y1="971.5" x2="572" y2="965.5" stroke="#555"/><line x1="560" y1="971.5" x2="572" y2="977.5" stroke="#555"/><line x1="632" y1="596" x2="632" y2="608" stroke="#555"/><line x1="330" y1="971.5" x2="250" y2="367" stroke="#555"/><line x1="330" y1="971.5" x2="318" y2="965.5" stroke="#555"/><line x1="330" y1="971.5" x2="318" y2="977.5" stroke="#555"/><line x1="258" y1="361" x2="258" y2="373" stroke="#555"/><rect x="330" y="40" width="230" height="227" fill="#eef4ff" stroke="#333"/><text x="338" y="57" font-weight="bold">subject_trial_metric</text><line x1="330" y1="63" x2="560" y2="63" stroke="#333"/><text x="338" y="78">participation_id PK</text><text x="338" y="93">trial_id FK</text><text x="338" y="108">arm_id FK</text><text x="338" y="123">site_id FK</text><text x="338" y="138">disposition_id FK</text><text x="338" y="153">exit_segment_id FK</text><text x="338" y="168">exit_study_day FK</text><text x="338" y="183">challenge_verdict_id FK</text><text x="338" y="198">body_response_id FK</text><text x="338" y="213">benefit_id FK</text><text x="338" y="228">as_of_date FK</text><text x="338" y="243">subject_code</text><text x="338" y="258">screening_days</text><rect x="330" y="297" width="230" height="152" fill="#eef4ff" stroke="#333"/><text x="338" y="314" font-weight="bold">subject_segment_metric</text><line x1="330" y1="320" x2="560" y2="320" stroke="#333"/><text x="338" y="335">segment_stay_id PK</text><text x="338" y="350">participation_id FK</text><text x="338" y="365">trial_id, arm_id, site_id FK</text><text x="338" y="380">disposition_id FK</text><text x="338" y="395">segment_id FK</text><text x="338" y="410">start_study_day FK</text><text x="338" y="425">as_of_date FK</text><text x="338" y="440">days_in_segment</text><rect x="330" y="479" width="230" height="167" fill="#eef4ff" stroke="#333"/><text x="338" y="496" font-weight="bold">outcome_finding_metric</text><line x1="330" y1="502" x2="560" y2="502" stroke="#333"/><text x="338" y="517">finding_id PK</text><text x="338" y="532">delivery_id</text><text x="338" y="547">participation_id FK</text><text x="338" y="562">trial_id, arm_id, site_id FK</text><text x="338" y="577">visit_id FK</text><text x="338" y="592">test_id FK</text><text x="338" y="607">finding_dim_id FK</text><text x="338" y="622">as_of_date FK</text><text x="338" y="637">result_value</text><rect x="330" y="676" width="230" height="212" fill="#eef4ff" stroke="#333"/><text x="338" y="693" font-weight="bold">subject_test_change_metric</text><line x1="330" y1="699" x2="560" y2="699" stroke="#333"/><text x="338" y="714">participation_id PK FK</text><text x="338" y="729">test_id PK FK</text><text x="338" y="744">trial_id, arm_id, site_id FK</text><text x="338" y="759">disposition_id FK</text><text x="338" y="774">baseline_band_id FK</text><text x="338" y="789">change_direction_id FK</text><text x="338" y="804">challenge_verdict_id FK</text><text x="338" y="819">as_of_date FK</text><text x="338" y="834">baseline_value, end_value</text><text x="338" y="849">fold_change, percent_change</text><text x="338" y="864">dose_steps_gained</text><text x="338" y="879">is_expected, is_present</text><rect x="330" y="918" width="230" height="107" fill="#eef4ff" stroke="#333"/><text x="338" y="935" font-weight="bold">test_subject_pair_metric</text><line x1="330" y1="941" x2="560" y2="941" stroke="#333"/><text x="338" y="956">test_id PK FK</text><text x="338" y="971">reactor_participation_id PK FK</text><text x="338" y="986">non_reactor_participation_id PK FK</text><text x="338" y="1001">as_of_date FK</text><text x="338" y="1016">pair_score</text><rect x="20" y="40" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="57" font-weight="bold">trial_dim</text><line x1="20" y1="63" x2="250" y2="63" stroke="#333"/><text x="28" y="78">trial_id PK</text><text x="28" y="93">trial_code</text><text x="28" y="108">trial_name</text><text x="28" y="123">condition</text><text x="28" y="138">latest_release_date</text><rect x="20" y="165" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="28" y="182" font-weight="bold">site_dim</text><line x1="20" y1="188" x2="250" y2="188" stroke="#333"/><text x="28" y="203">site_id PK</text><text x="28" y="218">center_code</text><text x="28" y="233">site_name</text><rect x="20" y="260" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="28" y="277" font-weight="bold">segment_dim</text><line x1="20" y1="283" x2="250" y2="283" stroke="#333"/><text x="28" y="298">segment_id PK</text><text x="28" y="313">stage</text><text x="28" y="328">segment</text><rect x="20" y="355" width="230" height="62" fill="#f6f6f6" stroke="#333"/><text x="28" y="372" font-weight="bold">day_dim</text><line x1="20" y1="378" x2="250" y2="378" stroke="#333"/><text x="28" y="393">date_day PK</text><text x="28" y="408">calendar columns</text><rect x="20" y="435" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="28" y="452" font-weight="bold">body_response_dim</text><line x1="20" y1="458" x2="250" y2="458" stroke="#333"/><text x="28" y="473">body_response_id PK</text><text x="28" y="488">response</text><text x="28" y="503">is_responded</text><rect x="20" y="530" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="547" font-weight="bold">visit_dim</text><line x1="20" y1="553" x2="250" y2="553" stroke="#333"/><text x="28" y="568">visit_id PK</text><text x="28" y="583">trial_code</text><text x="28" y="598">visit_code</text><text x="28" y="613">visit_role</text><text x="28" y="628">nominal_study_day</text><rect x="20" y="655" width="230" height="92" fill="#f6f6f6" stroke="#333"/><text x="28" y="672" font-weight="bold">finding_dim</text><line x1="20" y1="678" x2="250" y2="678" stroke="#333"/><text x="28" y="693">finding_dim_id PK</text><text x="28" y="708">finding</text><text x="28" y="723">qualifier</text><text x="28" y="738">result_text</text><rect x="20" y="765" width="230" height="62" fill="#f6f6f6" stroke="#333"/><text x="28" y="782" font-weight="bold">change_direction_dim</text><line x1="20" y1="788" x2="250" y2="788" stroke="#333"/><text x="28" y="803">change_direction_id PK</text><text x="28" y="818">direction</text><rect x="640" y="40" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="648" y="57" font-weight="bold">arm_dim</text><line x1="640" y1="63" x2="870" y2="63" stroke="#333"/><text x="648" y="78">arm_id PK</text><text x="648" y="93">trial_code</text><text x="648" y="108">arm_code</text><text x="648" y="123">arm_name</text><text x="648" y="138">is_randomized</text><rect x="640" y="165" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="648" y="182" font-weight="bold">disposition_dim</text><line x1="640" y1="188" x2="870" y2="188" stroke="#333"/><text x="648" y="203">disposition_id PK</text><text x="648" y="218">outcome</text><text x="648" y="233">end_status</text><text x="648" y="248">reason</text><text x="648" y="263">exit_timing</text><rect x="640" y="290" width="230" height="92" fill="#f6f6f6" stroke="#333"/><text x="648" y="307" font-weight="bold">study_day_dim</text><line x1="640" y1="313" x2="870" y2="313" stroke="#333"/><text x="648" y="328">study_day PK</text><text x="648" y="343">study_week</text><text x="648" y="358">study_month</text><text x="648" y="373">study_year</text><rect x="640" y="400" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="417" font-weight="bold">challenge_verdict_dim</text><line x1="640" y1="423" x2="870" y2="423" stroke="#333"/><text x="648" y="438">challenge_verdict_id PK</text><text x="648" y="453">verdict</text><text x="648" y="468">is_succeeded</text><rect x="640" y="495" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="512" font-weight="bold">benefit_dim</text><line x1="640" y1="518" x2="870" y2="518" stroke="#333"/><text x="648" y="533">benefit_id PK</text><text x="648" y="548">benefit</text><text x="648" y="563">is_benefited</text><rect x="640" y="590" width="230" height="152" fill="#f6f6f6" stroke="#333"/><text x="648" y="607" font-weight="bold">test_dim</text><line x1="640" y1="613" x2="870" y2="613" stroke="#333"/><text x="648" y="628">test_id PK</text><text x="648" y="643">outcome_type</text><text x="648" y="658">test_name</text><text x="648" y="673">protein</text><text x="648" y="688">antibody</text><text x="648" y="703">unit</text><text x="648" y="718">baseline/end visit</text><text x="648" y="733">improvement_direction</text><rect x="640" y="760" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="777" font-weight="bold">baseline_band_dim</text><line x1="640" y1="783" x2="870" y2="783" stroke="#333"/><text x="648" y="798">baseline_band_id PK</text><text x="648" y="813">half</text><text x="648" y="828">quartile</text></svg></p>
+<p>Every table the design creates, drawn from the maps of 3.1 to 3.3. The read views of D-27 mirror their integration tables one for one and are not drawn; the two seeds (the dose ladder and the visit schedule) feed test_dim and visit_dim and carry no relationship.</p>
+<h2>1. Consumer questions and metrics</h2>
+<h3>1.1 Purpose, scope, and concept</h3>
+<p>The Clinical UDM's first consumption layer: the marts, semantic models, metrics and saved queries that the Hex app (the dashboard) and Sisu (the agent on the POC site) both read through one dbt Semantic Layer, hosted by dbt platform over CLINICAL_UDM_QA. The consumer is Ed Martini, Signant's VP of Technology and Head of AI, in Monday's walkthrough; his company's products live in this territory: enrollment, retention, patient outcomes and the data behind them. The decision the surface supports: whether a Universal Data Model, integrated once, answers a trial's questions, and more of them than the source tables could, at every intersection a reader asks for.</p>
+<p>Concepts, in the order they build. A trial is a clinical study: the Sjögren's trial (SDY823, the drug baminercept against placebo) and the peanut patch trial (SDY1520, a patch at 250 or 100 micrograms against a placebo patch). A participation is one subject's part in one trial, from screening to an end status (the first batch's design, D-11). A visit is one occasion of the subject's care; a test, from here on called the offering, is what was done at it (a peanut challenge, an antibody test, a saliva collection, a blood marker); a finding is one result it produced, with its value and unit (the outcomes design, D-3 to D-9). A change is one subject's result in one test at the end visit read against the same test at baseline. A verdict is what the trial's own definitions say about a participation: whether the patch succeeded, whether the body responded, whether the subject benefited.</p>
+<p>Goals (Ray, 2026-12-06 07:43 and 07:53 ET): the four outcome questions of the treatment outcomes task, the ten capabilities explored on QA, and the enrollment draft's eleven questions as their context; more answers are the tangible measure of the platform's value, and a richer dimensional space for the Hex app is a goal in itself. The list is frozen at what section 1.4 defines (Ray, 11:20 ET): an easy and extremely valuable metric found while building may still be added; the focus is release.</p>
+<p>Boundary: no integration change. Every metric reads the integration layer as built and QA certified (k121ki941, k129ki954). The planned number of subjects, the trials' hierarchies and the arm type wait for the study batch (DD-1 to DD-3). No subject has a calendar date (the first batch's design, D-15); time within a trial is the study day. Only the visits the outcomes design integrated are read (its D-1): peanut visits 01 (baseline) and 10 (week 52); Sjögren's phases 1000 (screening), 2000 (week 0) and 2024 (week 24).</p>
+<p>Name the consumer, the decision the surface supports, and the business concepts in plain language. State the design's boundary and cite the profile results that establish it.</p>
+<h3>1.2 Questions from consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked by</th>
+<th>Asked at</th>
+<th>Origin</th>
+<th>Question in the asker's words</th>
+<th>Goal the answer enables</th>
+<th>Answer and reason</th>
+<th>Design decision</th>
+<th>Test probe</th>
+<th>Answer state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Ray Serrano, as product owner</td>
+<td>2026-11-25 08:53 ET</td>
+<td>First batch design k121ki865, Q-1</td>
+<td>Enrollment and disposition: screened, randomized, completed and withdrawn, by arm and site, against the planned number of subjects</td>
+<td>To see whether each trial enrolled and kept the subjects it needed</td>
+<td>The five counts by trial, arm and site; the plan waits for the study batch (DD-1)</td>
+<td>D-1, D-8</td>
+<td>q01_disposition</td>
+<td>Answered but for the plan</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>Ray, for Ed</td>
+<td>2026-12-04 18:14 ET</td>
+<td>Enrollment draft k128ki942</td>
+<td>Why did subjects leave?</td>
+<td>To learn what drives exits, so retention can be targeted</td>
+<td>subjects_withdrawn and subjects_screening_failed by end status and reason</td>
+<td>D-4</td>
+<td>q02_exits_by_reason</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-3</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>What share of screened subjects were randomized, and why did the rest fail screening?</td>
+<td>To judge how efficient screening was</td>
+<td>randomization_rate, screen_failure_rate; failures by reason</td>
+<td>D-4, D-9</td>
+<td>q03_screening_yield</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-5</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>Are the arms balanced, overall and within each site?</td>
+<td>To trust that arm comparisons are fair</td>
+<td>subjects_randomized by arm, and by arm and site</td>
+<td>D-3</td>
+<td>q05_arm_balance</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-6</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>When in the study do subjects withdraw?</td>
+<td>To know when retention effort matters most</td>
+<td>median_days_on_study for the withdrawn; withdrawals by study month and by segment at exit</td>
+<td>D-6, D-7, D-10</td>
+<td>q06_withdrawal_timing</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-7</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>Do subjects drop out more on active treatment than on placebo?</td>
+<td>To tell whether the treatment itself drives dropout</td>
+<td>withdrawal_rate by arm; by arm type once DD-3 is settled</td>
+<td>D-3, D-16</td>
+<td>q07_dropout_by_arm</td>
+<td>Designed; arm type per DD-3</td>
+</tr>
+<tr>
+<td>Q-8</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>Which sites lose the most subjects?</td>
+<td>To find sites that need support</td>
+<td>withdrawal_rate and completion_rate by site</td>
+<td>D-9</td>
+<td>q08_site_retention</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-9</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>How many subjects reached crossover and long-term follow-up, and how long did they stay in each segment?</td>
+<td>To see how far subjects carried through the protocol</td>
+<td>subjects_reached_segment and the days in segment by stage and segment</td>
+<td>D-2, D-10</td>
+<td>q09_segment_progression</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-10</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>How long did screening take before randomization?</td>
+<td>To plan screening time for a next trial</td>
+<td>median_screening_days</td>
+<td>D-6</td>
+<td>q10_screening_duration</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-11</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>Compare the two trials side by side</td>
+<td>To compare two trials on one footing</td>
+<td>Every rate and time metric by trial</td>
+<td>D-9</td>
+<td>q11_trials_side_by_side</td>
+<td>Designed, without the trial hierarchies (DD-2)</td>
+</tr>
+<tr>
+<td>Q-12</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>as Q-2</td>
+<td>What does this data hold, and what can I ask it?</td>
+<td>To let any reader, person or agent, start without help</td>
+<td>The semantic layer's descriptions and saved queries, read by Sisu from the metadata alone</td>
+<td>D-12</td>
+<td>Layer 7: Sisu's answer cites only the manifest</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-13</td>
+<td>Ray, for Ed and the general public</td>
+<td>2026-12-04 23:47 ET</td>
+<td>Outcomes design k129ki946, Q-1</td>
+<td>Did the peanut patch work?</td>
+<td>To know whether the trial proved its hypothesis</td>
+<td>success_rate by arm: the challenge verdict of D-21, missing week 52 counted as not succeeded</td>
+<td>D-21</td>
+<td>q13_patch_success</td>
+<td>Designed; integration probe passed on QA (k129ki954, 9.1)</td>
+</tr>
+<tr>
+<td>Q-14</td>
+<td>as Q-13</td>
+<td>as Q-13</td>
+<td>Outcomes design, Q-2</td>
+<td>Did the calming shot work?</td>
+<td>The same, for the Sjögren's trial</td>
+<td>Saliva flow change by arm: subjects_improved and median_percent_change on the saliva test</td>
+<td>D-20</td>
+<td>q14_saliva_change</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-15</td>
+<td>as Q-13</td>
+<td>2026-12-05 00:13 ET</td>
+<td>Outcomes design, Q-3</td>
+<td>Did the treatment produce the intended reaction in the body?</td>
+<td>To tell a treatment that failed to act on the body from one that acted but did not help</td>
+<td>median_fold_change of peanut IgG4 and of CXCL13 by arm</td>
+<td>D-20</td>
+<td>q15_body_reaction</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-16</td>
+<td>as Q-13</td>
+<td>2026-12-05 06:54 ET</td>
+<td>Outcomes design, Q-4</td>
+<td>Does the outcome follow the strength of the body response, person by person?</td>
+<td>To see whether a stronger body response goes with a better outcome</td>
+<td>benefit_rate by body response verdict, and success_rate_by_band by the baseline band of peanut IgG4</td>
+<td>D-21, D-23, D-29</td>
+<td>q16_response_and_benefit</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-17</td>
+<td>Ray, goals for this design</td>
+<td>2026-12-06 07:53 ET</td>
+<td>QA exploration, task 2347 comment 2278, item 1</td>
+<td>Did the patch's successes reach the full challenge dose?</td>
+<td>To know how big the patch's successes were in practice</td>
+<td>subjects_passed_full_dose against subjects_succeeded, by arm</td>
+<td>D-21</td>
+<td>q17_full_dose</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-18</td>
+<td>as Q-17</td>
+<td>as Q-17</td>
+<td>as Q-17, item 2</td>
+<td>Does failing at week 52 predict leaving the trial later?</td>
+<td>To spot subjects at risk of leaving, early</td>
+<td>later_withdrawal_rate by challenge verdict</td>
+<td>D-21, D-24</td>
+<td>q18_later_withdrawal</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-19</td>
+<td>as Q-17</td>
+<td>as Q-17</td>
+<td>as Q-17, item 3</td>
+<td>Could one blood test spare the screening food challenge?</td>
+<td>To decide whether a blood test could spare subjects a risky challenge</td>
+<td>test_ranking_power by test, and reaction_rate_by_band by the baseline band of each test, screening failures included</td>
+<td>D-26, D-23, D-31</td>
+<td>q19_screening_test</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-20</td>
+<td>as Q-17</td>
+<td>as Q-17</td>
+<td>as Q-17, items 4 and 6</td>
+<td>Do the five sites differ in patch success, and is it starting sensitivity?</td>
+<td>To compare sites fairly, net of who they enrolled</td>
+<td>success_rate_by_band and avg_dose_steps_gained by site and by the baseline band of the challenge</td>
+<td>D-20, D-23, D-29</td>
+<td>q20_site_gap</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-21</td>
+<td>as Q-17</td>
+<td>as Q-17</td>
+<td>as Q-17, item 5</td>
+<td>Who responds to the Sjögren's drug?</td>
+<td>To find which patients a drug suits</td>
+<td>benefit_rate_by_band by the baseline band of CXCL13 and of saliva flow</td>
+<td>D-23, D-29</td>
+<td>q21_sjogrens_responders</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-22</td>
+<td>as Q-17</td>
+<td>as Q-17</td>
+<td>as Q-17, item 7</td>
+<td>Body responded: and of those, who benefited, in both trials?</td>
+<td>To check one treatment logic across trials</td>
+<td>benefit_rate by body response verdict and trial</td>
+<td>D-21</td>
+<td>q22_response_against_benefit</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-23</td>
+<td>as Q-17</td>
+<td>as Q-17</td>
+<td>as Q-17, item 8</td>
+<td>How well does each baseline blood test tell reactors from non-reactors?</td>
+<td>To rank the tests a screening protocol could use</td>
+<td>test_ranking_power and pairs_compared by test</td>
+<td>D-26</td>
+<td>q23_test_power</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-24</td>
+<td>as Q-17</td>
+<td>as Q-17</td>
+<td>as Q-17, item 9</td>
+<td>How does each antibody change, per peanut protein and dose?</td>
+<td>To see which protein the patch trains the body against</td>
+<td>median_fold_change by test, protein, antibody and arm</td>
+<td>D-19, D-20</td>
+<td>q24_antibody_change</td>
+<td>Designed</td>
+</tr>
+<tr>
+<td>Q-25</td>
+<td>as Q-17</td>
+<td>as Q-17</td>
+<td>as Q-17, item 10</td>
+<td>How complete are the assessments at each end visit, by site and test?</td>
+<td>To find where data collection fell short</td>
+<td>completeness_rate by site, test and arm</td>
+<td>D-24</td>
+<td>q25_completeness</td>
+<td>Designed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Q-4 (did each trial hit its enrollment target?) is withdrawn with the planned number (DD-1). Q-1 to Q-12 keep the enrollment draft's identifiers; Q-13 to Q-16 are the treatment outcomes' Q-1 to Q-4; Q-17 to Q-25 are the explored capabilities set as goals (Ray, 2026-12-06 07:53 ET), the tenth, the site gap, folded with starting sensitivity into Q-20.</p>
+<p>Use Q-n identifiers. A predicted initial question is identified as a prediction, rather than attributed to a consumer who has not asked it.</p>
+<h3>1.3 Questions to consumers and source owners</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes, environment, and clock</th>
+<th>State, answer, respondent, and answer date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-1</td>
+<td>Ray Serrano</td>
+<td>Claude, 2026-12-04 22:33Z</td>
+<td>Integrate the planned number of subjects and the trial titles in this branch?</td>
+<td>Q-1's against-plan part, Q-4</td>
+<td>Accession codes name the trials</td>
+<td>Two trials</td>
+<td>ANSWERED, Ray, 2026-12-04 18:53 ET: no; deferred to the study batch (DD-1)</td>
+</tr>
+<tr>
+<td>C-2</td>
+<td>Ray Serrano</td>
+<td>Claude, 2026-12-05 00:05Z</td>
+<td>The arm type (active or placebo) is not integrated; carry it now or with the study batch?</td>
+<td>Q-7 by arm type</td>
+<td>Q-7 answered by arm, whose names say which is placebo</td>
+<td>Five arms</td>
+<td>ANSWERED in effect, Ray, 2026-12-06 07:53 and 11:20 ET: no integration change in this release; DD-3</td>
+</tr>
+<tr>
+<td>C-3</td>
+<td>Ray Serrano</td>
+<td>Claude, 2026-12-06 16:40Z</td>
+<td>The verdicts' thresholds: body responded is peanut IgG4 at least twice its baseline, or CXCL13 at most 0.7 of its week 0 level; benefited is two or more dose steps gained, or saliva flow up 25 percent or more</td>
+<td>D-21; Q-16, Q-22</td>
+<td>The explored thresholds, as stated</td>
+<td>QA, 2026-12-06 12:46Z: IgG4 rose twofold in 42 of 46 patch subjects; CXCL13 fell to 0.7 or less in 20 of 29 on baminercept</td>
+<td>ANSWERED, Ray, 2026-12-06 11:30 ET, answer 1a: the thresholds as stated, written in each verdict's description</td>
+</tr>
+<tr>
+<td>C-4</td>
+<td>Ray Serrano</td>
+<td>Claude, 2026-12-06 16:40Z</td>
+<td>The baseline bands: halves and quartiles of each test's baseline value within its trial, among the subjects tested at baseline</td>
+<td>D-23; Q-19 to Q-21</td>
+<td>Halves and quartiles</td>
+<td>QA: the median split of CXCL13 gave 11 of 15 against 6 of 12</td>
+<td>ANSWERED, Ray, 2026-12-06 11:30 ET, answer 2a: halves and quartiles</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use C-n for questions to consumers and S-n for questions to source owners. This design is their live home; other branch documents cite these entries. An unanswered question carries its interim treatment and disclosed consequences.</p>
+<h3>1.4 Metric definitions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Consumer question</th>
+<th>Business definition and owner</th>
+<th>Population and exclusions</th>
+<th>Calculation, unit, and sign</th>
+<th>Reporting grain</th>
+<th>Period, date role, and time zone</th>
+<th>Unknown, absent, and known-zero treatment</th>
+<th>Comparison basis</th>
+<th>Additivity restrictions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>subjects_screened</td>
+<td>Q-1, Q-3</td>
+<td>Subjects who entered screening: every participation. Owner Ray</td>
+<td>Every participation</td>
+<td>count distinct participation_id</td>
+<td>Trial, arm, site, disposition, segment at exit, exit study day, verdicts</td>
+<td>As of the trial's latest release (D-5); study days, no calendar</td>
+<td>A trial with no participation shows no row</td>
+<td>Against randomized</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>subjects_randomized</td>
+<td>Q-1, Q-5</td>
+<td>Subjects assigned to a real arm</td>
+<td>arm is_randomized</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>Against screened</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>subjects_completed</td>
+<td>Q-1</td>
+<td>Participations ended Completed</td>
+<td>end status Completed</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>No end status counts in no outcome</td>
+<td>Outcomes sum to screened</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>subjects_withdrawn</td>
+<td>Q-1, Q-2, Q-6</td>
+<td>Ended Withdrawn, any reason or none</td>
+<td>end status Withdrawn</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>By reason, by study month</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>subjects_screening_failed</td>
+<td>Q-1, Q-2, Q-3</td>
+<td>Ended Screening Failed</td>
+<td>end status Screening Failed</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>By reason</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>randomization_rate</td>
+<td>Q-3</td>
+<td>Share of screened who were randomized</td>
+<td>as its parts</td>
+<td>subjects_randomized / subjects_screened; 0 to 1</td>
+<td>as above</td>
+<td>as above</td>
+<td>Empty when nobody was screened</td>
+<td>Across trials and sites</td>
+<td>Not additive; recomputed at each grain</td>
+</tr>
+<tr>
+<td>screen_failure_rate</td>
+<td>Q-3</td>
+<td>Share of screened who failed screening</td>
+<td>as its parts</td>
+<td>subjects_screening_failed / subjects_screened</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>Not additive</td>
+</tr>
+<tr>
+<td>completion_rate</td>
+<td>Q-8, Q-11</td>
+<td>Share of randomized who completed</td>
+<td>as its parts</td>
+<td>subjects_completed / subjects_randomized</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>Not additive</td>
+</tr>
+<tr>
+<td>withdrawal_rate</td>
+<td>Q-7, Q-8, Q-11</td>
+<td>Share of randomized who withdrew</td>
+<td>as its parts</td>
+<td>subjects_withdrawn / subjects_randomized</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>Across arms and sites</td>
+<td>Not additive</td>
+</tr>
+<tr>
+<td>median_days_on_study, avg_days_on_study</td>
+<td>Q-6, Q-11</td>
+<td>The study day of a participation's end status</td>
+<td>Participations with an end status</td>
+<td>median and mean of exit_study_day; days</td>
+<td>as above</td>
+<td>as above</td>
+<td>No end status: left out</td>
+<td>By disposition</td>
+<td>Not additive</td>
+</tr>
+<tr>
+<td>median_screening_days</td>
+<td>Q-10</td>
+<td>Days from screening start to day 0, randomized subjects</td>
+<td>Randomized participations with a screening segment</td>
+<td>median of screening_days; days</td>
+<td>as above</td>
+<td>as above</td>
+<td>Empty for Sjögren's (no screening segment)</td>
+<td>Across trials and sites</td>
+<td>Not additive</td>
+</tr>
+<tr>
+<td>subjects_succeeded</td>
+<td>Q-13, Q-17</td>
+<td>Peanut patch subjects whose week 52 challenge met the trial's success: no reaction at 5,044 mg, or at least ten times the protein tolerated at baseline (D-21)</td>
+<td>Randomized peanut participations; challenge verdict Succeeded at full dose or Succeeded tenfold</td>
+<td>count distinct participation_id</td>
+<td>as above</td>
+<td>as above</td>
+<td>Not tested at week 52: counted not succeeded</td>
+<td>Against randomized</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>success_rate</td>
+<td>Q-13, Q-18, Q-20</td>
+<td>Share of randomized peanut subjects who succeeded, every randomized subject in the denominator</td>
+<td>as its parts</td>
+<td>subjects_succeeded / subjects_randomized, peanut trial</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>Across arms and sites; placebo the comparison</td>
+<td>Not additive</td>
+</tr>
+<tr>
+<td>subjects_passed_full_dose</td>
+<td>Q-17</td>
+<td>Subjects who ate the full 5,044 mg at week 52 without reaction</td>
+<td>verdict Succeeded at full dose</td>
+<td>count distinct participation_id</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>Against subjects_succeeded</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>subjects_body_responded, body_response_rate</td>
+<td>Q-16, Q-22</td>
+<td>Subjects whose body responded by C-3's threshold; the rate over subjects measured at both visits</td>
+<td>body response verdict Responded; denominator Responded or Not responded</td>
+<td>count; ratio</td>
+<td>as above</td>
+<td>as above</td>
+<td>Not measured at both visits: left out of both</td>
+<td>Across arms and trials</td>
+<td>Count additive; rate not</td>
+</tr>
+<tr>
+<td>subjects_benefited, benefit_rate</td>
+<td>Q-16, Q-21, Q-22</td>
+<td>Subjects who benefited by C-3's threshold; the rate over subjects measured at both visits</td>
+<td>benefit verdict Benefited; denominator Benefited or Not benefited</td>
+<td>count; ratio</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>By body response verdict, by baseline band</td>
+<td>Count additive; rate not</td>
+</tr>
+<tr>
+<td>subjects_tested_at_end, subjects_withdrawn_after_end_visit, later_withdrawal_rate</td>
+<td>Q-18</td>
+<td>Of the subjects tested at the end visit, the share who withdrew afterwards</td>
+<td>Participations with an end-visit challenge or saliva test; withdrawn with exit day after the end visit's day</td>
+<td>counts; ratio</td>
+<td>as above</td>
+<td>as above</td>
+<td>Not tested at the end visit: left out</td>
+<td>By challenge verdict</td>
+<td>Counts additive; rate not</td>
+</tr>
+<tr>
+<td>subjects_reached_segment</td>
+<td>Q-9</td>
+<td>Subjects who entered a segment</td>
+<td>Segment stays</td>
+<td>count distinct participation_id</td>
+<td>Trial, arm, site, stage, segment</td>
+<td>as above</td>
+<td>none</td>
+<td>Against randomized</td>
+<td>Additive within one segment</td>
+</tr>
+<tr>
+<td>median_days_in_segment, avg_days_in_segment</td>
+<td>Q-9</td>
+<td>Days a subject spent in a segment</td>
+<td>Segment stays with an end day</td>
+<td>median and mean of days_in_segment</td>
+<td>as above</td>
+<td>as above</td>
+<td>Open segment: left out</td>
+<td>Across segments</td>
+<td>Not additive</td>
+</tr>
+<tr>
+<td>findings_recorded, tests_performed, subjects_tested</td>
+<td>Q-12, Q-24, Q-25</td>
+<td>Findings, tests (deliveries) and subjects with a result</td>
+<td>Every integrated finding</td>
+<td>count; count distinct delivery_id; count distinct participation_id</td>
+<td>Trial, arm, site, visit, test, finding, qualifier</td>
+<td>as above</td>
+<td>none</td>
+<td>By visit and test</td>
+<td>Counts additive; distinct counts not across tests</td>
+</tr>
+<tr>
+<td>median_result_value, avg_result_value</td>
+<td>Q-15, Q-24</td>
+<td>A test's result at a visit, in its unit</td>
+<td>Findings with a value; one test at a time</td>
+<td>median and mean of result_value; the test's unit</td>
+<td>as above</td>
+<td>as above</td>
+<td>Below detection kept as sent (-0.01) and marked by its qualifier</td>
+<td>Across arms and visits</td>
+<td>Never across tests: the test is a required grouping, stated in the description</td>
+</tr>
+<tr>
+<td>findings_below_detection, findings_above_range</td>
+<td>Q-25</td>
+<td>Results the lab marked below detection; saliva volumes above the dictionary's range</td>
+<td>finding qualifier</td>
+<td>count</td>
+<td>as above</td>
+<td>as above</td>
+<td>none</td>
+<td>By test</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>assessments_expected, assessments_present, completeness_rate</td>
+<td>Q-25</td>
+<td>Of the tests a subject was due at the end visit, the share present</td>
+<td>Randomized participations still in study at the end visit's nominal day (D-24)</td>
+<td>counts; present / expected</td>
+<td>Trial, arm, site, test, disposition</td>
+<td>as above</td>
+<td>none</td>
+<td>By site and test</td>
+<td>Counts additive; rate not</td>
+</tr>
+<tr>
+<td>median_fold_change, median_percent_change, median_baseline_value, median_end_value</td>
+<td>Q-15, Q-24, Q-14</td>
+<td>A subject's end value over, and change from, the same test's baseline value</td>
+<td>Change rows with both values; fold change only where the baseline is above zero</td>
+<td>medians; ratio and percent</td>
+<td>Trial, arm, site, test, protein, antibody, baseline band, verdicts</td>
+<td>as above</td>
+<td>A missing visit: left out; a zero baseline: no fold change</td>
+<td>Against placebo</td>
+<td>Not additive; one test at a time</td>
+</tr>
+<tr>
+<td>avg_dose_steps_gained, median_dose_steps_gained</td>
+<td>Q-20</td>
+<td>Rungs of the challenge's dose ladder gained from baseline to week 52 (D-22)</td>
+<td>Change rows of the challenge's protein tolerated with both visits</td>
+<td>mean and median of dose_steps_gained; steps</td>
+<td>as above</td>
+<td>as above</td>
+<td>as above</td>
+<td>Across arms and sites, by baseline band</td>
+<td>Not additive</td>
+</tr>
+<tr>
+<td>subjects_improved</td>
+<td>Q-14</td>
+<td>Subjects whose result moved in the treatment's intended direction (D-20)</td>
+<td>change direction Improved</td>
+<td>count distinct participation_id</td>
+<td>as above</td>
+<td>as above</td>
+<td>Not measured at both visits: left out</td>
+<td>Against measured</td>
+<td>Additive within one test</td>
+</tr>
+<tr>
+<td>test_ranking_power, pairs_compared</td>
+<td>Q-19, Q-23</td>
+<td>The probability that a test's baseline value ranks a subject who reacted at the baseline challenge above one who did not: the area under the test's ROC curve (D-26)</td>
+<td>Every pair of a baseline reactor and a baseline non-reactor, peanut trial, both tested</td>
+<td>mean of pair_score (1, 0.5 on a tie, 0); count of pairs</td>
+<td>Test, protein, antibody</td>
+<td>as above</td>
+<td>A subject without the test: no pair</td>
+<td>0.5 is chance, 1 perfect</td>
+<td>Not additive across tests</td>
+</tr>
+<tr>
+<td>subjects_randomized_peanut, subjects_body_response_measured, subjects_benefit_measured</td>
+<td>Q-13, Q-16, Q-22</td>
+<td>The denominators of the success, body response and benefit rates, published so a reader sees the population a rate covers (D-29)</td>
+<td>Randomized peanut participations; verdict Responded or Not responded; verdict Benefited or Not benefited</td>
+<td>count distinct participation_id</td>
+<td>as subjects_succeeded</td>
+<td>as above</td>
+<td>as their rates</td>
+<td>With their numerators</td>
+<td>Additive</td>
+</tr>
+<tr>
+<td>subjects_measured</td>
+<td>Q-14, Q-15, Q-24</td>
+<td>Subjects with a test at both baseline and the end visit (D-29)</td>
+<td>Change rows whose direction is not Not measured</td>
+<td>count distinct participation_id</td>
+<td>as the change metrics</td>
+<td>as above</td>
+<td>none</td>
+<td>Against subjects_improved</td>
+<td>Additive within one test</td>
+</tr>
+<tr>
+<td>subjects_assessed, subjects_succeeded_assessed, success_rate_by_band</td>
+<td>Q-16, Q-20</td>
+<td>The peanut patch success rate read by the band of one test's baseline value: every randomized subject of the test's trial counts (D-29, D-30)</td>
+<td>Change rows of one test; the numerator's participation has a challenge verdict that counts as success</td>
+<td>counts of distinct participation_id; ratio</td>
+<td>Test, baseline band, site, arm</td>
+<td>as above</td>
+<td>A subject not tested at baseline falls in that band</td>
+<td>Across bands of one test</td>
+<td>Counts additive within one test; rate not</td>
+</tr>
+<tr>
+<td>subjects_benefited_assessed, subjects_benefit_measured_assessed, benefit_rate_by_band</td>
+<td>Q-21</td>
+<td>The benefit rate read by the band of one test's baseline value (D-29, D-30)</td>
+<td>Change rows of one test; the participation's benefit verdict</td>
+<td>counts; ratio</td>
+<td>as above</td>
+<td>as above</td>
+<td>Not measured at both visits: left out</td>
+<td>Across bands of one test</td>
+<td>as above</td>
+</tr>
+<tr>
+<td>subjects_challenged_tested, subjects_reacted_tested, reaction_rate_by_band</td>
+<td>Q-19</td>
+<td>Of the subjects challenged at baseline, the share who reacted, read by the band of one blood test's baseline value among every subject tested, screening failures included (D-31)</td>
+<td>Findings at their test's baseline visit; the participation's baseline challenge result</td>
+<td>counts of distinct participation_id; ratio</td>
+<td>Test, baseline band</td>
+<td>as above</td>
+<td>A subject not challenged: left out</td>
+<td>Across bands of one test</td>
+<td>Counts additive within one test; rate not</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rows hold 57 metrics: the 45 of version 2 and the twelve of D-29 and D-31. A rate's numerator and denominator are both published, so a reader sees the population a rate covers.</p>
+<p>Define each displayed number before deciding its physical model. State filters, numerator and denominator where applicable, period boundaries, and whether partial periods are allowed. Distinguish reporting grain from the supporting fact grain identified in Section 2. A comparison names both sides and their interpretation. Do not silently supply a business judgment that requires a consumer answer.</p>
+<h2>2. Grains and fact reuse</h2>
+<p><strong>Grain is foundational.</strong> Declare exactly what one row represents in business terms and the keys that prove its uniqueness before selecting fact columns, joins, or physical objects. Distinguish the consumer's reporting grain from each required supporting fact grain. Population restrictions are separate from grain; a restricted population does not by itself justify another fact at the same grain. Establish the actual grain from existing code and warehouse rows, not from selected columns, grouping, or an assumed model name.</p>
+<h3>2.1 Data reality</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Measured fact and read clock</th>
+<th>Existing code or warehouse evidence</th>
+<th>Design consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R-1 participations</td>
+<td>138 subject roles, one per subject per trial; dev 2026-12-04 22:20Z; QA 2026-12-06 12:24Z</td>
+<td>First batch logic assertion (D-11), passing</td>
+<td>subject_trial_metric's grain</td>
+</tr>
+<tr>
+<td>R-2 where roles land</td>
+<td>Sjögren's: 52 on two arms, site not known; peanut: 75 on 15 arm-at-a-site efforts, 11 on the trial</td>
+<td>the first batch's design, D-11, D-14</td>
+<td>arm and site are separate dimensions</td>
+</tr>
+<tr>
+<td>R-3 end statuses</td>
+<td>Completed 101, Withdrawn 26 (Declined 15, Investigator Decision 4, Lost to Follow-up 1, none 6), Screening Failed 11 (Passed Baseline OFC 9, Other 2)</td>
+<td>WORK_EFFORT_ROLE_STATUS and its classification</td>
+<td>disposition_dim; exit_study_day</td>
+</tr>
+<tr>
+<td>R-4 segments</td>
+<td>296 segment stays: Screening and Baseline 86, Randomization and Maintenance 75, Crossover 22, Long-Term Follow-up 61, Treatment Started 52</td>
+<td>segment statuses, the first batch's D-9</td>
+<td>subject_segment_metric's grain</td>
+</tr>
+<tr>
+<td>R-5 study days</td>
+<td>Day -180 to day 1534</td>
+<td>FROM and THRU_RELATIVE_DAY</td>
+<td>study_day_dim spans -365 to 2000</td>
+</tr>
+<tr>
+<td>R-6 sites</td>
+<td>Five centers, peanut trial only</td>
+<td>ORGANIZATION, Clinical Trial Site roles</td>
+<td>site_dim and its unknown member</td>
+</tr>
+<tr>
+<td>R-7 trial dates</td>
+<td>Released SDY823 2018-09-21, SDY1520 2026-10-29</td>
+<td>WORK_EFFORT_STATUS</td>
+<td>as_of_date</td>
+</tr>
+<tr>
+<td>R-8 no mart</td>
+<td>No marts folder, semantic YAML or CONFORMED_DM in clinical-udm at qa 10bc306</td>
+<td>Repository and CLINICAL_UDM_QA</td>
+<td>every object is new</td>
+</tr>
+<tr>
+<td>R-9 findings</td>
+<td>1,891 deliveries, 2,140 findings, 2,180 classifications; QA 2026-12-06 08:29Z</td>
+<td>the outcomes design's tables, QA certified</td>
+<td>outcome_finding_metric's grain</td>
+</tr>
+<tr>
+<td>R-10 tests by visit</td>
+<td>Challenge 84 at 01, 68 at 10; peanut antibody tests 84 or 85 at 01, 66 to 69 at 10; egg and milk 85 at 01, 1 at 10; CXCL13 47 at 2000, 43 at 2024; saliva 52 at 1000, 45 at 2024; QA 12:24Z</td>
+<td>D-1 of the outcomes design</td>
+<td>each test's baseline and end visits (D-20)</td>
+</tr>
+<tr>
+<td>R-11 the dose ladder</td>
+<td>The challenge's protein tolerated takes ten values: 0, 1, 4, 14, 44, 144, 444, 1,044, 2,044, 5,044 mg</td>
+<td>the outcomes profile k129ki943, 2.1.1, range plausibility</td>
+<td>dose steps (D-22)</td>
+</tr>
+<tr>
+<td>R-12 verdicts reproduce</td>
+<td>Tenfold or full dose at week 52: 11, 12 and 3 of 25 by arm; full dose passed only by one placebo subject; QA 12:29Z</td>
+<td>the outcomes probe Q-1, passed on QA</td>
+<td>D-21</td>
+</tr>
+<tr>
+<td>R-13 completeness</td>
+<td>Peanut: 72 of 75 randomized in study at day 364, 66 with every week 52 test; Sjögren's completers: saliva 42 of 46 at 2024, CXCL13 39 of 46; QA 12:44Z</td>
+<td>WORK_EFFORT_ROLE_STATUS end day against the visit's nominal day</td>
+<td>D-24</td>
+</tr>
+<tr>
+<td>R-14 pairs</td>
+<td>84 subjects with a baseline challenge: 75 reacted, 9 passed; 675 pairs per test, 11 antibody tests; Ara h 2 IgE ranks 0.941 by an independent computation; QA 12:44Z</td>
+<td>the exploration's script</td>
+<td>D-26</td>
+</tr>
+<tr>
+<td>R-15 visit meaning</td>
+<td>Peanut visit 01 baseline, 10 week 52; Sjögren's phase 1000 screening, 20ww week ww, so 2000 week 0 and 2024 week 24</td>
+<td>the outcomes profile, [IP address], [IP address], [IP address]</td>
+<td>visit_dim and D-24's nominal days: 0, 364, 0, 168</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cite the profile's result identifiers. Measurements are dated evidence, not fixed expected values for future tests.</p>
+<h3>2.2 Metric-to-fact map</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Consumer reporting grain</th>
+<th>Required supporting fact grain: what one row represents in business words</th>
+<th>Row identity and uniqueness keys</th>
+<th>Existing fact and repository path</th>
+<th>Evidence of actual grain and population</th>
+<th>Existing measures</th>
+<th>Missing measures or population support</th>
+<th>Reuse, extend, consumer view, or new fact</th>
+<th>Justification and decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The participation counts, rates, days on study and screening days; the verdict counts and rates; later withdrawal</td>
+<td>Trial; arm; site; reason; study month; verdict</td>
+<td>One subject's participation in one trial</td>
+<td>participation_id (WORK_EFFORT_ROLE_ID), unique by the first batch's D-11</td>
+<td>None (R-8)</td>
+<td>R-1: 138 rows, 138 keys</td>
+<td>none</td>
+<td>All</td>
+<td>New: subject_trial_metric</td>
+<td>D-1, D-21</td>
+</tr>
+<tr>
+<td>subjects_reached_segment, days in segment</td>
+<td>Trial, stage, segment</td>
+<td>One subject's stay in one segment</td>
+<td>segment_stay_id (WORK_EFFORT_ROLE_STATUS_ID)</td>
+<td>None</td>
+<td>R-4: 296 rows</td>
+<td>none</td>
+<td>All</td>
+<td>New: subject_segment_metric</td>
+<td>D-2</td>
+</tr>
+<tr>
+<td>Findings, tests, subjects tested, result values, qualifiers</td>
+<td>Test and visit, by arm and site</td>
+<td>One finding: one result of one test at one visit for one subject</td>
+<td>finding_id (HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID)</td>
+<td>None</td>
+<td>R-9: 2,140 rows, 2,140 keys</td>
+<td>none</td>
+<td>All</td>
+<td>New: outcome_finding_metric</td>
+<td>D-17</td>
+</tr>
+<tr>
+<td>Change, fold change, dose steps, improvement, completeness</td>
+<td>Test, protein, antibody, arm, site, baseline band</td>
+<td>One subject's end-visit assessment of one test, read against the same test at baseline</td>
+<td>participation_id and test_id</td>
+<td>None; the finding grain holds one row per visit, not the pair</td>
+<td>R-10, R-13</td>
+<td>none</td>
+<td>All</td>
+<td>New: subject_test_change_metric, a distinct business grain: the change from baseline, as CDISC's analysis datasets carry it</td>
+<td>D-20</td>
+</tr>
+<tr>
+<td>test_ranking_power, pairs_compared</td>
+<td>Test, protein, antibody</td>
+<td>One pair of a baseline reactor and a baseline non-reactor, compared on one test</td>
+<td>test_id, reactor participation_id, non-reactor participation_id</td>
+<td>None</td>
+<td>R-14: 7,425 rows</td>
+<td>none</td>
+<td>All</td>
+<td>New: test_subject_pair_metric</td>
+<td>D-26</td>
+</tr>
+</tbody>
+</table></div>
+<p>One fact serves each group of metrics at the same required supporting grain. Reuse an existing fact at that grain; extend it when measures or necessary population support are missing. Preserve existing consumers' declared populations through explicit semantic filters and regression proof. A dashboard, comparison purpose, new consumer, or different reporting grain does not justify another shared fact by itself.</p>
+<p>Before proposing a new fact, show whether the existing facts and dimensions can supply the required output through semantic calculations and consumer views. A new fact requires evidence that a distinct underlying business grain is necessary and that no existing fact serves it; the same requirement applies to a factless relationship fact. State the actual row identity, not merely a list of selected columns. For any upstream computation required, specify whether an existing source supplies it or a separately designed change is necessary.</p>
+<p>Complete the review in this order: existing facts and actual grains; required supporting grain; reuse or extension; consumer-view necessity; object classification and schema-specific naming. A naming or suffix correction rechecks object necessity and classification; it must not preserve an unvalidated object proposal. For example, a deal/month output does not by itself justify another deal fact: assess the existing deal fact and attendance relationships before designing its consumer projection.</p>
+<h3>2.3 Decisions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Rationale</th>
+<th>Supporting profile and code or data evidence</th>
+<th>Affected map rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1</td>
+<td>subject_trial_metric: one row per subject's participation in a trial; it hosts the metrics at that grain and their row inputs; no metric value is stored</td>
+<td>One table per grain, named [grain]_metric (the metric-era mart, k36ki309; Ray, 2026-11-19, answer 4a)</td>
+<td>R-1, R-8</td>
+<td>2.2, 3.2</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>subject_segment_metric: one row per subject's stay in one segment, with days_in_segment and its start day, carrying the participation's keys</td>
+<td>A participation has several segments</td>
+<td>R-4</td>
+<td>2.2, 3.2</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>arm_dim: trial, then arm by its natural key, plus one Not randomized member per trial; arm-at-a-site efforts roll up to their arm, their site going to site_dim</td>
+<td>the first batch's D-11, D-14</td>
+<td>R-2</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td>disposition_dim: outcome over end status over reason, with exit timing (before or after randomization) and a No end status member</td>
+<td>Q-2, Q-3</td>
+<td>R-3</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>Every row's as-of date is its trial's latest release, keyed to day_dim, MetricFlow's time spine; no subject gets a calendar date</td>
+<td>the first batch's D-15; the datamart standard: the day dimension is the spine</td>
+<td>R-7</td>
+<td>3.2, 4.1</td>
+</tr>
+<tr>
+<td>D-6</td>
+<td>exit_study_day and screening_days are row values on subject_trial_metric</td>
+<td>k12ki104: a calculated value describing the row</td>
+<td>R-3, R-4</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>study_day_dim, generated from a spine of integers -365 to 2000: study year over month (30 days) over week over day, from day 0</td>
+<td>Ray, 2026-12-04 18:12 ET, answer 4y</td>
+<td>R-5</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>The participation counts are simple metrics: count distinct participation_id with a filter on a dimension</td>
+<td>k12ki104</td>
+<td>none</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>Every rate is a ratio metric over two published counts, recomputed at every grain</td>
+<td>MetricFlow expresses them</td>
+<td>none</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>segment_dim: stage over segment; subject_trial_metric carries the segment at exit</td>
+<td>Ray, 2026-12-04 18:12 ET, answer 3y</td>
+<td>R-4</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>site_dim and trial_dim carry no hierarchy in this release</td>
+<td>Scope held (Ray, 2026-12-04 18:53 ET)</td>
+<td>R-6</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>The semantic layer is Sisu's guide: every model, metric, dimension and column has a business label and a description for both readers, every metric a topline (4.5), and one saved query stands for each question of 1.2; the Hex app and Sisu read the same saved queries; no consumer or agent is shown a schema, table or column name</td>
+<td>k12ki104, the agent's guide</td>
+<td>none</td>
+<td>4.1, 4.3</td>
+</tr>
+<tr>
+<td>D-13</td>
+<td>Every object in CONFORMED_DM (models/marts/conformed_dm), tables built from INTEGRATION; no workgroup datamart yet</td>
+<td>k17ki118, created by need</td>
+<td>R-8</td>
+<td>4.4</td>
+</tr>
+<tr>
+<td>D-14</td>
+<td>Every dimension has an unknown member, id '-1'</td>
+<td>the reference architecture</td>
+<td>none</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-15</td>
+<td>Tables named [grain]_metric and [subject]_dim; identifiers end _id; dimensions never join each other</td>
+<td>Ray, 2026-11-19, answer 4a; the datamart standard</td>
+<td>none</td>
+<td>2.2, 3.2, 4.4</td>
+</tr>
+<tr>
+<td>D-16</td>
+<td>No arm-type level in this release; Q-7 answered by arm</td>
+<td>No integration change (C-2)</td>
+<td>none</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-17</td>
+<td>outcome_finding_metric: one row per finding, with keys to the participation, trial, arm, site, visit, test and finding, the result value and the result text's member</td>
+<td>The integration layer's finding is the observation; R-9</td>
+<td>R-9</td>
+<td>2.2, 3.2</td>
+</tr>
+<tr>
+<td>D-18</td>
+<td>visit_dim: one row per trial and visit code, with the visit's role (screening, baseline, week 0, end) and its nominal study day from R-15</td>
+<td>Visits differ by trial; the change reads the role, never a literal</td>
+<td>R-10, R-15</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-19</td>
+<td>test_dim: one row per offering and finding classification, a measured quantity: outcome type over test, with protein (whole peanut, Ara h 1, 2, 3, total, egg, milk, CXCL13), antibody (IgE, IgG4), unit, and its baseline and end visit codes</td>
+<td>The offering seed's pairs (the outcomes design, D-3); the Hex app slices by protein and antibody</td>
+<td>R-10</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-20</td>
+<td>subject_test_change_metric: one row per randomized participation and test of its trial; baseline_value, end_value, fold_change (end over baseline, baseline above zero), percent_change, dose_steps_gained (the challenge's protein only), is_expected, is_present, and a change direction member (Improved, Worsened, Unchanged, Not measured), improvement being higher protein tolerated, higher IgG4, higher saliva flow, lower CXCL13, lower IgE</td>
+<td>A change from baseline is a business grain and its values describe the row, as a deal's summed invoices do (k12ki104); not an exception (Ray, 2026-12-06 11:07 ET: the build bridges what MetricFlow cannot do across rows)</td>
+<td>R-10, R-13</td>
+<td>2.2, 3.2</td>
+</tr>
+<tr>
+<td>D-21</td>
+<td>Three verdicts on subject_trial_metric, each a member of its dimension: the challenge verdict (Succeeded at full dose: no reaction at 5,044 mg; Succeeded tenfold: week 52 protein at least ten times baseline, baseline floored at 1 mg; Not succeeded; Not tested at week 52; Not applicable), the body response (Responded, Not responded, Not measured) and the benefit (Benefited, Not benefited, Not measured), by C-3's thresholds</td>
+<td>The trial's success definition, reproduced by the outcomes probe (R-12); verdicts are qualifiers, so dimensions</td>
+<td>R-12</td>
+<td>3.2, 3.3</td>
+</tr>
+<tr>
+<td>D-22</td>
+<td>The dose ladder is a seed of ten rungs (R-11); dose_steps_gained is the end rung's number less the baseline rung's</td>
+<td>The challenge doses in fixed steps; steps compare subjects starting at different doses</td>
+<td>R-11</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>D-23</td>
+<td>baseline_band_dim: half over quartile of a test's baseline value among the trial's randomized subjects tested at baseline; computed in the build with percent rank and stored as a member key on subject_test_change_metric</td>
+<td>A standing relative to the cohort is a qualifier of the subject at build time, not a population metric column (Ray, 11:07 ET); C-4</td>
+<td>R-10</td>
+<td>3.2, 3.3</td>
+</tr>
+<tr>
+<td>D-24</td>
+<td>is_expected: a randomized participation not ended before the end visit's nominal day (R-15); is_present: the end-visit finding exists; a withdrawal after the end visit is exit_study_day above that day</td>
+<td>Completeness needs a due date and none is integrated; the protocol's nominal days stand in</td>
+<td>R-13, R-15</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>D-25</td>
+<td>Semantic definitions in the latest spec, on the model YAML: semantic_model, entities and dimensions on the columns, metrics on the model, as DataBP's (databp-dbt models/marts)</td>
+<td>dbt platform's v2-stable environment serves this spec (DataBP, 2026-11-18)</td>
+<td>none</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td>D-26</td>
+<td>test_subject_pair_metric: one row per test and pair of a baseline reactor and a baseline non-reactor, both tested at baseline, with pair_score 1 when the reactor's value is higher, 0.5 on a tie, 0 below; test_ranking_power is the mean of pair_score, which equals the area under the ROC curve</td>
+<td>The area under the curve is the probability a reactor outranks a non-reactor; a pair grain makes it a simple average (Ray, 11:07 ET)</td>
+<td>R-14</td>
+<td>2.2, 3.2</td>
+</tr>
+<tr>
+<td>D-27</td>
+<td>The marts read integration through views of the integration tables they need, in the INTEGRATION schema's _reads folder, as the first batch does</td>
+<td>the reference architecture's read pattern; k17ki118</td>
+<td>R-8</td>
+<td>4.4</td>
+</tr>
+<tr>
+<td>D-28</td>
+<td>A result below detection, sent as -0.01, at the end visit gives no fold or percent change; the direction still reads the fall</td>
+<td>Found by Layer 2 in the dev build: six Ara h results gave negative folds (Ray, 2026-12-06 12:40 ET, 2y; guide G-9)</td>
+<td>dev build</td>
+<td>3.2, 5.3</td>
+</tr>
+<tr>
+<td>D-29</td>
+<td>Twelve metrics beyond the 45: the three rate denominators, subjects_measured, and the success and benefit rates by baseline band with their counts, defined on the change table</td>
+<td>A rate by band needs its count and its denominator at the grain that holds the band (Ray, 12:40 ET, 2y; guide G-10)</td>
+<td>none</td>
+<td>1.4</td>
+</tr>
+<tr>
+<td>D-30</td>
+<td>subject_test_change_metric carries no verdict key; a metric on it reaches a verdict through the participation, by the semantic layer's join</td>
+<td>The verdicts read the change rows, so a verdict key on them would be a cycle or a second copy of the verdict logic (Ray, 12:40 ET, 2y; guide G-5, G-11)</td>
+<td>none</td>
+<td>3.2, 4.1</td>
+</tr>
+<tr>
+<td>D-31</td>
+<td>subject_trial_metric carries the baseline challenge result (Reacted, Did not react, Not challenged); a finding at its test's baseline visit carries its baseline band among every subject tested there; reaction_rate_by_band answers Q-19</td>
+<td>The change table holds randomized subjects only, all of whom reacted; the screening failures are the non-reactors (Ray, 12:40 ET, 1y; guide G-13)</td>
+<td>R-14</td>
+<td>1.4, 3.2</td>
+</tr>
+<tr>
+<td>D-32</td>
+<td>day_dim runs from 2010-01-01 to 2035-12-31</td>
+<td>SDY823's as-of date is 2018-09-21, before the reference calendar's start (Ray, 12:40 ET, 2y; guide G-12)</td>
+<td>R-7</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>D-33</td>
+<td>A count, distinct count or sum with nothing to count reads 0 (fill nulls with 0); medians, averages and rates stay empty with nothing to measure, as 4.5 says</td>
+<td>A blank count reads as not counted (Ray, 2026-12-06 14:29 ET, 1a, after QA's sweep found findings_above_range blank)</td>
+<td>QA sweep, 19:20Z</td>
+<td>1.4, 4.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use D-n identifiers in sequence. Proposed mappings are shown to the reviewer and resolved through numbered decisions. Changed mappings are re-proposed, never silently substituted.</p>
+<h2>3. Measures and dimensions</h2>
+<h3>3.1 Upstream and source-to-target map</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile verdict</th>
+<th>Source concept and column</th>
+<th>Existing or proposed target destination table and column</th>
+<th>Identity recipe</th>
+<th>Derivation and pattern</th>
+<th>Additive change?</th>
+<th>Decision</th>
+<th>Deliberate omission or deferral and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No integration change</td>
+<td>The integration layer as built and QA certified (k121ki941, k129ki954)</td>
+<td>Read, not written</td>
+<td>Unchanged</td>
+<td>Read through D-27's views</td>
+<td>No</td>
+<td>D-13, D-27</td>
+<td>The deferred columns of both profiles stay deferred; nothing new is integrated</td>
+</tr>
+<tr>
+<td>Integrate (first batch)</td>
+<td>Participation: WORK_EFFORT_ROLE, its statuses and classifications, WORK_EFFORT, its association and classification, PARTY_ROLE, PARTY, ORGANIZATION, STATUS_TYPE, CATEGORY</td>
+<td>subject_trial_metric, subject_segment_metric; trial, arm, site, disposition, segment dims</td>
+<td>Integration keys carried</td>
+<td>As the enrollment draft</td>
+<td>No</td>
+<td>D-1 to D-11</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Integrate (outcomes)</td>
+<td>Findings: HEALTHCARE_DELIVERY, its visit, offering, role, effort, outcome, outcome item, item classification, UNIT_OF_MEASURE, CATEGORY</td>
+<td>outcome_finding_metric, subject_test_change_metric, test_subject_pair_metric; visit, test, finding dims</td>
+<td>Integration keys carried</td>
+<td>D-17 to D-26</td>
+<td>No</td>
+<td>D-17 to D-26</td>
+<td>The episode and diagnosis are not read: one per subject, Q-13 to Q-25 need neither</td>
+</tr>
+</tbody>
+</table></div>
+<p>Consume every column in the profile's Integrate list; name Defer and Reject as absences. If this mart design requires no integration change, explicitly state that conclusion and map the existing upstream inputs it consumes. A missing consumer view does not by itself establish a missing integration capability.</p>
+<h3>3.2 Fact measures and keys</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Fact and declared grain</th>
+<th>Destination column</th>
+<th>Classification: measure, dimension key, or permitted degenerate identifier</th>
+<th>Source object and column</th>
+<th>Derivation</th>
+<th>Unit, sign, and null meaning</th>
+<th>Additivity and date role</th>
+<th>Existing or new</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>subject_trial_metric, a participation</td>
+<td>participation_id</td>
+<td>primary key</td>
+<td>WORK_EFFORT_ROLE.WORK_EFFORT_ROLE_ID</td>
+<td>subject roles</td>
+<td>identifier</td>
+<td>counted distinct</td>
+<td>New</td>
+<td>D-1</td>
+</tr>
+<tr>
+<td>same</td>
+<td>trial_id, arm_id, site_id, disposition_id, exit_segment_id</td>
+<td>dimension keys</td>
+<td>the role's effort and parent; the site role; the end status and reason; the segment holding the exit day</td>
+<td>'-1' where none</td>
+<td>never null</td>
+<td>none</td>
+<td>New</td>
+<td>D-3, D-4, D-10</td>
+</tr>
+<tr>
+<td>same</td>
+<td>challenge_verdict_id, body_response_id, benefit_id</td>
+<td>dimension keys</td>
+<td>D-21 over the participation's change rows</td>
+<td>'Not applicable' for the other trial</td>
+<td>never null</td>
+<td>none</td>
+<td>New</td>
+<td>D-21</td>
+</tr>
+<tr>
+<td>same</td>
+<td>exit_study_day, screening_days</td>
+<td>row values; exit_study_day keys study_day_dim</td>
+<td>end status FROM_RELATIVE_DAY; minus the screening segment's</td>
+<td>D-6</td>
+<td>days; empty without an end status or screening</td>
+<td>medianed</td>
+<td>New</td>
+<td>D-6</td>
+</tr>
+<tr>
+<td>same</td>
+<td>as_of_date</td>
+<td>date and day_dim key</td>
+<td>the trial's Released FROM_DATE</td>
+<td>D-5</td>
+<td>never null</td>
+<td>time dimension</td>
+<td>New</td>
+<td>D-5</td>
+</tr>
+<tr>
+<td>same</td>
+<td>subject_code</td>
+<td>degenerate identifier</td>
+<td>PARTY_CODE's accession</td>
+<td>strip the namespace</td>
+<td>never null</td>
+<td>none</td>
+<td>New</td>
+<td>D-1</td>
+</tr>
+<tr>
+<td>same</td>
+<td>baseline_challenge_result</td>
+<td>qualifier of the participation: Reacted, Did not react, Not challenged</td>
+<td>the reaction finding at the trial's baseline visit</td>
+<td>D-31</td>
+<td>never null</td>
+<td>none</td>
+<td>New</td>
+<td>D-31</td>
+</tr>
+<tr>
+<td>subject_segment_metric, a segment stay</td>
+<td>segment_stay_id; participation_id and the participation's keys; segment_id; start_study_day; days_in_segment; as_of_date</td>
+<td>primary key, keys, row value</td>
+<td>WORK_EFFORT_ROLE_STATUS of segment statuses</td>
+<td>THRU less FROM relative day</td>
+<td>days; empty while open</td>
+<td>medianed</td>
+<td>New</td>
+<td>D-2</td>
+</tr>
+<tr>
+<td>outcome_finding_metric, a finding</td>
+<td>finding_id</td>
+<td>primary key</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID</td>
+<td>none</td>
+<td>identifier</td>
+<td>counted</td>
+<td>New</td>
+<td>D-17</td>
+</tr>
+<tr>
+<td>same</td>
+<td>delivery_id</td>
+<td>degenerate identifier</td>
+<td>HEALTHCARE_DELIVERY_ID</td>
+<td>none</td>
+<td>never null</td>
+<td>counted distinct</td>
+<td>New</td>
+<td>D-17</td>
+</tr>
+<tr>
+<td>same</td>
+<td>participation_id, trial_id, arm_id, site_id, visit_id, test_id, finding_id_key (finding_dim)</td>
+<td>keys</td>
+<td>the delivery role's party role to its work effort role; the delivery effort; the visit; the offering and classification; the qualifier</td>
+<td>as subject_trial_metric's</td>
+<td>never null</td>
+<td>none</td>
+<td>New</td>
+<td>D-17 to D-19</td>
+</tr>
+<tr>
+<td>same</td>
+<td>result_value</td>
+<td>row value</td>
+<td>ITEM_VALUE</td>
+<td>as sent</td>
+<td>the test's unit; empty for a text result</td>
+<td>medianed within one test</td>
+<td>New</td>
+<td>D-17</td>
+</tr>
+<tr>
+<td>same</td>
+<td>baseline_band_id</td>
+<td>dimension key</td>
+<td>percent rank of result_value among the results of the same test at its baseline visit</td>
+<td>D-31</td>
+<td>'-1' for a result not at its test's baseline visit or without a value</td>
+<td>none</td>
+<td>New</td>
+<td>D-31</td>
+</tr>
+<tr>
+<td>same</td>
+<td>as_of_date</td>
+<td>day_dim key</td>
+<td>as above</td>
+<td>D-5</td>
+<td>never null</td>
+<td>time dimension</td>
+<td>New</td>
+<td>D-5</td>
+</tr>
+<tr>
+<td>subject_test_change_metric, a subject's end assessment of one test</td>
+<td>participation_id, test_id (together the key); trial_id, arm_id, site_id, disposition_id, baseline_band_id, change_direction_id</td>
+<td>keys</td>
+<td>the participation and test_dim; D-23; D-20</td>
+<td>'-1' where none</td>
+<td>never null</td>
+<td>none</td>
+<td>New</td>
+<td>D-20, D-23, D-30</td>
+</tr>
+<tr>
+<td>same</td>
+<td>baseline_value, end_value, fold_change, percent_change, dose_steps_gained</td>
+<td>row values</td>
+<td>result_value at the test's baseline and end visits; D-22's ladder</td>
+<td>D-20, D-22</td>
+<td>the test's unit; empty where a visit is missing; fold and percent change empty when the baseline is not above zero or the end result is below detection</td>
+<td>medianed and averaged within one test</td>
+<td>New</td>
+<td>D-20, D-28</td>
+</tr>
+<tr>
+<td>same</td>
+<td>is_expected, is_present</td>
+<td>row values, 1 or 0</td>
+<td>D-24</td>
+<td>D-24</td>
+<td>never null</td>
+<td>summed</td>
+<td>New</td>
+<td>D-24</td>
+</tr>
+<tr>
+<td>same</td>
+<td>as_of_date</td>
+<td>day_dim key</td>
+<td>as above</td>
+<td>D-5</td>
+<td>never null</td>
+<td>time dimension</td>
+<td>New</td>
+<td>D-5</td>
+</tr>
+<tr>
+<td>test_subject_pair_metric, a reactor and non-reactor pair on one test</td>
+<td>test_id, reactor_participation_id, non_reactor_participation_id (together the key)</td>
+<td>keys</td>
+<td>test_dim; the baseline challenge's reaction finding</td>
+<td>D-26</td>
+<td>never null</td>
+<td>none</td>
+<td>New</td>
+<td>D-26</td>
+</tr>
+<tr>
+<td>same</td>
+<td>pair_score</td>
+<td>row value: 1, 0.5 or 0</td>
+<td>the two subjects' baseline result_value</td>
+<td>D-26</td>
+<td>never null</td>
+<td>averaged</td>
+<td>New</td>
+<td>D-26</td>
+</tr>
+<tr>
+<td>same</td>
+<td>as_of_date</td>
+<td>day_dim key</td>
+<td>as above</td>
+<td>D-5</td>
+<td>never null</td>
+<td>time dimension</td>
+<td>New</td>
+<td>D-5</td>
+</tr>
+</tbody>
+</table></div>
+<p>One diagram per metric table and the tables it joins (the metric-era mart, k36ki309):</p>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="900" height="610" font-family="Arial" font-size="11"><text x="20" y="22" font-weight="bold" font-size="13">subject_trial_metric and the tables it joins</text><line x1="330" y1="153.5" x2="250" y2="52" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="52" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="153.5" x2="250" y2="177" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="171" x2="258" y2="183" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="177" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="171" x2="632" y2="183" stroke="#555"/><line x1="330" y1="153.5" x2="250" y2="272" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="266" x2="258" y2="278" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="302" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="296" x2="632" y2="308" stroke="#555"/><line x1="330" y1="153.5" x2="250" y2="367" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="361" x2="258" y2="373" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="412" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="406" x2="632" y2="418" stroke="#555"/><line x1="330" y1="153.5" x2="250" y2="447" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="147.5" stroke="#555"/><line x1="330" y1="153.5" x2="318" y2="159.5" stroke="#555"/><line x1="258" y1="441" x2="258" y2="453" stroke="#555"/><line x1="560" y1="153.5" x2="640" y2="507" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="147.5" stroke="#555"/><line x1="560" y1="153.5" x2="572" y2="159.5" stroke="#555"/><line x1="632" y1="501" x2="632" y2="513" stroke="#555"/><rect x="330" y="40" width="230" height="227" fill="#eef4ff" stroke="#333"/><text x="338" y="57" font-weight="bold">subject_trial_metric</text><line x1="330" y1="63" x2="560" y2="63" stroke="#333"/><text x="338" y="78">participation_id PK</text><text x="338" y="93">trial_id FK</text><text x="338" y="108">arm_id FK</text><text x="338" y="123">site_id FK</text><text x="338" y="138">disposition_id FK</text><text x="338" y="153">exit_segment_id FK</text><text x="338" y="168">exit_study_day FK</text><text x="338" y="183">challenge_verdict_id FK</text><text x="338" y="198">body_response_id FK</text><text x="338" y="213">benefit_id FK</text><text x="338" y="228">as_of_date FK</text><text x="338" y="243">subject_code</text><text x="338" y="258">screening_days</text><rect x="20" y="40" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="57" font-weight="bold">trial_dim</text><line x1="20" y1="63" x2="250" y2="63" stroke="#333"/><text x="28" y="78">trial_id PK</text><text x="28" y="93">trial_code</text><text x="28" y="108">trial_name</text><text x="28" y="123">condition</text><text x="28" y="138">latest_release_date</text><rect x="20" y="165" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="28" y="182" font-weight="bold">site_dim</text><line x1="20" y1="188" x2="250" y2="188" stroke="#333"/><text x="28" y="203">site_id PK</text><text x="28" y="218">center_code</text><text x="28" y="233">site_name</text><rect x="20" y="260" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="28" y="277" font-weight="bold">segment_dim</text><line x1="20" y1="283" x2="250" y2="283" stroke="#333"/><text x="28" y="298">segment_id PK</text><text x="28" y="313">stage</text><text x="28" y="328">segment</text><rect x="20" y="355" width="230" height="62" fill="#f6f6f6" stroke="#333"/><text x="28" y="372" font-weight="bold">day_dim</text><line x1="20" y1="378" x2="250" y2="378" stroke="#333"/><text x="28" y="393">date_day PK</text><text x="28" y="408">calendar columns</text><rect x="20" y="435" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="28" y="452" font-weight="bold">body_response_dim</text><line x1="20" y1="458" x2="250" y2="458" stroke="#333"/><text x="28" y="473">body_response_id PK</text><text x="28" y="488">response</text><text x="28" y="503">is_responded</text><rect x="640" y="40" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="648" y="57" font-weight="bold">arm_dim</text><line x1="640" y1="63" x2="870" y2="63" stroke="#333"/><text x="648" y="78">arm_id PK</text><text x="648" y="93">trial_code</text><text x="648" y="108">arm_code</text><text x="648" y="123">arm_name</text><text x="648" y="138">is_randomized</text><rect x="640" y="165" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="648" y="182" font-weight="bold">disposition_dim</text><line x1="640" y1="188" x2="870" y2="188" stroke="#333"/><text x="648" y="203">disposition_id PK</text><text x="648" y="218">outcome</text><text x="648" y="233">end_status</text><text x="648" y="248">reason</text><text x="648" y="263">exit_timing</text><rect x="640" y="290" width="230" height="92" fill="#f6f6f6" stroke="#333"/><text x="648" y="307" font-weight="bold">study_day_dim</text><line x1="640" y1="313" x2="870" y2="313" stroke="#333"/><text x="648" y="328">study_day PK</text><text x="648" y="343">study_week</text><text x="648" y="358">study_month</text><text x="648" y="373">study_year</text><rect x="640" y="400" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="417" font-weight="bold">challenge_verdict_dim</text><line x1="640" y1="423" x2="870" y2="423" stroke="#333"/><text x="648" y="438">challenge_verdict_id PK</text><text x="648" y="453">verdict</text><text x="648" y="468">is_succeeded</text><rect x="640" y="495" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="512" font-weight="bold">benefit_dim</text><line x1="640" y1="518" x2="870" y2="518" stroke="#333"/><text x="648" y="533">benefit_id PK</text><text x="648" y="548">benefit</text><text x="648" y="563">is_benefited</text></svg></p>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="900" height="665" font-family="Arial" font-size="11"><text x="20" y="22" font-weight="bold" font-size="13">subject_segment_metric and the tables it joins</text><line x1="330" y1="116.0" x2="250" y2="52" stroke="#555"/><line x1="330" y1="116.0" x2="318" y2="110.0" stroke="#555"/><line x1="330" y1="116.0" x2="318" y2="122.0" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="116.0" x2="640" y2="52" stroke="#555"/><line x1="560" y1="116.0" x2="572" y2="110.0" stroke="#555"/><line x1="560" y1="116.0" x2="572" y2="122.0" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="116.0" x2="250" y2="297" stroke="#555"/><line x1="330" y1="116.0" x2="318" y2="110.0" stroke="#555"/><line x1="330" y1="116.0" x2="318" y2="122.0" stroke="#555"/><line x1="258" y1="291" x2="258" y2="303" stroke="#555"/><line x1="560" y1="116.0" x2="640" y2="177" stroke="#555"/><line x1="560" y1="116.0" x2="572" y2="110.0" stroke="#555"/><line x1="560" y1="116.0" x2="572" y2="122.0" stroke="#555"/><line x1="632" y1="171" x2="632" y2="183" stroke="#555"/><line x1="330" y1="116.0" x2="250" y2="422" stroke="#555"/><line x1="330" y1="116.0" x2="318" y2="110.0" stroke="#555"/><line x1="330" y1="116.0" x2="318" y2="122.0" stroke="#555"/><line x1="258" y1="416" x2="258" y2="428" stroke="#555"/><line x1="560" y1="116.0" x2="640" y2="272" stroke="#555"/><line x1="560" y1="116.0" x2="572" y2="110.0" stroke="#555"/><line x1="560" y1="116.0" x2="572" y2="122.0" stroke="#555"/><line x1="632" y1="266" x2="632" y2="278" stroke="#555"/><line x1="330" y1="116.0" x2="250" y2="547" stroke="#555"/><line x1="330" y1="116.0" x2="318" y2="110.0" stroke="#555"/><line x1="330" y1="116.0" x2="318" y2="122.0" stroke="#555"/><line x1="258" y1="541" x2="258" y2="553" stroke="#555"/><line x1="560" y1="116.0" x2="640" y2="367" stroke="#555"/><line x1="560" y1="116.0" x2="572" y2="110.0" stroke="#555"/><line x1="560" y1="116.0" x2="572" y2="122.0" stroke="#555"/><line x1="632" y1="361" x2="632" y2="373" stroke="#555"/><rect x="330" y="40" width="230" height="152" fill="#eef4ff" stroke="#333"/><text x="338" y="57" font-weight="bold">subject_segment_metric</text><line x1="330" y1="63" x2="560" y2="63" stroke="#333"/><text x="338" y="78">segment_stay_id PK</text><text x="338" y="93">participation_id FK</text><text x="338" y="108">trial_id, arm_id, site_id FK</text><text x="338" y="123">disposition_id FK</text><text x="338" y="138">segment_id FK</text><text x="338" y="153">start_study_day FK</text><text x="338" y="168">as_of_date FK</text><text x="338" y="183">days_in_segment</text><rect x="20" y="40" width="230" height="227" fill="#eef4ff" stroke="#333"/><text x="28" y="57" font-weight="bold">subject_trial_metric</text><line x1="20" y1="63" x2="250" y2="63" stroke="#333"/><text x="28" y="78">participation_id PK</text><text x="28" y="93">trial_id FK</text><text x="28" y="108">arm_id FK</text><text x="28" y="123">site_id FK</text><text x="28" y="138">disposition_id FK</text><text x="28" y="153">exit_segment_id FK</text><text x="28" y="168">exit_study_day FK</text><text x="28" y="183">challenge_verdict_id FK</text><text x="28" y="198">body_response_id FK</text><text x="28" y="213">benefit_id FK</text><text x="28" y="228">as_of_date FK</text><text x="28" y="243">subject_code</text><text x="28" y="258">screening_days</text><rect x="20" y="285" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="302" font-weight="bold">arm_dim</text><line x1="20" y1="308" x2="250" y2="308" stroke="#333"/><text x="28" y="323">arm_id PK</text><text x="28" y="338">trial_code</text><text x="28" y="353">arm_code</text><text x="28" y="368">arm_name</text><text x="28" y="383">is_randomized</text><rect x="20" y="410" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="427" font-weight="bold">disposition_dim</text><line x1="20" y1="433" x2="250" y2="433" stroke="#333"/><text x="28" y="448">disposition_id PK</text><text x="28" y="463">outcome</text><text x="28" y="478">end_status</text><text x="28" y="493">reason</text><text x="28" y="508">exit_timing</text><rect x="20" y="535" width="230" height="92" fill="#f6f6f6" stroke="#333"/><text x="28" y="552" font-weight="bold">study_day_dim</text><line x1="20" y1="558" x2="250" y2="558" stroke="#333"/><text x="28" y="573">study_day PK</text><text x="28" y="588">study_week</text><text x="28" y="603">study_month</text><text x="28" y="618">study_year</text><rect x="640" y="40" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="648" y="57" font-weight="bold">trial_dim</text><line x1="640" y1="63" x2="870" y2="63" stroke="#333"/><text x="648" y="78">trial_id PK</text><text x="648" y="93">trial_code</text><text x="648" y="108">trial_name</text><text x="648" y="123">condition</text><text x="648" y="138">latest_release_date</text><rect x="640" y="165" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="182" font-weight="bold">site_dim</text><line x1="640" y1="188" x2="870" y2="188" stroke="#333"/><text x="648" y="203">site_id PK</text><text x="648" y="218">center_code</text><text x="648" y="233">site_name</text><rect x="640" y="260" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="277" font-weight="bold">segment_dim</text><line x1="640" y1="283" x2="870" y2="283" stroke="#333"/><text x="648" y="298">segment_id PK</text><text x="648" y="313">stage</text><text x="648" y="328">segment</text><rect x="640" y="355" width="230" height="62" fill="#f6f6f6" stroke="#333"/><text x="648" y="372" font-weight="bold">day_dim</text><line x1="640" y1="378" x2="870" y2="378" stroke="#333"/><text x="648" y="393">date_day PK</text><text x="648" y="408">calendar columns</text></svg></p>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="900" height="665" font-family="Arial" font-size="11"><text x="20" y="22" font-weight="bold" font-size="13">outcome_finding_metric and the tables it joins</text><line x1="330" y1="123.5" x2="250" y2="52" stroke="#555"/><line x1="330" y1="123.5" x2="318" y2="117.5" stroke="#555"/><line x1="330" y1="123.5" x2="318" y2="129.5" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="123.5" x2="640" y2="52" stroke="#555"/><line x1="560" y1="123.5" x2="572" y2="117.5" stroke="#555"/><line x1="560" y1="123.5" x2="572" y2="129.5" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="123.5" x2="250" y2="297" stroke="#555"/><line x1="330" y1="123.5" x2="318" y2="117.5" stroke="#555"/><line x1="330" y1="123.5" x2="318" y2="129.5" stroke="#555"/><line x1="258" y1="291" x2="258" y2="303" stroke="#555"/><line x1="560" y1="123.5" x2="640" y2="177" stroke="#555"/><line x1="560" y1="123.5" x2="572" y2="117.5" stroke="#555"/><line x1="560" y1="123.5" x2="572" y2="129.5" stroke="#555"/><line x1="632" y1="171" x2="632" y2="183" stroke="#555"/><line x1="330" y1="123.5" x2="250" y2="422" stroke="#555"/><line x1="330" y1="123.5" x2="318" y2="117.5" stroke="#555"/><line x1="330" y1="123.5" x2="318" y2="129.5" stroke="#555"/><line x1="258" y1="416" x2="258" y2="428" stroke="#555"/><line x1="560" y1="123.5" x2="640" y2="272" stroke="#555"/><line x1="560" y1="123.5" x2="572" y2="117.5" stroke="#555"/><line x1="560" y1="123.5" x2="572" y2="129.5" stroke="#555"/><line x1="632" y1="266" x2="632" y2="278" stroke="#555"/><line x1="330" y1="123.5" x2="250" y2="547" stroke="#555"/><line x1="330" y1="123.5" x2="318" y2="117.5" stroke="#555"/><line x1="330" y1="123.5" x2="318" y2="129.5" stroke="#555"/><line x1="258" y1="541" x2="258" y2="553" stroke="#555"/><line x1="560" y1="123.5" x2="640" y2="442" stroke="#555"/><line x1="560" y1="123.5" x2="572" y2="117.5" stroke="#555"/><line x1="560" y1="123.5" x2="572" y2="129.5" stroke="#555"/><line x1="632" y1="436" x2="632" y2="448" stroke="#555"/><rect x="330" y="40" width="230" height="167" fill="#eef4ff" stroke="#333"/><text x="338" y="57" font-weight="bold">outcome_finding_metric</text><line x1="330" y1="63" x2="560" y2="63" stroke="#333"/><text x="338" y="78">finding_id PK</text><text x="338" y="93">delivery_id</text><text x="338" y="108">participation_id FK</text><text x="338" y="123">trial_id, arm_id, site_id FK</text><text x="338" y="138">visit_id FK</text><text x="338" y="153">test_id FK</text><text x="338" y="168">finding_dim_id FK</text><text x="338" y="183">as_of_date FK</text><text x="338" y="198">result_value</text><rect x="20" y="40" width="230" height="227" fill="#eef4ff" stroke="#333"/><text x="28" y="57" font-weight="bold">subject_trial_metric</text><line x1="20" y1="63" x2="250" y2="63" stroke="#333"/><text x="28" y="78">participation_id PK</text><text x="28" y="93">trial_id FK</text><text x="28" y="108">arm_id FK</text><text x="28" y="123">site_id FK</text><text x="28" y="138">disposition_id FK</text><text x="28" y="153">exit_segment_id FK</text><text x="28" y="168">exit_study_day FK</text><text x="28" y="183">challenge_verdict_id FK</text><text x="28" y="198">body_response_id FK</text><text x="28" y="213">benefit_id FK</text><text x="28" y="228">as_of_date FK</text><text x="28" y="243">subject_code</text><text x="28" y="258">screening_days</text><rect x="20" y="285" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="302" font-weight="bold">arm_dim</text><line x1="20" y1="308" x2="250" y2="308" stroke="#333"/><text x="28" y="323">arm_id PK</text><text x="28" y="338">trial_code</text><text x="28" y="353">arm_code</text><text x="28" y="368">arm_name</text><text x="28" y="383">is_randomized</text><rect x="20" y="410" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="427" font-weight="bold">visit_dim</text><line x1="20" y1="433" x2="250" y2="433" stroke="#333"/><text x="28" y="448">visit_id PK</text><text x="28" y="463">trial_code</text><text x="28" y="478">visit_code</text><text x="28" y="493">visit_role</text><text x="28" y="508">nominal_study_day</text><rect x="20" y="535" width="230" height="92" fill="#f6f6f6" stroke="#333"/><text x="28" y="552" font-weight="bold">finding_dim</text><line x1="20" y1="558" x2="250" y2="558" stroke="#333"/><text x="28" y="573">finding_dim_id PK</text><text x="28" y="588">finding</text><text x="28" y="603">qualifier</text><text x="28" y="618">result_text</text><rect x="640" y="40" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="648" y="57" font-weight="bold">trial_dim</text><line x1="640" y1="63" x2="870" y2="63" stroke="#333"/><text x="648" y="78">trial_id PK</text><text x="648" y="93">trial_code</text><text x="648" y="108">trial_name</text><text x="648" y="123">condition</text><text x="648" y="138">latest_release_date</text><rect x="640" y="165" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="182" font-weight="bold">site_dim</text><line x1="640" y1="188" x2="870" y2="188" stroke="#333"/><text x="648" y="203">site_id PK</text><text x="648" y="218">center_code</text><text x="648" y="233">site_name</text><rect x="640" y="260" width="230" height="152" fill="#f6f6f6" stroke="#333"/><text x="648" y="277" font-weight="bold">test_dim</text><line x1="640" y1="283" x2="870" y2="283" stroke="#333"/><text x="648" y="298">test_id PK</text><text x="648" y="313">outcome_type</text><text x="648" y="328">test_name</text><text x="648" y="343">protein</text><text x="648" y="358">antibody</text><text x="648" y="373">unit</text><text x="648" y="388">baseline/end visit</text><text x="648" y="403">improvement_direction</text><rect x="640" y="430" width="230" height="62" fill="#f6f6f6" stroke="#333"/><text x="648" y="447" font-weight="bold">day_dim</text><line x1="640" y1="453" x2="870" y2="453" stroke="#333"/><text x="648" y="468">date_day PK</text><text x="648" y="483">calendar columns</text></svg></p>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="900" height="745" font-family="Arial" font-size="11"><text x="20" y="22" font-weight="bold" font-size="13">subject_test_change_metric and the tables it joins</text><line x1="330" y1="146.0" x2="250" y2="52" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="140.0" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="152.0" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="146.0" x2="640" y2="52" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="140.0" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="152.0" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="146.0" x2="250" y2="297" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="140.0" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="152.0" stroke="#555"/><line x1="258" y1="291" x2="258" y2="303" stroke="#555"/><line x1="560" y1="146.0" x2="640" y2="177" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="140.0" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="152.0" stroke="#555"/><line x1="632" y1="171" x2="632" y2="183" stroke="#555"/><line x1="330" y1="146.0" x2="250" y2="422" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="140.0" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="152.0" stroke="#555"/><line x1="258" y1="416" x2="258" y2="428" stroke="#555"/><line x1="560" y1="146.0" x2="640" y2="272" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="140.0" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="152.0" stroke="#555"/><line x1="632" y1="266" x2="632" y2="278" stroke="#555"/><line x1="330" y1="146.0" x2="250" y2="547" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="140.0" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="152.0" stroke="#555"/><line x1="258" y1="541" x2="258" y2="553" stroke="#555"/><line x1="560" y1="146.0" x2="640" y2="442" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="140.0" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="152.0" stroke="#555"/><line x1="632" y1="436" x2="632" y2="448" stroke="#555"/><line x1="330" y1="146.0" x2="250" y2="642" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="140.0" stroke="#555"/><line x1="330" y1="146.0" x2="318" y2="152.0" stroke="#555"/><line x1="258" y1="636" x2="258" y2="648" stroke="#555"/><line x1="560" y1="146.0" x2="640" y2="522" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="140.0" stroke="#555"/><line x1="560" y1="146.0" x2="572" y2="152.0" stroke="#555"/><line x1="632" y1="516" x2="632" y2="528" stroke="#555"/><rect x="330" y="40" width="230" height="212" fill="#eef4ff" stroke="#333"/><text x="338" y="57" font-weight="bold">subject_test_change_metric</text><line x1="330" y1="63" x2="560" y2="63" stroke="#333"/><text x="338" y="78">participation_id PK FK</text><text x="338" y="93">test_id PK FK</text><text x="338" y="108">trial_id, arm_id, site_id FK</text><text x="338" y="123">disposition_id FK</text><text x="338" y="138">baseline_band_id FK</text><text x="338" y="153">change_direction_id FK</text><text x="338" y="168">challenge_verdict_id FK</text><text x="338" y="183">as_of_date FK</text><text x="338" y="198">baseline_value, end_value</text><text x="338" y="213">fold_change, percent_change</text><text x="338" y="228">dose_steps_gained</text><text x="338" y="243">is_expected, is_present</text><rect x="20" y="40" width="230" height="227" fill="#eef4ff" stroke="#333"/><text x="28" y="57" font-weight="bold">subject_trial_metric</text><line x1="20" y1="63" x2="250" y2="63" stroke="#333"/><text x="28" y="78">participation_id PK</text><text x="28" y="93">trial_id FK</text><text x="28" y="108">arm_id FK</text><text x="28" y="123">site_id FK</text><text x="28" y="138">disposition_id FK</text><text x="28" y="153">exit_segment_id FK</text><text x="28" y="168">exit_study_day FK</text><text x="28" y="183">challenge_verdict_id FK</text><text x="28" y="198">body_response_id FK</text><text x="28" y="213">benefit_id FK</text><text x="28" y="228">as_of_date FK</text><text x="28" y="243">subject_code</text><text x="28" y="258">screening_days</text><rect x="20" y="285" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="302" font-weight="bold">arm_dim</text><line x1="20" y1="308" x2="250" y2="308" stroke="#333"/><text x="28" y="323">arm_id PK</text><text x="28" y="338">trial_code</text><text x="28" y="353">arm_code</text><text x="28" y="368">arm_name</text><text x="28" y="383">is_randomized</text><rect x="20" y="410" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="28" y="427" font-weight="bold">disposition_dim</text><line x1="20" y1="433" x2="250" y2="433" stroke="#333"/><text x="28" y="448">disposition_id PK</text><text x="28" y="463">outcome</text><text x="28" y="478">end_status</text><text x="28" y="493">reason</text><text x="28" y="508">exit_timing</text><rect x="20" y="535" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="28" y="552" font-weight="bold">baseline_band_dim</text><line x1="20" y1="558" x2="250" y2="558" stroke="#333"/><text x="28" y="573">baseline_band_id PK</text><text x="28" y="588">half</text><text x="28" y="603">quartile</text><rect x="20" y="630" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="28" y="647" font-weight="bold">challenge_verdict_dim</text><line x1="20" y1="653" x2="250" y2="653" stroke="#333"/><text x="28" y="668">challenge_verdict_id PK</text><text x="28" y="683">verdict</text><text x="28" y="698">is_succeeded</text><rect x="640" y="40" width="230" height="107" fill="#f6f6f6" stroke="#333"/><text x="648" y="57" font-weight="bold">trial_dim</text><line x1="640" y1="63" x2="870" y2="63" stroke="#333"/><text x="648" y="78">trial_id PK</text><text x="648" y="93">trial_code</text><text x="648" y="108">trial_name</text><text x="648" y="123">condition</text><text x="648" y="138">latest_release_date</text><rect x="640" y="165" width="230" height="77" fill="#f6f6f6" stroke="#333"/><text x="648" y="182" font-weight="bold">site_dim</text><line x1="640" y1="188" x2="870" y2="188" stroke="#333"/><text x="648" y="203">site_id PK</text><text x="648" y="218">center_code</text><text x="648" y="233">site_name</text><rect x="640" y="260" width="230" height="152" fill="#f6f6f6" stroke="#333"/><text x="648" y="277" font-weight="bold">test_dim</text><line x1="640" y1="283" x2="870" y2="283" stroke="#333"/><text x="648" y="298">test_id PK</text><text x="648" y="313">outcome_type</text><text x="648" y="328">test_name</text><text x="648" y="343">protein</text><text x="648" y="358">antibody</text><text x="648" y="373">unit</text><text x="648" y="388">baseline/end visit</text><text x="648" y="403">improvement_direction</text><rect x="640" y="430" width="230" height="62" fill="#f6f6f6" stroke="#333"/><text x="648" y="447" font-weight="bold">change_direction_dim</text><line x1="640" y1="453" x2="870" y2="453" stroke="#333"/><text x="648" y="468">change_direction_id PK</text><text x="648" y="483">direction</text><rect x="640" y="510" width="230" height="62" fill="#f6f6f6" stroke="#333"/><text x="648" y="527" font-weight="bold">day_dim</text><line x1="640" y1="533" x2="870" y2="533" stroke="#333"/><text x="648" y="548">date_day PK</text><text x="648" y="563">calendar columns</text></svg></p>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="900" height="385" font-family="Arial" font-size="11"><text x="20" y="22" font-weight="bold" font-size="13">test_subject_pair_metric and the tables it joins</text><line x1="330" y1="93.5" x2="250" y2="52" stroke="#555"/><line x1="330" y1="93.5" x2="318" y2="87.5" stroke="#555"/><line x1="330" y1="93.5" x2="318" y2="99.5" stroke="#555"/><line x1="258" y1="46" x2="258" y2="58" stroke="#555"/><line x1="560" y1="93.5" x2="640" y2="52" stroke="#555"/><line x1="560" y1="93.5" x2="572" y2="87.5" stroke="#555"/><line x1="560" y1="93.5" x2="572" y2="99.5" stroke="#555"/><line x1="632" y1="46" x2="632" y2="58" stroke="#555"/><line x1="330" y1="93.5" x2="250" y2="297" stroke="#555"/><line x1="330" y1="93.5" x2="318" y2="87.5" stroke="#555"/><line x1="330" y1="93.5" x2="318" y2="99.5" stroke="#555"/><line x1="258" y1="291" x2="258" y2="303" stroke="#555"/><rect x="330" y="40" width="230" height="107" fill="#eef4ff" stroke="#333"/><text x="338" y="57" font-weight="bold">test_subject_pair_metric</text><line x1="330" y1="63" x2="560" y2="63" stroke="#333"/><text x="338" y="78">test_id PK FK</text><text x="338" y="93">reactor_participation_id PK FK</text><text x="338" y="108">non_reactor_participation_id PK FK</text><text x="338" y="123">as_of_date FK</text><text x="338" y="138">pair_score</text><rect x="20" y="40" width="230" height="227" fill="#eef4ff" stroke="#333"/><text x="28" y="57" font-weight="bold">subject_trial_metric</text><line x1="20" y1="63" x2="250" y2="63" stroke="#333"/><text x="28" y="78">participation_id PK</text><text x="28" y="93">trial_id FK</text><text x="28" y="108">arm_id FK</text><text x="28" y="123">site_id FK</text><text x="28" y="138">disposition_id FK</text><text x="28" y="153">exit_segment_id FK</text><text x="28" y="168">exit_study_day FK</text><text x="28" y="183">challenge_verdict_id FK</text><text x="28" y="198">body_response_id FK</text><text x="28" y="213">benefit_id FK</text><text x="28" y="228">as_of_date FK</text><text x="28" y="243">subject_code</text><text x="28" y="258">screening_days</text><rect x="20" y="285" width="230" height="62" fill="#f6f6f6" stroke="#333"/><text x="28" y="302" font-weight="bold">day_dim</text><line x1="20" y1="308" x2="250" y2="308" stroke="#333"/><text x="28" y="323">date_day PK</text><text x="28" y="338">calendar columns</text><rect x="640" y="40" width="230" height="152" fill="#f6f6f6" stroke="#333"/><text x="648" y="57" font-weight="bold">test_dim</text><line x1="640" y1="63" x2="870" y2="63" stroke="#333"/><text x="648" y="78">test_id PK</text><text x="648" y="93">outcome_type</text><text x="648" y="108">test_name</text><text x="648" y="123">protein</text><text x="648" y="138">antibody</text><text x="648" y="153">unit</text><text x="648" y="168">baseline/end visit</text><text x="648" y="183">improvement_direction</text></svg></p>
+<p>Every written column traces to a source column or an explicit derivation. Facts carry measures and keys; qualifiers belong in dimensions. Date keys refer to the shared day dimension in their named roles. Explain any judicious degenerate identifier. Population metrics do not become precomputed fact columns.</p>
+<h3>3.3 Dimensions and qualifiers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Dimension and grain</th>
+<th>Qualifier or key</th>
+<th>Business meaning</th>
+<th>Source object and column or derivation</th>
+<th>Existing or new</th>
+<th>Fact foreign key and dimension key</th>
+<th>Unknown member and history behavior</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>trial_dim, a trial</td>
+<td>trial_id, trial_code, trial_name, condition, latest_release_date</td>
+<td>The clinical trial; named by accession until the study batch</td>
+<td>WORK_EFFORT classified Clinical Trial; its statuses</td>
+<td>New</td>
+<td>trial_id</td>
+<td>'-1'</td>
+<td>D-11</td>
+</tr>
+<tr>
+<td>arm_dim: trial over arm</td>
+<td>arm_id, trial_code, arm_code, arm_name, is_randomized</td>
+<td>The arm a subject was randomized to</td>
+<td>arm efforts</td>
+<td>New</td>
+<td>arm_id</td>
+<td>'-1'; Not randomized per trial</td>
+<td>D-3</td>
+</tr>
+<tr>
+<td>site_dim</td>
+<td>site_id, center_code, site_name</td>
+<td>The site of the subject's arm</td>
+<td>Clinical Trial Site role, ORGANIZATION</td>
+<td>New</td>
+<td>site_id</td>
+<td>'-1' Site not known</td>
+<td>D-11</td>
+</tr>
+<tr>
+<td>disposition_dim: outcome over end status over reason</td>
+<td>disposition_id, outcome, end_status, reason, exit_timing</td>
+<td>How and why a participation ended</td>
+<td>STATUS_TYPE and its CATEGORY</td>
+<td>New</td>
+<td>disposition_id</td>
+<td>'-1' No end status</td>
+<td>D-4</td>
+</tr>
+<tr>
+<td>segment_dim: stage over segment</td>
+<td>segment_id, stage, segment</td>
+<td>A stretch of the protocol</td>
+<td>segment STATUS_TYPE</td>
+<td>New</td>
+<td>segment_id, exit_segment_id</td>
+<td>'-1'</td>
+<td>D-10</td>
+</tr>
+<tr>
+<td>study_day_dim</td>
+<td>study_day, study_week, study_month, study_year, is_before_day_0</td>
+<td>Time within a trial</td>
+<td>generated spine</td>
+<td>New</td>
+<td>exit_study_day, start_study_day</td>
+<td>none needed</td>
+<td>D-7</td>
+</tr>
+<tr>
+<td>day_dim</td>
+<td>date_day and the calendar columns</td>
+<td>The calendar, 2010 to 2035; MetricFlow's time spine</td>
+<td>generated, D-32</td>
+<td>New</td>
+<td>as_of_date</td>
+<td>none needed</td>
+<td>D-5</td>
+</tr>
+<tr>
+<td>visit_dim</td>
+<td>visit_id, trial_code, visit_code, visit_name, visit_role, nominal_study_day</td>
+<td>One visit of a trial's schedule</td>
+<td>HEALTHCARE_VISIT_CODE's visit number; R-15</td>
+<td>New</td>
+<td>visit_id</td>
+<td>'-1'</td>
+<td>D-18</td>
+</tr>
+<tr>
+<td>test_dim: outcome type over test</td>
+<td>test_id, outcome_type, test_code, test_name, protein, antibody, unit, baseline_visit_code, end_visit_code, improvement_direction</td>
+<td>A measured quantity</td>
+<td>HEALTHCARE_OFFERING, CATEGORY (finding classification), UNIT_OF_MEASURE, OUTCOME_TYPE; the offering seed</td>
+<td>New</td>
+<td>test_id</td>
+<td>'-1'</td>
+<td>D-19</td>
+</tr>
+<tr>
+<td>finding_dim</td>
+<td>finding_dim_id, finding, qualifier, result_text</td>
+<td>What a result is and how the lab qualified it</td>
+<td>CATEGORY of the item's classifications; ITEM_TEXT</td>
+<td>New</td>
+<td>finding_dim_id</td>
+<td>'-1'</td>
+<td>D-17</td>
+</tr>
+<tr>
+<td>challenge_verdict_dim, body_response_dim, benefit_dim</td>
+<td>their ids and names, with succeeded or responded as a flag</td>
+<td>The verdicts of D-21</td>
+<td>derived, D-21</td>
+<td>New</td>
+<td>their keys</td>
+<td>each with Not applicable</td>
+<td>D-21</td>
+</tr>
+<tr>
+<td>baseline_band_dim: half over quartile</td>
+<td>baseline_band_id, half, quartile</td>
+<td>Where a subject stood in the cohort at baseline</td>
+<td>derived, D-23</td>
+<td>New</td>
+<td>baseline_band_id</td>
+<td>'-1' Not tested at baseline</td>
+<td>D-23</td>
+</tr>
+<tr>
+<td>change_direction_dim</td>
+<td>change_direction_id, direction</td>
+<td>Whether a result moved the intended way</td>
+<td>derived, D-20</td>
+<td>New</td>
+<td>change_direction_id</td>
+<td>Not measured</td>
+<td>D-20</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reuse dimensions where they supply the required qualifiers. Qualifiers include codes, names, states, flags, and descriptive attributes.</p>
+<h3>3.4 Joins and cardinality</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Left object and grain</th>
+<th>Right object and grain</th>
+<th>Join columns and predicate</th>
+<th>Expected cardinality</th>
+<th>Unmatched-row treatment</th>
+<th>Evidence or planned proof</th>
+<th>Effect on measures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Each _metric table, one row per its grain</td>
+<td>Each dimension, one row per member</td>
+<td>Its key column to the dimension's id</td>
+<td>Many to one</td>
+<td>Every key resolves, the unknown member taking what has none</td>
+<td>Layer 1 relationships on every key</td>
+<td>None: each measure row meets one member</td>
+</tr>
+<tr>
+<td>subject_test_change_metric, participation and test</td>
+<td>subject_trial_metric, participation</td>
+<td>participation_id</td>
+<td>Many to one</td>
+<td>Every change row has its participation</td>
+<td>Layer 1 relationship</td>
+<td>None: the metrics are defined on their own tables, never across this join</td>
+</tr>
+<tr>
+<td>outcome_finding_metric, finding</td>
+<td>subject_test_change_metric</td>
+<td>none: never joined</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>The finding grain and the change grain each carry their own metrics</td>
+</tr>
+</tbody>
+</table></div>
+<p>Show how each join preserves row identity and measures. A total over a view must first establish how often each measure-bearing key occurs.</p>
+<h3>3.5 Dictionary and domain rules</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Business meaning</th>
+<th>Model and column mapping</th>
+<th>Mapping state</th>
+<th>Decision</th>
+<th>Verified example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Participation</td>
+<td>One subject's part in one trial</td>
+<td>subject_trial_metric.participation_id</td>
+<td>PROPOSED</td>
+<td>D-1</td>
+<td>SUB204640 in the peanut patch trial</td>
+</tr>
+<tr>
+<td>Finding</td>
+<td>One result of one test at one visit</td>
+<td>outcome_finding_metric</td>
+<td>PROPOSED</td>
+<td>D-17</td>
+<td>SUB204640's peanut IgG4 at visit 10: 13.7 mg/L</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>A measured quantity: the offering and what it measured</td>
+<td>test_dim</td>
+<td>PROPOSED</td>
+<td>D-19</td>
+<td>Peanut IgG4 test, antibody level, mg/L</td>
+</tr>
+<tr>
+<td>Change</td>
+<td>A subject's end-visit result read against baseline</td>
+<td>subject_test_change_metric</td>
+<td>PROPOSED</td>
+<td>D-20</td>
+<td>SUB204640's peanut IgG4: 1.76 to 13.7, fold 7.8</td>
+</tr>
+<tr>
+<td>Dose step</td>
+<td>One rung of the challenge's dose ladder</td>
+<td>dose_steps_gained, the ladder seed</td>
+<td>PROPOSED</td>
+<td>D-22</td>
+<td>14 mg to 144 mg: 2 steps</td>
+</tr>
+<tr>
+<td>Challenge verdict</td>
+<td>The trial's success for one subject</td>
+<td>challenge_verdict_dim</td>
+<td>PROPOSED</td>
+<td>D-21</td>
+<td>SUB204640: Succeeded tenfold</td>
+</tr>
+<tr>
+<td>Body response</td>
+<td>Whether the treatment moved the body's marker by C-3's threshold</td>
+<td>body_response_dim</td>
+<td>PROPOSED</td>
+<td>D-21</td>
+<td>SUB204640: Responded</td>
+</tr>
+<tr>
+<td>Benefit</td>
+<td>Whether the subject's outcome improved by C-3's threshold</td>
+<td>benefit_dim</td>
+<td>PROPOSED</td>
+<td>D-21</td>
+<td>SUB204640: Benefited, 2 steps</td>
+</tr>
+<tr>
+<td>Baseline band</td>
+<td>A subject's half and quartile of a test's baseline value in the trial</td>
+<td>baseline_band_dim</td>
+<td>PROPOSED</td>
+<td>D-23</td>
+<td>SUB204640's Ara h 2 IgE 186: upper half</td>
+</tr>
+<tr>
+<td>Ranking power</td>
+<td>The chance a test ranks a reactor above a non-reactor</td>
+<td>test_ranking_power</td>
+<td>PROPOSED</td>
+<td>D-26</td>
+<td>Ara h 2 IgE: 0.941</td>
+</tr>
+</tbody>
+</table></div>
+<p>Domain rules: a result is compared only within its own test, so every value metric's description names the test as a required grouping; the success rate counts every randomized subject, a missing week 52 as not succeeded (intention to treat); a below-detection result keeps the lab's -0.01 and its qualifier, never replaced.</p>
+<p>Teach terms in dependency order. Newly designed dictionary mappings begin PROPOSED and become VERIFIED through built-data evidence.</p>
+<h2>4. MetricFlow and consumer views</h2>
+<h3>4.1 Semantic definitions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Semantic model and repository path</th>
+<th>Fact and measures</th>
+<th>Aggregation or expression</th>
+<th>Entities and dimensions</th>
+<th>Time dimension and filters</th>
+<th>Definition owner and record</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The participation metrics</td>
+<td>subject_trial_metric.yml, models/marts/conformed_dm</td>
+<td>subject_trial_metric; participation_id</td>
+<td>count_distinct and ratio</td>
+<td>participation; trial, arm, site, disposition, segment, verdict dims</td>
+<td>as_of_date; filters on dims</td>
+<td>D-8, D-9</td>
+<td>D-25</td>
+</tr>
+<tr>
+<td>The segment metrics</td>
+<td>subject_segment_metric.yml</td>
+<td>subject_segment_metric; days_in_segment</td>
+<td>count_distinct, median, average</td>
+<td>segment and the participation's dims</td>
+<td>as_of_date</td>
+<td>D-2</td>
+<td>D-25</td>
+</tr>
+<tr>
+<td>The finding metrics</td>
+<td>outcome_finding_metric.yml</td>
+<td>outcome_finding_metric; result_value</td>
+<td>count, count_distinct, median, average</td>
+<td>test, visit, finding, participation dims</td>
+<td>as_of_date</td>
+<td>D-17</td>
+<td>D-25</td>
+</tr>
+<tr>
+<td>The change metrics</td>
+<td>subject_test_change_metric.yml</td>
+<td>subject_test_change_metric; the change values, is_expected, is_present</td>
+<td>median, average, sum, ratio</td>
+<td>test, band, direction, verdict and participation dims</td>
+<td>as_of_date</td>
+<td>D-20</td>
+<td>D-25</td>
+</tr>
+<tr>
+<td>The ranking metrics</td>
+<td>test_subject_pair_metric.yml</td>
+<td>test_subject_pair_metric; pair_score</td>
+<td>average, count</td>
+<td>test_dim</td>
+<td>as_of_date</td>
+<td>D-26</td>
+<td>D-25</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every published metric is defined in semantic YAML. A consumer view preserves that shared definition; it does not become a second independent definition.</p>
+<h3>4.2 SQL exceptions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Exception name</th>
+<th>Required per-entity computation</th>
+<th>Why MetricFlow cannot express it</th>
+<th>Single derivation site</th>
+<th>Unit-test reference</th>
+<th>Layer-6 reconciliation reference</th>
+<th>Capability or model change that retires it</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none</td>
+<td>none</td>
+<td>Every per-subject and per-pair computation is a row value at its own business grain (D-20, D-21, D-23, D-26); MetricFlow aggregates every metric</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>D-20, D-26</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use none with a reason if no exception is required. SQL exceptions are limited to computations allowed by Data Mart Design Principles (knowledge 12, item 104); dashboard convenience is not a justification.</p>
+<h3>4.3 Consumer-view and card map</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Consumer question or card</th>
+<th>Metric or evidence supplied</th>
+<th>View and repository path</th>
+<th>Report grain and row key</th>
+<th>Upstream objects</th>
+<th>Population and period filters</th>
+<th>Summary or finer-grain detail</th>
+<th>Repeated-measure prevention</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every question of 1.2</td>
+<td>Its saved query, q01 to q25</td>
+<td>none: saved queries over the semantic layer</td>
+<td>The question's grain</td>
+<td>The _metric tables and dims</td>
+<td>In each saved query</td>
+<td>Summary by default, finer by the reader's grouping</td>
+<td>Metrics defined on their own table, never across a finer join</td>
+<td>D-12</td>
+</tr>
+</tbody>
+</table></div>
+<p>One measures view serves a report's measures at the report grain. Finer-grain child views serve separate detail cards. The measures view never joins its children; child records are not flattened into numbered columns.</p>
+<h3>4.4 Physical placement and materialization</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Schema</th>
+<th>Upstream schemas and objects</th>
+<th>View or table and justification</th>
+<th>Existing readers affected</th>
+<th>Move, retirement, and reader changes</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The five _metric tables and fifteen _dim tables (the three verdict dimensions counted one by one)</td>
+<td>CONFORMED_DM</td>
+<td>INTEGRATION through D-27's views</td>
+<td>Tables, rebuilt each build</td>
+<td>none: a new schema</td>
+<td>none</td>
+<td>D-13</td>
+</tr>
+<tr>
+<td>The read views</td>
+<td>INTEGRATION</td>
+<td>the integration tables</td>
+<td>Views</td>
+<td>none</td>
+<td>none</td>
+<td>D-27</td>
+</tr>
+<tr>
+<td>The dose ladder and the visit schedule seeds</td>
+<td>REFERENCE</td>
+<td>none</td>
+<td>Seeds</td>
+<td>none</td>
+<td>none</td>
+<td>D-18, D-22</td>
+</tr>
+</tbody>
+</table></div>
+<p>Warehouse schemas and repository folders are distinct. Workgroup marts read CONFORMED_DM alone. A needed MART object moves to CONFORMED_DM once, with its MART copy retired and readers repointed; no duplicate copy is introduced. Datamart tables are facts or dimensions with the corresponding _fact or _dim suffix. Apply the Object Naming standard (knowledge 12, item 147) before agreement.</p>
+<h3>4.5 Consumer interpretation</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Plain-language question or finding</th>
+<th>Definition and methods shown at point of use</th>
+<th>Unknown and no-answer display</th>
+<th>Exclusions and limitations</th>
+<th>Evidence drill and clocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hex app</td>
+<td>Each question of 1.2 as a card</td>
+<td>The metric's description at the card; the population and the as-of date</td>
+<td>No answer reads "not measured"; a rate with no denominator is empty, not zero</td>
+<td>Small samples named on every outcome card; the thresholds of C-3</td>
+<td>The saved query and the trial's release date</td>
+</tr>
+<tr>
+<td>Sisu</td>
+<td>The same questions in conversation</td>
+<td>The descriptions of D-12, which Sisu reads as its guide</td>
+<td>Sisu says what was not measured</td>
+<td>Exploratory results named as such; no trial conclusion is drawn beyond the trial's own definitions</td>
+<td>The release date and the population</td>
+</tr>
+</tbody>
+</table></div>
+<p>Toplines, one per metric group, carried in each metric's description (Data Consumption Design, k17ki72, section 5):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Metric group</th>
+<th>Topline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>subjects_screened to subjects_screening_failed</td>
+<td>Of every subject screened, how many were randomized, completed, withdrew or failed screening</td>
+</tr>
+<tr>
+<td>the four participation rates</td>
+<td>What share of subjects moved on at each step, per trial, arm and site</td>
+</tr>
+<tr>
+<td>days on study, screening days</td>
+<td>How long subjects stayed before they ended, and how long screening took</td>
+</tr>
+<tr>
+<td>subjects_succeeded, success_rate</td>
+<td>How many patch subjects met the trial's success at week 52, against placebo</td>
+</tr>
+<tr>
+<td>subjects_passed_full_dose</td>
+<td>How many successes ate the full challenge dose</td>
+</tr>
+<tr>
+<td>body response and benefit</td>
+<td>Whose body responded, and whether those subjects benefited</td>
+</tr>
+<tr>
+<td>later withdrawal</td>
+<td>Whether subjects who failed at the end visit left the trial more often afterwards</td>
+</tr>
+<tr>
+<td>segment metrics</td>
+<td>How far subjects carried through the protocol and how long each stretch took</td>
+</tr>
+<tr>
+<td>finding metrics</td>
+<td>What each test measured, by visit, and how often the lab flagged a result</td>
+</tr>
+<tr>
+<td>change metrics</td>
+<td>How much each test moved from baseline, per subject, then by group</td>
+</tr>
+<tr>
+<td>dose steps</td>
+<td>How many rungs of the challenge's dose ladder subjects climbed</td>
+</tr>
+<tr>
+<td>completeness</td>
+<td>What share of the tests due at the end visit were done</td>
+</tr>
+<tr>
+<td>test_ranking_power</td>
+<td>How well a baseline blood test tells who will react, where 0.5 is chance and 1 perfect</td>
+</tr>
+</tbody>
+</table></div>
+<p>Methods statement at every card and answer (section 6): what was measured, the population and its count, the trial's release date as the as-of, and the exclusions of 1.4. Vocabularies with a designed abstention (section 4): the verdicts and the change direction each carry Not measured; the bands carry Not tested at baseline. Error by kind (section 7): coverage, the subjects missing an end visit (R-13), shown by the completeness metrics; measurement, the lab's below-detection value kept as sent with its qualifier, and the challenge's fixed dose ladder; attribution, none, every finding carries its subject. Composition (section 8): the site comparison is confounded by starting sensitivity (Q-20), so success by site always has its companion, dose steps gained by site within baseline band. Release hypotheses (section 3): the verdicts' thresholds (C-3) and the bands (C-4) are labeled as the release's hypotheses in their descriptions. Business labels only (section 11): every label and description in the consumer's words; no schema, table or column name reaches the Hex app's cards or Sisu's answers.</p>
+<p>Apply the Data Consumption Design standard (knowledge 17, item 72). Show what was measured, over which population and period, with which exclusions and as-of clocks. An unexplained discrepancy or unresolved interpretation remains visible rather than receiving an invented answer.</p>
+<h2>5. Validation and approval</h2>
+<h3>5.1 Instance models</h3>
+<p>Text version agreed by Ray, 2026-12-06 11:44 ET (answer 1y). The visual, drawn as a Digest Diagram (k1ki808) in the UDM Instance Model Standards' form (Luminary knowledge 49): level 0 with five concepts, each opening a view of its blocks; published at https://claude.ai/artifact/MwZs9FnJPL1cficM6N96jJ, its source kept in k130ki957. Real rows read on CLINICAL_UDM_QA 2026-12-06 12:44Z and 16:45Z, in the UDM Instance Model form: each table a block, its unique attributes only, foreign keys as text.</p>
+<p>Level 0, the concepts: a participation (subject_trial_metric) has segment stays, findings, changes, and pairs; each points to its dimensions.</p>
+<p><strong>trial_dim</strong> (dimension): SDY1520, peanut patch trial, peanut allergy, released 2026-10-29 | SDY823, Sjögren's trial, Sjögren's syndrome, released 2018-09-21</p>
+<p><strong>arm_dim</strong> (dimension): SDY1520 ARM4961 250 ug Peanut Patch, randomized | SDY1520 ARM4963 Placebo Patch, randomized | SDY1520 Not randomized | SDY823 ARM3213 Baminercept Experimental, randomized</p>
+<p><strong>site_dim</strong> (dimension): DU University of North Carolina | Site not known</p>
+<p><strong>test_dim</strong> (dimension): Challenge result, peanut challenge, protein tolerated, mg, baseline 01, end 10, higher is better | Laboratory result, peanut IgG4, whole peanut, IgG4, mg/L, 01, 10, higher | Laboratory result, Ara h 2 IgE, Ara h 2, IgE, kUA/L, 01, 10, lower | Saliva collection result, stimulated saliva flow, mL/min, 1000, 2024, higher | Laboratory result, CXCL13, pg/mL, 2000, 2024, lower</p>
+<p><strong>subject_trial_metric</strong> (metric table):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>subject</th>
+<th>trial</th>
+<th>arm</th>
+<th>site</th>
+<th>disposition</th>
+<th>exit day</th>
+<th>challenge verdict</th>
+<th>body response</th>
+<th>benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUB204640</td>
+<td>SDY1520</td>
+<td>250 ug Peanut Patch</td>
+<td>University of North Carolina</td>
+<td>Withdrawn, Lost to Follow-up</td>
+<td>795</td>
+<td>Succeeded tenfold</td>
+<td>Responded</td>
+<td>Benefited</td>
+</tr>
+<tr>
+<td>SUB204649</td>
+<td>SDY1520</td>
+<td>Not randomized</td>
+<td>Site not known</td>
+<td>Screening Failed, Passed Baseline OFC</td>
+<td>2</td>
+<td>Not applicable</td>
+<td>Not applicable</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td>SUB169237</td>
+<td>SDY823</td>
+<td>Baminercept Experimental</td>
+<td>Site not known</td>
+<td>Completed</td>
+<td>343</td>
+<td>Not applicable</td>
+<td>Not responded</td>
+<td>Not benefited</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>subject_segment_metric</strong> (metric table): SUB204640, Screening and Baseline, day 0, 0 days | SUB204640, Randomization and Maintenance, day 0, 795 days</p>
+<p><strong>outcome_finding_metric</strong> (metric table), SUB204640's rows of three tests:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>visit</th>
+<th>test</th>
+<th>finding</th>
+<th>value</th>
+<th>result text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>peanut challenge</td>
+<td>Allergic reaction in the challenge</td>
+<td></td>
+<td>Allergic reaction</td>
+</tr>
+<tr>
+<td>01</td>
+<td>peanut challenge</td>
+<td>Peanut protein tolerated</td>
+<td>0.014 g</td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>peanut challenge</td>
+<td>Peanut protein tolerated</td>
+<td>0.144 g</td>
+<td></td>
+</tr>
+<tr>
+<td>01</td>
+<td>peanut IgG4</td>
+<td>Antibody level</td>
+<td>1.76 mg/L</td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>peanut IgG4</td>
+<td>Antibody level</td>
+<td>13.7 mg/L</td>
+<td></td>
+</tr>
+<tr>
+<td>01</td>
+<td>Ara h 2 IgE</td>
+<td>Antibody level</td>
+<td>186 kUA/L</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>subject_test_change_metric</strong> (metric table):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>subject</th>
+<th>test</th>
+<th>baseline</th>
+<th>end</th>
+<th>fold</th>
+<th>steps</th>
+<th>direction</th>
+<th>band</th>
+<th>expected, present</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUB204640</td>
+<td>protein tolerated</td>
+<td>14 mg</td>
+<td>144 mg</td>
+<td>10.3</td>
+<td>2</td>
+<td>Improved</td>
+<td>lower half, second quartile</td>
+<td>1, 1</td>
+</tr>
+<tr>
+<td>SUB204640</td>
+<td>peanut IgG4</td>
+<td>1.76</td>
+<td>13.7</td>
+<td>7.78</td>
+<td></td>
+<td>Improved</td>
+<td>(by IgG4's baseline)</td>
+<td>1, 1</td>
+</tr>
+<tr>
+<td>SUB169237</td>
+<td>saliva flow</td>
+<td>0.153</td>
+<td>0.063</td>
+<td>0.41</td>
+<td></td>
+<td>Worsened</td>
+<td></td>
+<td>1, 1</td>
+</tr>
+<tr>
+<td>SUB169237</td>
+<td>CXCL13</td>
+<td>58.82</td>
+<td>70.87</td>
+<td>1.20</td>
+<td></td>
+<td>Worsened</td>
+<td></td>
+<td>1, 1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>test_subject_pair_metric</strong> (metric table): Ara h 2 IgE, reactor SUB204640 (186), non-reactor SUB204649 (6.74), pair_score 1 | the same test, reactor SUB204640, non-reactor SUB204665 (0.02), pair_score 1</p>
+<p><strong>Consumer projection:</strong> in the Hex app's success card, SUB204640 counts in the 12 of 25 who succeeded on 250 µg; in the later-withdrawal card he is one of the 2 successes of 23 who left after week 52; Sisu answers "Did the patch work?" from the same saved query.</p>
+<p>Show verified real records, source read clocks, and their rows through the proposed model to the consumer projection. Include a diagram for each trace. An instance model is evidence.</p>
+<h3>5.2 Worked examples</h3>
+<p>Ana and Ben, invented, both on the patch. Ana tolerated 4 mg at baseline and 44 mg at week 52: two dose steps up, eleven times her baseline, Succeeded tenfold, Benefited. Ben tolerated 444 mg and then 1,044 mg: one step, 2.4 times, Not succeeded, though he now eats more than Ana ever did. The change table holds one row each for their protein; MetricFlow's median of dose_steps_gained over the two is 1.5; the success rate is 1 of 2. This is why the change and the verdict are both published: the verdict follows the trial's definition, the steps show the size of the move.</p>
+<div class="highlight"><pre><span></span><code>flowchart LR
+  Ana[Ana 4 to 44 mg] --&gt;|2 steps, x11| V1[Succeeded tenfold]
+  Ben[Ben 444 to 1044 mg] --&gt;|1 step, x2.4| V2[Not succeeded]
+</code></pre></div>
+<p>Use small invented names and values to explain the design, with a diagram. A worked example teaches the shape and does not replace real-data evidence.</p>
+<h3>5.3 Required proof and test-plan references</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Model, metric, or view</th>
+<th>Source-to-target comparison or invariant</th>
+<th>Expected relationship</th>
+<th>Test-plan artifact and layer</th>
+<th>Consumer question or design decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layer 1, built-in tests, warn</td>
+<td>every _metric and _dim table</td>
+<td>unique and not null on each key; relationships on every foreign key; accepted values on every verdict, band and direction</td>
+<td>no failing row</td>
+<td>one group per table, named uq_, nn_, fk_, av_</td>
+<td>D-1, D-2, D-14, D-17, D-20, D-21, D-23, D-26</td>
+</tr>
+<tr>
+<td>Layer 2, expectations, warn</td>
+<td>rates, pair_score, dose steps, fold change</td>
+<td>rates 0 to 1; pair_score in 0, 0.5, 1; dose_steps_gained -9 to 9; fold change at or above zero (D-28)</td>
+<td>bounds set by definition, not observed values</td>
+<td>one group of value bounds</td>
+<td>D-9, D-20, D-22, D-26</td>
+</tr>
+<tr>
+<td>Layer 3, unit tests, error</td>
+<td>the verdicts, dose steps, fold change, direction, band, completeness flags, pair score</td>
+<td>paths enumerated in the test plan, written and run before the logic (TDD, k23ki224)</td>
+<td>every path</td>
+<td>logic areas of the test plan</td>
+<td>D-20 to D-24, D-26</td>
+</tr>
+<tr>
+<td>Layer 4, logic assertions, warn</td>
+<td>subject_test_change_metric; test_subject_pair_metric; subject_trial_metric</td>
+<td>change rows equal randomized participations times their trial's tests; pairs equal reactors times non-reactors per test; one participation row per subject role</td>
+<td>no difference</td>
+<td>statements in the test plan</td>
+<td>D-1, D-20, D-26</td>
+</tr>
+<tr>
+<td>Layer 5, detectors</td>
+<td>none new</td>
+<td>the outcomes' detectors stand</td>
+<td>n/a</td>
+<td>NA: this design integrates nothing; no real-world condition is newly read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Layer 6, reconciliation, warn</td>
+<td>verdict counts; IgG4 and CXCL13 fold medians; completeness</td>
+<td>against the landing through the outcomes' probes Q-1 and Q-3 and the participation counts of the first batch</td>
+<td>agree</td>
+<td>sql_jen detectors over the mart</td>
+<td>D-20, D-21, D-24</td>
+</tr>
+<tr>
+<td>Layer 7, accuracy</td>
+<td>every one of the 57 metrics</td>
+<td>route 1 the frozen compiled semantic SQL; route 2 a derivation from the business definition over the integration tables, never copied from the mart</td>
+<td>zero difference rows, full grain</td>
+<td>one group under tests/semantic, k2ki96</td>
+<td>D-8, D-9, D-12, D-25</td>
+</tr>
+<tr>
+<td>Layer 7, protected regression</td>
+<td>none</td>
+<td>no saved query exists before this branch: dependency proof that no protected semantic surface can change</td>
+<td>NA with that proof</td>
+<td>the test plan</td>
+<td>D-12</td>
+</tr>
+<tr>
+<td>Layer 7, live answerability</td>
+<td>every saved query q01 to q25</td>
+<td>resolves, compiles and runs through dbt platform's Semantic Layer on CLINICAL_UDM_QA</td>
+<td>its declared shape</td>
+<td>on QA after the merge, the POC exception of 2026-12-06 10:37 ET</td>
+<td>D-12</td>
+</tr>
+</tbody>
+</table></div>
+<p>The probes for the consumer questions are the saved queries of Layer 7, one per question of 1.2.</p>
+<p>Walk the seven layers of the current Testing Methodology (knowledge 2) in order in the paired test plan; state not applicable with a reason. Do not copy an older template's layer numbering. Include grain uniqueness, dimension integrity, join cardinality, measure conservation, unknown treatment, metric reconciliation through two independent routes, existing-consumer regression, and consumer-question probes as applicable. Tests precede implementation under the Test-Driven Development standard (knowledge 23). Fixed observed counts or amounts are dated examples, not enduring pass conditions.</p>
+<h3>5.4 Deferred decisions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Deferred decision</th>
+<th>Reason</th>
+<th>Interim treatment</th>
+<th>Unblocking condition</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DD-1</td>
+<td>The planned number of subjects and the trials' titles</td>
+<td>Scope held (Ray, 2026-12-04 18:53 ET)</td>
+<td>No plan shown</td>
+<td>The study batch</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-2</td>
+<td>The trial hierarchies: sponsor, program, research focus, condition</td>
+<td>as DD-1</td>
+<td>Trials compared without them</td>
+<td>The study batch</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-3</td>
+<td>The arm-type level</td>
+<td>No integration change in this release</td>
+<td>Q-7 by arm</td>
+<td>An arm-type classification in integration</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-4</td>
+<td>Subject dimension and demographics</td>
+<td>Not asked</td>
+<td>none</td>
+<td>A demographics panel</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-5</td>
+<td>Visits beyond those of the outcomes design's D-1 (the peanut week 130 and crossover challenges; Sjögren's phases 2004 to 2048)</td>
+<td>Not integrated</td>
+<td>One change per test, baseline to the end visit</td>
+<td>Their integration</td>
+<td>Ray</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.5 Compliance record and completion checklist</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Passage, map row, or evidence</th>
+<th>Met, not met, or not applicable</th>
+<th>Reason and unresolved decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every template section and field filled</td>
+<td>Every section; compliance_sections.py in the compliance record</td>
+<td>Met when the record is built</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Every consumer question maps to a metric</td>
+<td>1.2 against 1.4: Q-1 to Q-25 each name their metrics</td>
+<td>Met</td>
+<td>Q-4 withdrawn (DD-1)</td>
+</tr>
+<tr>
+<td>Every fact declares its grain and keys</td>
+<td>2.2, 3.2: five grains, each with its key</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Reporting grain distinct from fact grain</td>
+<td>2.2: reporting grains column against the supporting grain</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>A new fact proves a distinct grain and that none exists</td>
+<td>2.2 and R-8: no mart exists; each grain distinct</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Consumer views assessed before another fact</td>
+<td>4.3: saved queries only, no consumer view</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Every written column has a source or derivation</td>
+<td>3.2</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Dimensions carry qualifiers, facts measures and keys</td>
+<td>3.2, 3.3; verdicts, bands and directions as dimensions (D-20, D-21, D-23)</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Joins preserve measures</td>
+<td>3.4</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Metrics in YAML; SQL exceptions registered</td>
+<td>4.1; 4.2 none</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Physical placement in schema boundaries</td>
+<td>4.4: CONFORMED_DM, no workgroup datamart</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Object Naming (k12ki147)</td>
+<td>[grain]<em>metric, [subject]_dim, _id keys; seeds SEED</em> in REFERENCE</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Every decision has proof in the test plan</td>
+<td>5.3 names the layer for each; the test plan is written after agreement</td>
+<td>Not met yet</td>
+<td>The test plan, after this design's agreement</td>
+</tr>
+<tr>
+<td>Instance models and worked examples</td>
+<td>5.1, 5.2, with diagrams</td>
+<td>Met</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Questions to consumers carry interim rules</td>
+<td>1.3: C-3, C-4 open with interim thresholds</td>
+<td>Met</td>
+<td>C-3, C-4 open</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before agreement, verify every template section and field is filled; every applicable standard has evidence; every consumer question maps to a metric or evidence answer; every fact declares what one row represents and the keys that prove its actual grain; reporting grain and supporting fact grains are distinguished; every metric maps to a required supporting grain and fact; every new fact proves a distinct underlying business grain is necessary and no existing fact serves it; every missing measure or necessary population extension reuses an existing fact when its grain matches; consumer views are assessed before proposing another shared fact; object necessity and classification are checked before schema-specific naming, including after a suffix correction; every written column has a source or derivation; dimensions carry qualifiers; joins preserve measures; semantic definitions and SQL exceptions comply; physical placement meets schema boundaries; and every decision has corresponding proof in the test plan. Resolve every internal section and item reference. A requirement without evidence is not met.</p>
+<h3>5.6 Handoff boundary</h3>
+<p>The implementation guide builds the objects of 3.2 and 3.3 with the decisions D-1 to D-27, the seeds of D-18 and D-22, the semantic YAML of 4.1 and the saved queries of 1.2, and the tests of 5.3, and carries the treatment outcomes' post-implementation guide (k129ki952) to its QA certification reference with the pending change to its rendering script. It adds no decision.</p>
+<p>The implementation guide implements the agreed decisions and maps, naming exact files and patterns. It adds no model, column, metric definition, consumer interpretation, or mapping decision absent from this design. Agreement of this document does not authorize code or database execution; execution follows the separately approved numbered decisions or agreed workflow.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-06 16:42Z by Claude, for v2. Version 1's record overstated its compliance: it marked principles met for standards not read in this task; version 2 lists each standard with its read time.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 956 232, run after this write): every template section present and filled.</p>
+<p><strong>Standards read for this design, and when (UTC, 2026-12-06)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Item</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mart Design template</td>
+<td>k12ki232</td>
+<td>15:45Z</td>
+</tr>
+<tr>
+<td>Data Mart Design Principles</td>
+<td>k12ki104</td>
+<td>15:45Z</td>
+</tr>
+<tr>
+<td>Workgroup Datamarts and the Conformed Layer</td>
+<td>k17ki118</td>
+<td>15:45Z</td>
+</tr>
+<tr>
+<td>Branch Delivery Documents</td>
+<td>k12ki27</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>Data Consumption Design</td>
+<td>k17ki72</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>Testing Methodology (seven layers)</td>
+<td>knowledge 2</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>Layer 7, Semantic Surface Testing</td>
+<td>k2ki96</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>Object Naming</td>
+<td>k12ki147</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>The metric-era mart</td>
+<td>k36ki309</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>Digest protocol</td>
+<td>k114ki840</td>
+<td>12:53Z</td>
+</tr>
+<tr>
+<td>UDM Instance Model Standards (Luminary knowledge 49)</td>
+<td>through Corteza</td>
+<td>16:45Z</td>
+</tr>
+<tr>
+<td>Digest Diagrams</td>
+<td>k1ki808</td>
+<td>16:45Z</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The four authoring passes (k12ki27, C4)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Done</th>
+<th>What it found and fixed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digest pass</td>
+<td>Yes</td>
+<td>Terms taught in 1.1 in build order; the dictionary in the same order</td>
+</tr>
+<tr>
+<td>Style pass (k11ki16)</td>
+<td>Yes</td>
+<td>No em dash or double hyphen in the design's own text</td>
+</tr>
+<tr>
+<td>Resolve-to-code audit</td>
+<td>NA</td>
+<td>Defined for the implementation guide</td>
+</tr>
+<tr>
+<td>Cross-reference pass</td>
+<td>Yes</td>
+<td>By script: D-1 to D-27, R-1 to R-15, Q-1 to Q-25, C-1 to C-4, DD-1 to DD-5 resolve; Q-4 cited only as withdrawn</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Principles, each with its passage</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Passage</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section 0, the target ERD, crow's-foot, every table created, solid where enforced (k12ki27)</td>
+<td>Section 0</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Each consumer question with the goal its answer enables (k12ki27)</td>
+<td>1.2, Goal column</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Questions to consumers answered or carrying interim treatment</td>
+<td>1.3: C-1 to C-4 answered</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Every data number with its read clock (k12ki27)</td>
+<td>2.1, 5.1</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Metrics in YAML; no stored population metric; grain before objects (k12ki104)</td>
+<td>1.4, 2.2, 3.2, 4.1; 4.2 none</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>The agent's guide (k12ki104)</td>
+<td>D-12</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>_metric and _dim, _id keys, dimensions never join, the day dimension the spine (k17ki118, k36ki309)</td>
+<td>D-5, D-13, D-15, 3.4</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>A diagram per table (k36ki309)</td>
+<td>3.2, after the column map</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Object Naming (k12ki147)</td>
+<td>D-15; seeds SEED_ in REFERENCE</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Toplines, methods statements, abstention, error by kind, composition, business labels (k17ki72)</td>
+<td>4.5</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Seven layers walked, NA with reason; Layer 7's three grades (knowledge 2, k2ki96)</td>
+<td>5.3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Instance models: the ERD with grids of real rows, the text agreed before the visual (k12ki27; Luminary knowledge 49; k1ki808)</td>
+<td>5.1: text agreed 11:44 ET; the visual a Digest Diagram, source k130ki957</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Worked examples apart from instance models, with a diagram</td>
+<td>5.2</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>The test plan after the design's agreement and before code (k12ki27)</td>
+<td>5.3 names each decision's layer; the test plan follows</td>
+<td>Met in order</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried:</strong> D-1 to D-27. Since version 1: D-12 adds business labels, toplines and the bar on database names; D-23's population is the trial's randomized subjects tested at baseline. No other decided row changed.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

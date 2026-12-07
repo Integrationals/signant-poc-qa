@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design document · Sisu, the research agent · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Design document · Sisu, the research agent</h1><p class="lead">Sisu built from DataBP&#x27;s agent: its persona, evidence and deployment.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">Sisu, the research agent: design document. Built from Pilot, our knowledge base, knowledge 133 item 970, as of 2026-12-07 01:18 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Design Document</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 3 — Design Document</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2357 (Manager task 2357, Sisu agent, under task 2347, Enrollment panel and agent) — Sisu agent — branch <code>claude_ws/we-2357-sisu-agent</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Profiling: NA: Sisu reads no source system; it reads the dbt Semantic Layer, whose metrics the outcome marts' design defines (k130ki956) — related records: Morgan, DataBP's agent: its design (k111ki817), implementation guide (k111ki818), test plan (k111ki819) and environments design (k111ki824), and its code in Integrationals/databp-dbt, folder agent, read at 553f290; the site's design (k131ki963), D-4, D-10 and DD-2; the interview prep (k122ki870), Sisu's name, look and feel; the outcome marts' design (k130ki956) and its saved queries</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1.1 — AGREED 2026-12-06 (Ray)</strong> — written 2026-12-07 01:18Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, who decides; the session that builds Sisu; the session that builds the site, which calls it</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>0. Target ERD</h2>
+<p>NA: Sisu stores no data; it reads governed metrics and keeps the conversation only in the page.</p>
+<h2>1. Purpose</h2>
+<p>Ed Martini, in Monday's walkthrough, asks his own questions about the two trials and gets answers whose every figure comes from a governed metric of the Clinical UDM, through dbt's Semantic Layer, the same layer the Hex app reads. Sisu is the person he talks to: calm, clinical and precise, each answer showing its evidence in plain words, with no code, metric names or SQL. Sisu is Morgan, DataBP's agent, copied: the same core, with Sisu's persona and Clinical UDM's Semantic Layer plugged in, one function for the dev site and one for the QA site.</p>
+<h2>2. Consumer questions</h2>
+<h3>2.1 Questions from consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked by</th>
+<th>Asked at</th>
+<th>Origin</th>
+<th>Question in the asker's words</th>
+<th>Goal the answer enables</th>
+<th>Answer</th>
+<th>Decision(s)</th>
+<th>Test probe</th>
+<th>State and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Ray Serrano</td>
+<td>2026-12-06 18:48 ET</td>
+<td>This session</td>
+<td>"You now need to focus on the Siso code, which is basically copying whatever we did for databp ... and once ready, the other session will incorporate it in the site"</td>
+<td>Ed asks his own questions on the site and is answered from the governed metrics</td>
+<td>Morgan's core copied, the route pointed at Clinical UDM, one function per site, an answer the site's page can show</td>
+<td>D-1 to D-9</td>
+<td>The Q-1 probe</td>
+<td>Answered by this design</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>Ray Serrano</td>
+<td>2026-12-04 17:26 ET</td>
+<td>The interview prep (k122ki870)</td>
+<td>Sisu's feel: "calm, clinical, precise ... every answer showing its evidence as chips in plain words: where in the trials the answer comes from and how current the data is. No database detail and no SQL reach the reader"</td>
+<td>Ed trusts an answer because he sees where it comes from, in his own terms</td>
+<td>Sisu's instructions, plain evidence and the trials' release dates</td>
+<td>D-4, D-5</td>
+<td>The Q-2 probe</td>
+<td>Answered by this design</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 Questions to consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes and clock</th>
+<th>State or answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-1</td>
+<td>Ray Serrano</td>
+<td>Claude, 2026-12-06</td>
+<td>The access code Sisu's page asks for, kept in a vault item of its own, "Agent Code - Sisu", field password, as Morgan's is in "Agent Code - Morgan"; only Ray writes the vault</td>
+<td>Deploying either function (D-6)</td>
+<td>None: no function is deployed without it</td>
+<td>One vault item, absent from the vault when its names were read, 2026-12-06</td>
+<td>Open</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 Questions to source owners</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes and clock</th>
+<th>State or answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>None: Sisu reads only the Semantic Layer</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Concept</h2>
+<p>The site's Ask Sisu page sends the conversation, with an access code, to a function on AWS Lambda. The function gives Claude Sisu's instructions, the current list of metrics and their dimensions, and three tools: list the metrics, get a metric's dimensions, and query a metric. Each tool calls dbt's Semantic Layer for Clinical UDM. The answer streams back as it is written; with the final answer comes its evidence, one entry per query behind a figure, in plain words: what was counted, how it was split, and the trials' data release it reflects. An answer that states a figure without a query behind it is never served.</p>
+<h2>4. Data reality</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Measured fact</th>
+<th>Design consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Morgan's code, read 2026-12-06 at databp-dbt 553f290</td>
+<td>agent/core (conversation, web, asgi, plugins: 733 lines), routes/dbt_semantic_layer.py (159), personas/morgan.py (27), deploy.py (210), tests (797); a core with a persona and a route plugged in by the settings AGENT_PERSONA and AGENT_ROUTE; the route's catalogue version changes every 15 minutes; the model set at deploy as claude-sonnet-5-5; one function per environment</td>
+<td>Copied whole; only the persona, the route's settings, the deployment's names and the evidence's form change (D-1, D-3, D-8, D-9)</td>
+</tr>
+<tr>
+<td>Clinical UDM's Semantic Layer, read 2026-12-06</td>
+<td>Production environment [id], over CLINICAL_UDM_QA: 57 metrics, 99 dimensions, 26 saved queries; every metric carries a plain label and description. Read through it at 23:56Z: the trials are named by their ImmPort codes, SDY1520 for peanut allergy and SDY823 for Sjögren's syndrome; trial__latest_release_date gives SDY823 2018-09-21 and SDY1520 2026-10-29; the success rate by arm reads 0.12 on the placebo patch, 0.44 and 0.48 on the two peanut patches</td>
+<td>Sisu's catalogue (D-2, D-3); trials called by their condition (D-4); the data's currency (D-5)</td>
+</tr>
+<tr>
+<td>Morgan's evidence, read 2026-12-06 in its core at 553f290</td>
+<td>Each query behind a figure is returned with the metric's name, the grouping's names, the row count, the metric's label and the grouping's labels</td>
+<td>Sisu keeps the labels and the count and drops the names (D-5)</td>
+</tr>
+<tr>
+<td>The vault, names read 2026-12-06</td>
+<td>"dbt Clinical UDM Semantic Layer Token", "signant-sisu-key" and "claude-ws AWS Key" exist; no access code item for Sisu</td>
+<td>C-1; D-6</td>
+</tr>
+<tr>
+<td>The site's design, agreed 2026-12-06 16:25 ET (k131ki963)</td>
+<td>Two sites, dev.signant-poc.integrationals.com and qa.signant-poc.integrationals.com, each calling its own Sisu; no production site</td>
+<td>D-7</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Decisions</h2>
+<p>Decision ids are D-1, D-2, D-3, numbered in order within the document.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Rationale</th>
+<th>Supporting evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1</td>
+<td>Sisu is Morgan copied: the core (conversation loop, tools, streaming, the guard that serves no figure without a query, the access code, the daily allowance), the Semantic Layer route and the deployment, into clinical-udm's folder agent; only what Signant changes is new</td>
+<td>Morgan is proven on DataBP's site, and Ray asked for a copy</td>
+<td>Ray, 2026-12-06 18:48 ET; Morgan's design D-1, D-9</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>Sisu's tools call dbt's Semantic Layer for Clinical UDM, at https://[dbt host], environment [id], which reads CLINICAL_UDM_QA</td>
+<td>One route to the metrics: Sisu's figures are the Hex app's by construction</td>
+<td>Data reality, row 2; site design D-9</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>The catalogue is read when a function starts and kept 15 minutes</td>
+<td>Morgan's practice, unchanged</td>
+<td>Morgan's design D-3</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td>Sisu is the research scientist of the interview prep: calm, clinical and precise; short answers, no filler; each trial called by its condition, the peanut allergy trial and the Sjögren's trial, its ImmPort code only when asked; labels only, never a metric's or dimension's name, never SQL or a table; every figure from a query in this conversation; one natural next question when it helps. Four suggested questions from the outcome marts: whether the peanut patch worked, why subjects left, how the two trials compare, which sites kept their subjects</td>
+<td>Ray's feel for Sisu; Ed reads in his own terms</td>
+<td>k122ki870, Sisu's look and feel; Q-2</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>Each answer's evidence is plain words only: per query, the metric's label, the grouping's labels and the row count; once per answer, each trial's latest ImmPort release, read from trial__latest_release_date with the catalogue; the metric's and grouping's names never leave the function</td>
+<td>Where the answer comes from and how current it is, with no database detail</td>
+<td>Q-2; data reality, rows 2 and 3</td>
+</tr>
+<tr>
+<td>D-6</td>
+<td>Secrets live in AWS Parameter Store under /signant/sisu-dev and /signant/sisu-qa, written at deploy from vault items: the Anthropic key from "signant-sisu-key", the Semantic Layer token from "dbt Clinical UDM Semantic Layer Token", the access code from "Agent Code - Sisu" (C-1)</td>
+<td>Nothing secret in code, files or the page</td>
+<td>Morgan's design D-6</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>Two functions in AWS [id], us-east-1: signant-sisu-conversation-dev, accepting https://dev.signant-poc.integrationals.com only, and signant-sisu-conversation-qa, accepting https://qa.signant-poc.integrationals.com only; agent/deploy.py takes the environment, dev or qa, and refuses to run without one; values as Morgan's: Python 3.12, 300 seconds, 512 MB, reserved concurrency 2, response streaming, a daily allowance of 200 conversations</td>
+<td>Each site reaches only its own Sisu; the site has no production</td>
+<td>Site design D-3, D-4; Morgan's environments design D-3, D-4</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>The model is Morgan's, claude-sonnet-5-5</td>
+<td>Proven with this prompt shape and tool set</td>
+<td>Morgan's design D-8</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>The site's page is the site session's: this branch hands it each function's address and the answer's form, the reply and its plain evidence, as Morgan's page received them</td>
+<td>The page lives with the site</td>
+<td>Site design D-10, DD-2</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Domain specification</h2>
+<h3>6.1 source-to-target map</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Source table</th>
+<th>Source column</th>
+<th>UDM table</th>
+<th>UDM column</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NA: Sisu maps no source column</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Completion check: every profiling Integrate row has a destination; every Defer and Reject is named as absent; every written target column traces to a source column or stated derivation.</p>
+<h3>6.2 Dictionary</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Business meaning</th>
+<th>source-to-target mapping</th>
+<th>Mapping state</th>
+<th>Decision</th>
+<th>Verified example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sisu</td>
+<td>The site's agent: answers questions about the two trials from the governed metrics</td>
+<td>NA</td>
+<td>NA</td>
+<td>D-1, D-4</td>
+<td>None until the first answer on the dev site</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>What one query behind a figure counted and how it was split, in the metrics' own plain labels, with the trials' release dates</td>
+<td>NA</td>
+<td>NA</td>
+<td>D-5</td>
+<td>Read through the Semantic Layer 2026-12-06 23:56Z: subjects screened, split by trial and its latest release, 2 rows: the Sjögren's trial, released 2018-09-21, and the peanut allergy trial, released 2026-10-29</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.3 Domain content</h3>
+<p>What Sisu knows besides the catalogue: two trials from ImmPort integrated into the Clinical UDM, the peanut allergy trial (SDY1520, a skin patch against placebo) and the Sjögren's syndrome trial (SDY823); subjects screened, randomized into arms, followed through segments and visits, with results, challenges and dispositions; the outcome marts' metrics answer whether a treatment worked, who left and why, how sites and arms compare, and how complete the data is; all data are the trials' records as ImmPort publishes them.</p>
+<p>The answer the page receives: the reply's text as it streams, then one closing message with the reply and its evidence, each entry holding a label, the grouping's labels and the row count, and once the trials' release dates.</p>
+<h3>6.4 Instance models</h3>
+<p>NA: Sisu holds no rows.</p>
+<h3>6.5 Worked examples</h3>
+<p>Ed asks: "Did the patch work?" Sisu queries the success rate split by arm, and answers in two sentences: the share of subjects who succeeded in the treated arm against the placebo arm, and what that difference means. Under the answer the page shows two chips: what was counted and how it was split, "Success rate, by arm", and when the trial's data was released. Asked "what SQL did you run?", Sisu says it reads governed metrics, not tables, and names the metric by its label. Asked about something no metric covers, it says so and offers what it can answer.</p>
+<h2>7. Deferred decisions</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Deferred decision</th>
+<th>Reason</th>
+<th>Unblocking condition</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. Testing plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Required proof or artifact</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: built-in dbt tests</td>
+<td>None</td>
+<td>NA: no dbt model changes</td>
+</tr>
+<tr>
+<td>2: dbt-expectations</td>
+<td>None</td>
+<td>NA: no dbt model changes</td>
+</tr>
+<tr>
+<td>3: PCM unit tests</td>
+<td>Morgan's unit tests, copied and run with the Semantic Layer stubbed: access code, allowance, history shaping, the no-figure guard, streaming; plus Sisu's: the persona loads, the evidence carries no names, the release dates are read</td>
+<td>Applies: the function's logic</td>
+</tr>
+<tr>
+<td>4: logic assertions</td>
+<td>The guard: a planted reply with a figure and no query is never served</td>
+<td>Applies: the page's promise (D-1)</td>
+</tr>
+<tr>
+<td>5: detectors</td>
+<td>The function's CloudWatch events for start, catalogue, model call, tool request and upstream error, read after the probes</td>
+<td>Applies: the function's operational log, as Morgan's</td>
+</tr>
+<tr>
+<td>6: reconciliation</td>
+<td>Each probe's figures against the same saved query read through the Semantic Layer</td>
+<td>Applies: Sisu and the Hex app must agree (D-2)</td>
+</tr>
+<tr>
+<td>7: semantic surface</td>
+<td>The catalogue Sisu is given lists the 57 metrics; each probe's evidence names real metrics' labels; the figures equal the same saved query's</td>
+<td>Applies: the Semantic Layer is Sisu's only input</td>
+</tr>
+<tr>
+<td>Full-build guardrails, not a methodology layer</td>
+<td>Deployment checks: each function's origin, reserved concurrency, allowance and streaming mode as decided; no secret in the package; a call from a page served at a wrong address refused</td>
+<td>Applies: cost, access and the page</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Consumer-question probes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Dev's Sisu asked "Did the peanut patch work?" with the access code</td>
+<td>The answer gives the same figures as the saved query on the patch's success, read through the Semantic Layer, with plain evidence</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>Ray reads Sisu's answers on the dev site</td>
+<td>Ray's approval of the voice and the evidence</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Checks from the profile</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Check</th>
+<th>Layer</th>
+<th>Planned artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NA: no profile</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Handoff boundary</h2>
+<p>The implementation guide decides how: the files copied from Morgan and each change to them, Sisu's prompt in full, the evidence's form, the deployment's names, and the tests. The site's Ask Sisu page belongs to the site's task; this design hands it the two functions' addresses and the answer's form (D-9).</p>
+<h3>Finance workbook and initial UAT</h3>
+<p>For finance reporting branches, state the workbook's consumer, scope, business questions, expected behavior, preliminary-review conditions and final acceptance criteria under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-07 00:25Z by the author, before agreement, from the standard as read at 2026-12-07 00:25Z: the Branch Delivery Documents standard (K#12 I#27) and the AI Writing Style Guide it cites (K#11 I#16). Each row quotes the sentence it checks.</p>
+<h3>Sections of the template</h3>
+<p>compliance_sections.py, run against this item and the design template: every section present and filled; unresolved placeholders 0; sections not found 0.</p>
+<h3>Principles for every delivery document</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>The standard's sentence</th>
+<th>Passage that meets it</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"[C1] Every document is a snapshot of current understanding, never a log of its own evolution." (K#12 I#27)</td>
+<td>Body read whole: it states the current understanding only</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"No dated entries, no attribution stamps on content, no update-notes, no corrections standing beside the text they correct." (K#12 I#27)</td>
+<td>Dates stand only where a template field asks for them or a fact carries its reading time; no update note</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"Version and state live in the header's Status cell and nowhere else; the document carries no changes-versus-prior narration, no version archaeology, no authorial confession." (K#12 I#27)</td>
+<td>Header; the body narrates no earlier version</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"[C1] The Status cell is the only place version and state appear, and it carries the write timestamp (UTC, to the minute) -- updated by the author on every write, so a stale read is visible at a glance." (K#12 I#27)</td>
+<td>Status: written 2026-12-07 00:25Z</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"[C1a] ATTRIBUTION: every document states authorship as written by Ray Serrano and edited by Claude -- the human author is responsible for the content in the world; the digital mind edits." (K#12 I#27)</td>
+<td>The Author cell reads Ray Serrano; edited by Claude; the item's author field is set by Pilot's server as Claude for Ray Serrano, which the author cannot change</td>
+<td>Partly met</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"Every data number in any delivery document carries the time it was read." (K#12 I#27)</td>
+<td>Each measured number carries its reading date or clock</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"No number is absolute, test plans included: no count or amount is an expected value." (K#12 I#27)</td>
+<td>Expected results are states or equalities; counts shown are dated samples, or count paths and artifacts</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"[C4] Authoring passes, required before any review, four of them: the DIGEST pass (RULED Ray, 2026-08-05: the standard for all documentation going forward) -- the author re-reads the whole document as a reader holding no session context and no code mappings; every term teaches before first use, once, and later mentions point at that teaching; plain literal language; the tabulated, numbered forms; no passage may require the session's code mappings to resolve." (K#12 I#27)</td>
+<td>Reread as a reader without this session: each term taught at first use or pointed to its home</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"Then the style pass -- branch delivery documents comply with the AI Writing Style Guide (K#11 I#16), applied as the final pass over the text -- and the resolve-to-code audit defined in the Implementation Guide section below; and the CROSS-REFERENCE pass -- every citation of a section, row or step inside the document (Section N, row N, Step N) is resolved against the document's own headings and rows before the write, and a citation resolving to nothing or to the wrong heading is a finding to fix." (K#12 I#27)</td>
+<td>No em dash or double hyphen of the author's in the body; the quoted sentences of this section keep the standard's own; every section, row and step cited resolves</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"No irreferents: a term, code, or convention appears only after the document (or a cited canonical home) has defined it; section order follows from this." (K#12 I#27)</td>
+<td>Codes such as D-n, P-n and GD-n are defined in their own tables before they are cited elsewhere</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"Names are literal; metaphor-derived names are barred from reference data, vocabularies, and document headings." (K#12 I#27)</td>
+<td>Headings literal; Sisu is a persona's name chosen by Ray (k122ki870), used in no heading and no reference data</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"A branch record is instantiated from its official template by AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE; it is never composed from remembered precedent." (K#12 I#27)</td>
+<td>Created by the procedure from its template; the item records the template and its hash</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"A finance branch without a report states non-applicability and its reason." (K#12 I#27)</td>
+<td>The finance part reads NA: not a finance reporting branch</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"Each principle row of a compliance section quotes the standard's own sentence it checks, taken from the standard as read in the same step, never written from memory (Ray, 2026-12-06 16:22 ET, answer 2y, after a site design's compliance section, written from memory, marked five unmet principles as met)." (K#12 I#27)</td>
+<td>Every row here quotes its sentence from the standard as read at 2026-12-07 00:25Z</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>15</td>
+<td>"A requirement without evidence is listed as not met, never presented as done." (K#12 I#27)</td>
+<td>Rows without full evidence read Partly met or Not met</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>16</td>
+<td>"Do not use em dashes anywhere, and do not use the double hyphen as its stand-in; it serves the same banned function (ruled by Ray Serrano, 2026-08-24, during the DAT-37 second review)." (K#11 I#16)</td>
+<td>As row 9</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<h3>The design's required sections</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>The standard's sentence</th>
+<th>Passage that meets it</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"The official header, with Level: Design Document (Level 3)." (K#12 I#27)</td>
+<td>Header; section 0 states NA: Sisu creates or changes no table</td>
+<td>Met, ERD NA</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"Purpose: what this design decides and for whom." (K#12 I#27)</td>
+<td>Section 1</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"Each question carries an id (Q-n), who asked, when, its origin (the Linear issue or thread), and the question in the asker's own words -- a goal recorded as the question of how to achieve it -- with the goal its answer enables, stated beside it (Ray, 2026-12-05 17:13 ET: "the questions should accompany what goal is it that the answer should enable"), followed by its answer: how the design answers it, citing the decisions involved and the probe that will show the answer stands at testing." (K#12 I#27)</td>
+<td>2.1: Q-1 and Q-2, each with asker, time, origin, words, goal, answer, decisions, probe, state</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"Each entry carries an id (C-n to the consumer, S-n to the source owner), whom it is asked of, who raised it and when, the question in plain words, the decision it blocks, the interim rule the build follows until it is answered, the measured stakes (count, amount, database and date), and its answer state: open, or answered with the answer, who gave it and the date." (K#12 I#27)</td>
+<td>2.2: C-1 with all its fields, stakes dated; 2.3: none</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"Concept: the business idea in plain terms, before any modeling." (K#12 I#27)</td>
+<td>Section 3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"The data reality that shapes this design: the profile results that constrain the decisions, cited by result id (P-n), per the profile-results design decision (K#10 I#15, Ray 2026-07-31)." (K#12 I#27)</td>
+<td>Section 4: no profile, so no P-n ids; each decision's evidence in a dated row</td>
+<td>Met, no profile</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"Decisions unsupported by data reality do not appear." (K#12 I#27)</td>
+<td>D-1, D-3, D-8, D-9: row 1; D-2, D-4, D-5: rows 2 and 3; D-6: row 4; D-7, D-9: row 5</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"Decisions: numbered, each with its rationale and its supporting evidence." (K#12 I#27)</td>
+<td>Section 5, D-1 to D-9, none attributed in its text</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"It OPENS with the source-to-target map -- every element the design consumes, its target destination, and its identity recipe; the additive commitment stated; every deliberate collapse or omission recorded with its rationale and deferral pointer." (K#12 I#27)</td>
+<td>6.1: NA, Sisu maps no source column; 6.2 dictionary; 6.3 domain content; 6.4 NA; 6.5 worked example</td>
+<td>Met, map NA</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"The Dictionary follows -- the domain's terms in dependency order, each with business meaning, source-to-target mapping, and a verified example traced from one real record end to end; mappings born PROPOSED cite their decision ids and become VERIFIED when Harbor, once built, returns them." (K#12 I#27)</td>
+<td>6.2: Evidence with a real query read 2026-12-06 23:56Z; Sisu has no real example until its first answer</td>
+<td>Partly met</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"Every object the guide creates is named against the Object Naming standard (knowledge 12 item 147) here, before the guide is agreed; a guide that names an object outside the standard is returned." (K#12 I#27)</td>
+<td>That standard names warehouse objects and model files by layer; Sisu's code, functions and secrets are in none of its layers</td>
+<td>NA, stated</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"Deferred decisions: what was consciously not decided, and what unblocks each." (K#12 I#27)</td>
+<td>Section 7: none; the one open question is C-1</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"Testing plan (renamed from Testing posture, Ray 2026-07-31, plain-language gate): what proving this design correct requires -- the seven-layer testing methodology (knowledge 2) walked layer by layer for this branch, NA stated with reason where a layer does not apply; a runnable probe per consumer question; and the check list harvested from the paired profiling's verdicts, each check assigned to its layer." (K#12 I#27)</td>
+<td>Section 8: layers 1 and 2 NA with reasons, 3 to 7 applying; a probe per question; no profile checks</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"Handoff boundary: what the implementation guide covers, stated so the seam between the two documents is explicit." (K#12 I#27)</td>
+<td>Section 9</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Each decision against its content</h3>
+<p>"For a design, each decision in scope is checked on its own, against its content: its map row, instance model, worked example, dictionary term and tests, each confirmed to say what that decision says; a search for a term or a record id is never the evidence (Ray, 2026-10-21, after a compliance record marked a decision's trace, example and dictionary term as present when none of them covered it)." (K#12 I#27)</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Map row</th>
+<th>Instance model</th>
+<th>Worked example</th>
+<th>Dictionary term</th>
+<th>Tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1 Morgan copied</td>
+<td>None</td>
+<td>None</td>
+<td>6.5: the guard, nothing beyond the metrics</td>
+<td>Sisu</td>
+<td>P-13</td>
+</tr>
+<tr>
+<td>D-2 The route</td>
+<td>None</td>
+<td>None</td>
+<td>6.5: the success rate queried</td>
+<td>Evidence: a real query</td>
+<td>P-1 to P-8; the Q-1 probe</td>
+</tr>
+<tr>
+<td>D-3 Catalogue, 15 minutes</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>P-8</td>
+</tr>
+<tr>
+<td>D-4 The persona</td>
+<td>None</td>
+<td>None</td>
+<td>6.5: short answers, labels, no SQL</td>
+<td>Sisu</td>
+<td>P-12; the Q-2 probe</td>
+</tr>
+<tr>
+<td>D-5 Plain evidence</td>
+<td>None</td>
+<td>None</td>
+<td>6.5: the two chips</td>
+<td>Evidence</td>
+<td>P-14 to P-16</td>
+</tr>
+<tr>
+<td>D-6 Secrets</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>P-17, P-18; G-2</td>
+</tr>
+<tr>
+<td>D-7 Two functions</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>P-17 to P-20; G-1, G-3</td>
+</tr>
+<tr>
+<td>D-8 The model</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>G-1</td>
+</tr>
+<tr>
+<td>D-9 The page is the site's</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>Guide step 7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each carrying passage says what its decision says; a None is where the decision has no such part: no table is mapped or modeled, and a deployment value has no worked example or term.</p>
+<p>Verdict: complies, but for two parts: the item's author field, which Pilot's server sets, and Sisu's own dictionary example, which its first answer supplies.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

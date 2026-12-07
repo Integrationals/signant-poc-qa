@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code review · The treatment outcomes · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Code review · The treatment outcomes</h1><p class="lead">The review&#x27;s findings and their fixes.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The treatment outcomes: code review. Built from Pilot, our knowledge base, knowledge 129 item 953, as of 2026-12-06 07:11 UTC; private details such as addresses, identifiers and accounts are masked here.</p><div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Branch</strong></td>
+<td>claude_ws/we-2348-treatment-outcomes, reviewed tip 50c03b9, snapshot ~/code_review/we-2348/code; fixes at fc5b53c, clean checkout ~/code_review/we-2348/clean</td>
+</tr>
+<tr>
+<td><strong>Base</strong></td>
+<td>qa c04028e; the branch is 0 commits behind qa, so the three-dot diff is the pull request's view: 125 files added, 10 changed</td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td>The code review standard (k12ki19); Object Naming (k12ki147); One qa Pull Request per Branch (k12ki564)</td>
+</tr>
+<tr>
+<td><strong>Documents</strong></td>
+<td>Design k129ki946 v10; test plan k129ki950 v3; implementation guide k129ki951 v1; post-implementation guide k129ki952 v1 draft; profile k129ki943 v2.1</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>COMPLETE for the pull request, 2026-12-06 07:11Z, at 402b291: F-1 to F-6 fixed at fc5b53c and proven; F-7 to F-9 fixed in the design, the guide and the test plan on Ray's answers 1y2y3y of 02:03 ET; F-10 an open thread for the next increment; every completion criterion done</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>Written by Ray Serrano; edited by Claude. Reviewed by a second model, Claude Fable 5.2, the build having been written by Claude Opus 5.5. The four delivery documents read whole; every added integrator, detector, test and macro read from the snapshot; mechanical checks over the snapshot; queries on DEV__CLINICAL_UDM__CLAUDE_WS, read 2026-12-06 06:47Z to 06:53Z</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Findings</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>State</th>
+<th>Finding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F-1</td>
+<td>Medium</td>
+<td>Fixed, fc5b53c</td>
+<td>18 of the 30 new integrators state no output grain of their own</td>
+</tr>
+<tr>
+<td>F-2</td>
+<td>Medium</td>
+<td>Fixed, fc5b53c</td>
+<td>OUTCOME_TYPE, HEALTHCARE_DIAGNOSIS_TYPE and HEALTHCARE_OFFERING carry SOURCE_SYSTEM_ID with no test on it</td>
+</tr>
+<tr>
+<td>F-3</td>
+<td>Medium</td>
+<td>Fixed as far as it can be, fc5b53c</td>
+<td>The 23 unit tests were written beside the models and never seen failing</td>
+</tr>
+<tr>
+<td>F-4</td>
+<td>Medium</td>
+<td>Fixed, fc5b53c</td>
+<td>No retraction of a new integrator was ever exercised</td>
+</tr>
+<tr>
+<td>F-5</td>
+<td>Low</td>
+<td>Fixed, fc5b53c</td>
+<td>The value trace followed four of the six findings</td>
+</tr>
+<tr>
+<td>F-6</td>
+<td>Low</td>
+<td>Fixed, fc5b53c</td>
+<td>The QA environment runbook did not name the acts this branch adds to the QA build</td>
+</tr>
+<tr>
+<td>F-7</td>
+<td>Medium</td>
+<td>Fixed, design v11</td>
+<td>The design's naming decision says one integrator per source table; the visit, the episode and the diagnosis are built one per trial</td>
+</tr>
+<tr>
+<td>F-8</td>
+<td>Low</td>
+<td>Fixed, guide v1.1</td>
+<td>The implementation guide counts 17 rows in the offering mapping seed; it has 16</td>
+</tr>
+<tr>
+<td>F-9</td>
+<td>Medium</td>
+<td>Fixed, test plan v4</td>
+<td>The test plan's coverage table by changed file still lists the 29 files of before the build</td>
+</tr>
+<tr>
+<td>F-10</td>
+<td>Low</td>
+<td>Open thread</td>
+<td>A value the source sends that does not read as a number becomes an empty finding, reported by nothing</td>
+</tr>
+</tbody>
+</table></div>
+<h3>F-1. Integrators that state no grain</h3>
+<ul>
+<li>Why it matters: the code review standard requires an integrator to state its output grain by a distinct or group by on its own key, since a grain inherited from upstream holds only until upstream moves. The first batch's review found the same in 25 integrators.</li>
+<li>Evidence: in the snapshot, the delivery role, delivery effort, item and item classification integrators of each table, and the two visit integrators, end in a plain select. The guide's Step 9 wrote the visit with a distinct; the build left it out.</li>
+<li>Fixed, fc5b53c: each selects distinct on its key, and its header says so. All 30 state their grain.</li>
+</ul>
+<h3>F-2. Source system pointers with no test</h3>
+<ul>
+<li>Why it matters: a pointer that resolves to nothing passes every other test; the standard asks for a relationships test wherever the pointer is carried.</li>
+<li>Evidence: the three tables' integrators look the pointer up by code, as the standard asks, and every row resolves on dev (read 06:47Z); models/integration/_sources_integration.yml tested it only on UNIT_OF_MEASURE.</li>
+<li>Fixed, fc5b53c: not_null and relationships on each, six tests; the sweep is 317 tests.</li>
+</ul>
+<h3>F-3. Unit tests never seen failing</h3>
+<ul>
+<li>Why it matters: the test-driven development standard (k23ki224) and the test plan ask each unit test to be run failing before its behavior is built; a test never seen failing has not shown it can fail. The post-implementation guide named this itself, as its first delta.</li>
+<li>Evidence: commit e5ea0f3 adds the models and their tests together.</li>
+<li>What was done, fc5b53c: profiling/immport/we2348/31_unit_test_mutations.py breaks each behavior in a scratch copy of the repository, one at a time, and runs the test that guards it. All 23 tests failed under their mutation, 2026-12-06 06:49Z, results beside the script. This shows each test catches its defect; it does not make the order of work the standard's. The pull request states both.</li>
+</ul>
+<h3>F-4. Retraction never exercised</h3>
+<ul>
+<li>Why it matters: every new integrator deletes, after its merge, the rows inside its scope that it no longer produces. The scopes are new code, macros/pipeline/healthcare_retraction_scope.sql; a scope too wide deletes another integrator's rows, one too narrow leaves stale rows for good. A unit test checks a model's output, never the materialization's retraction.</li>
+<li>Evidence: no test or script ran a retraction. Read on dev, 06:50Z: all 1,592 classifications and 1,552 delivery efforts of the antibody table fall inside their scopes, recomputed by hand; the build's counts equal the landing, so no scope deleted another's rows.</li>
+<li>Fixed, fc5b53c: setup/verification/we2348_merge_retraction_rerun.sh, after the first batch's proof, plants a challenge under an arm its subject is not on, inside the scope, and a row outside every scope, runs the integrator, and passes when the first is gone and the second stays. PASS on dev 06:50Z, on the clean checkout 06:53Z, and as the QA identity on a throwaway copy of QA.</li>
+</ul>
+<h3>F-5. The value trace left two findings out</h3>
+<ul>
+<li>Evidence: detector_sql_jen_immport_outcome_value_trace excluded the collection minutes and, through its join to the unit, the allergic reaction, which is a text with no unit.</li>
+<li>Fixed, fc5b53c: it follows all six findings of the two traced subjects; no finding from it on dev or on the throwaway copy.</li>
+</ul>
+<h3>F-6. The QA build's instructions</h3>
+<ul>
+<li>Evidence: setup/runbooks/we-2346/clinical_udm_qa_environment.md listed the first batch's acts only. Run as written on the QA database, its DDL step would empty the first batch's tables, since the consolidated file replaces each table.</li>
+<li>Fixed, fc5b53c: it names the delta runbook, the profile values, the build and the retraction proof, in order, and says a database that holds the earlier version runs the delta.</li>
+</ul>
+<h3>F-7. The design's naming decision and the one-per-trial integrators</h3>
+<ul>
+<li>Why it matters: the design's decision D-13 says integrators are one per source table and target, and names the diagnosis integrator by its source table. The guide's choice G-6, agreed 2026-12-06 01:08 ET, writes the visit, the episode and the diagnosis once per trial, from a model that joins the trial's two tables. The standard asks that a decided row change only by a decision that names it and that the row be rewritten before the code. The design's row still reads the old way. The design's section 6.3 also lists a source system column only on the unit of measure; the DDL carries it on the three other reference tables, as every reference table of the project does.</li>
+<li>Fixed, 2026-12-06 07:04Z: the design is v11; its decision D-13 names the one integrator per trial of the visit, the episode and the diagnosis, and section 6.3 lists the column; of the decided rows only D-13 changed, shown by comparing every row before and after.</li>
+</ul>
+<h3>F-8. The guide's row count</h3>
+<ul>
+<li>Fixed, 2026-12-06 07:04Z: the guide is v1.1 and says 16.</li>
+<li>Evidence: guide Step 3 says 14 offerings over 17 rows; the seed has 16: 2 for the challenge, 11 antibody tests, 2 for the saliva collection, 1 for CXCL13. The histories agree, 16, read 06:52Z.</li>
+</ul>
+<h3>F-9. The test plan's coverage table</h3>
+<ul>
+<li>Evidence: test plan section 2.1 has 29 rows, the branch's files at 812f423, and says the table is brought current from the branch's diff after implementation. The diff now holds 135 files, 104 outside the evidence folder.</li>
+<li>Fixed, 2026-12-06 07:05Z: the plan is v4; its table has the diff's 140 rows, written by profiling/immport/we2348/32_test_plan_coverage_rows.py; nothing outside the table, its paragraph and three header cells changed.</li>
+</ul>
+<h3>F-10. A value that is not a number</h3>
+<ul>
+<li>Evidence: staging reads each value with try_to_number, so text that is not a number becomes empty, and the finding is integrated with neither value nor text. None occurs at the visits read: 0 of each of the four value columns, read 06:47Z. The count reconciliation compares populated values on both sides, so it would not report one.</li>
+<li>Recommendation: a detector for it in the next increment; not in this branch's test plan.</li>
+</ul>
+<h2>Review areas</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Conventions</td>
+<td>Staging, histories and integrators follow their exemplars; keys through surrogate_id and the key component macros; hdiffs hold payload only; F-1</td>
+</tr>
+<tr>
+<td>B. Seven layers</td>
+<td>Layers 1 to 6 present for the 13 tables as the test plan counts them, with 12 more on the new histories and F-2's six; layer 7 not applicable</td>
+</tr>
+<tr>
+<td>C. Test integrity</td>
+<td>Two existing tests changed, each by a decision: the category type list gains the design's two types; the first batch's profile check reads only its own rows (guide G-8). No assertion duplicates a detector</td>
+</tr>
+<tr>
+<td>D. Data quality</td>
+<td>No row lost: deliveries 1,891 equal the landing's rows at the visits read; every code decided; F-10</td>
+</tr>
+<tr>
+<td>E. Source wiring</td>
+<td>Four source tables and five seeds declared; every read through ref or source; source system pointers looked up by code</td>
+</tr>
+<tr>
+<td>F. Keys</td>
+<td>The delivery role's party role key equals the key on dev; a test's key carries its table code</td>
+</tr>
+<tr>
+<td>G. Scope</td>
+<td>Only this task's files</td>
+</tr>
+<tr>
+<td>H. Documents</td>
+<td>F-7, F-8, F-9</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Proof on the fixed commit</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Proof</th>
+<th>Where and when</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The full build series, from empty new tables, on a clean checkout of fc5b53c</td>
+<td>Dev, 2026-12-06 06:51Z</td>
+<td>Every step ok; 317 tests, no warning; verify_build no warning over 56 tables; the 13 tables 0 to their rows, every first batch table unchanged</td>
+</tr>
+<tr>
+<td>The retraction proof</td>
+<td>The same checkout, 06:53Z</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>The four consumer probes</td>
+<td>Dev, 06:53Z</td>
+<td>Each equal to its landing query</td>
+</tr>
+<tr>
+<td>The DDL delta and the profile values, as CLINICAL_UDM_QA_DEPLOY with CLINICAL_UDM_QA_ROLE</td>
+<td>A throwaway copy of QA, 06:54Z to 06:57Z</td>
+<td>13 tables created, owned by the QA role; the first batch's 37 profile rows kept</td>
+</tr>
+<tr>
+<td>The full build series and the retraction proof, as the QA identity</td>
+<td>The same copy</td>
+<td>Every step ok; 317 tests, no warning; CATEGORY 15 to 23; PASS</td>
+</tr>
+<tr>
+<td>The copy dropped</td>
+<td>06:58Z</td>
+<td>CLINICAL_UDM_QA not touched</td>
+</tr>
+<tr>
+<td>The full build series and the retraction proof on a clean checkout of the pull request's commit</td>
+<td>Dev, commit 402b291, 2026-12-06 07:08Z to 07:10Z</td>
+<td>Every step ok; 317 tests, no warning; verify_build no warning over 56 tables; the retraction proof PASS</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the copy, two of the first batch's reconciliations first reported every row: a copy keeps the name of the database it was copied from in its baseline rows, and both detectors read their rows by database name. With the name corrected on the copy they report nothing. QA itself is not affected.</p>
+<h2>Completion criteria</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The branch compared with the design</td>
+<td>Done; F-7</td>
+</tr>
+<tr>
+<td>With the implementation guide, step by step</td>
+<td>Done; F-1, F-8</td>
+</tr>
+<tr>
+<td>The last dev run on a clean checkout of the commit the pull request carries</td>
+<td>Done, section Proof on the fixed commit, its last row</td>
+</tr>
+<tr>
+<td>With the test plan</td>
+<td>Done; F-3, F-9</td>
+</tr>
+<tr>
+<td>The author's database checked against the guide's verification and the test plan's expectations</td>
+<td>Done, on the clean build</td>
+</tr>
+<tr>
+<td>Every warning dispositioned</td>
+<td>Done: none in the last three builds</td>
+</tr>
+<tr>
+<td>Every commit to the reviewed tip read</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>Open findings closed</td>
+<td>Done; F-10 stays an open thread</td>
+</tr>
+</tbody>
+</table></div></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

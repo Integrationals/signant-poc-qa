@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA certification · The Clinical UDM integration layer · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>QA certification · The Clinical UDM integration layer</h1><p class="lead">The QA tests, run on the QA copy, and the verdict.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The Clinical UDM integration layer: qa certification. Built from Pilot, our knowledge base, knowledge 121 item 941, as of 2026-12-04 21:36 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Branch QA Test and Certification</h3>
+<p><em>Testing Methodology</em> — <strong>Official QA Certification</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2297, Clinical UDM integration layer, first batch (Manager task 2297, project Signant Clinical UDM); pull request 3, with the QA environment of task 2346 (pull request 4)</td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: QA Testing and Certification</em> (K#2 I#167)</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td><code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code></td>
+</tr>
+<tr>
+<td><strong>Template source</strong></td>
+<td>K#2 I#168 — updated 2026-11-23 19:00:21Z — SHA-256 b5dd9bc03fd2e15177594d90158eb9841385a8757d184cf7b1ebd955592b5328</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design k121ki865; test plan k121ki866; implementation guide k121ki867; post-implementation guide k121ki868; code review k121ki937; QA environment runbook setup/runbooks/we-2346/clinical_udm_qa_environment.md; pull requests 3 and 4</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>CERTIFIED on all six gates, 2026-12-04 (Ray, 16:35 ET, answer 1y)</strong></td>
+</tr>
+<tr>
+<td><strong>Branch / QA commit</strong></td>
+<td>qa at c04028e: the squash merges of pull requests 3 (claude_ws/we-2297-clinical-udm-skeleton-rebased-1, 543c4a6) and 4 (claude_ws/we-2346-clinical-udm-qa-environment, ea8e875); built from a clean checkout of c04028e</td>
+</tr>
+<tr>
+<td><strong>Pull request</strong></td>
+<td>3, merged into qa by rayserrano2735 at 2026-12-04 20:47:28Z; 4, merged by rayserrano2735 at 21:25:38Z</td>
+</tr>
+<tr>
+<td><strong>Clone time</strong></td>
+<td>No clone: the product's first QA cycle, with no production to clone; CLINICAL_UDM_QA empty at 21:26:47Z; SOURCE_LAND read directly, shared and never cloned (Source Landing, k12ki887)</td>
+</tr>
+<tr>
+<td><strong>Roles</strong></td>
+<td>Every QA step as user CLINICAL_UDM_QA_DEPLOY with role CLINICAL_UDM_QA_ROLE; the dev comparison of section 7.5 as SYSADMIN, read only</td>
+</tr>
+<tr>
+<td><strong>Warehouse</strong></td>
+<td>SIGNANT_WH</td>
+</tr>
+<tr>
+<td><strong>Job definition</strong></td>
+<td>setup/runbooks/we-2346/clinical_udm_qa_environment.md, "The QA build": runbooks 02 to 04, deploy/full_build.sh, the retraction proof; run on the agent workstation under the qa target</td>
+</tr>
+<tr>
+<td><strong>Environment</strong></td>
+<td>Snowflake account [Snowflake account], database CLINICAL_UDM_QA; dbt Fusion 2.0.14, target qa</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Scope and expected change</h2>
+<h3>1.1 Delivery scope</h3>
+<p>Everything pull request 3 brought into qa: the target DDL v1.0.1 (17 INTEGRATION and 2 CONFIG tables); seven reference seeds and the build expectations; twelve staging models and twelve histories over SOURCE_LAND.IMMPORT, and four staging views; 32 integrators; 20 detectors (9 source detectors, 11 reconciliations); the test plan's tests (141 built-ins, 10 expectations, 24 unit tests, 15 logic tests) and the retraction proof; runbooks 01 to 05. Pull request 4 brought the QA identity, CLINICAL_UDM_QA, the qa target and the role handling of runbook 02 and the retraction proof.</p>
+<h3>1.2 Intentionally unchanged</h3>
+<p>SOURCE_LAND, read only, shared, never cloned (Source Landing, k12ki887); the dev database DEV__CLINICAL_UDM__CLAUDE_WS, which this cycle does not touch. No production exists: this is the product's first QA cycle, so QA starts from an empty database and there is no production clone to compare.</p>
+<h3>1.3 Expected movement ledger</h3>
+<p>Declared 2026-12-04 21:27Z, before the build. CLINICAL_UDM_QA starts empty; each baselined table moves from absent to the count dev holds after its verified build of 2026-12-04 20:33Z (same SOURCE_LAND, same code): INTEGRATION.CATEGORY 15; CATEGORY_TYPE 5; ORGANIZATION 5; PARTY 143; PARTY_ROLE 143; PERSON 138; RELATIONSHIP_TYPE 1; ROLE_TYPE 2; STATUS_TYPE 10; WORK_EFFORT 19; WORK_EFFORT_ASSOCIATION 17; WORK_EFFORT_CLASSIFICATION 19; WORK_EFFORT_ROLE 153; WORK_EFFORT_ROLE_CLASSIFICATION 11; WORK_EFFORT_ROLE_STATUS 434; WORK_EFFORT_ROLE_STATUS_CLASSIFICATION 31; WORK_EFFORT_STATUS 4. STORAGE: HIST_CATEGORY 15; HIST_CATEGORY_TYPE 5; HIST_RELATIONSHIP_TYPE 1; HIST_ROLE_TYPE 2; HIST_STATUS_TYPE 10; HIST_IMMPORT_ARM_2_SUBJECT_DR58 52; _DR69 86; HIST_IMMPORT_ARM_OR_COHORT_DR58 2; _DR69 4; HIST_IMMPORT_CF6_ENROLL_COFAR6 244; HIST_IMMPORT_CF6_LB6_COFAR6 85; HIST_IMMPORT_CF6_WDF_COFAR6 86 (dev holds 172: an earlier version of each row from a code change of 2026-12-01; QA's first build writes one version per row); HIST_IMMPORT_STUDY_DR58 1; _DR69 1; HIST_IMMPORT_SUBJECT_DR58 52; _DR69 86; HIST_IMMPORT_TERM_R_ASJ02 52. CONFIG.BUILD_BASELINE gains 37 profile rows (runbook 03) and 249 load rows (runbook 04); CONFIG.DATA_FINDING holds no row with status detected after the build.</p>
+<h3>1.4 Protected semantic set</h3>
+<p>None: the branch defines no semantic model, metric or saved query (layer 7 is a dependency-graph proof; the panel's measures come in the consumption increment). Proven from the graph in section 8.</p>
+<h2>2. Preconditions</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Precondition</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Development complete: the governed full development build passed and its warnings are classified</td>
+<td>Met: the clean-checkout build of 543c4a6 in DEV__CLINICAL_UDM__CLAUDE_WS, 2026-12-04 20:33:50Z, 192 tests, no warning (pull request 3, section 4.1)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Code review complete</td>
+<td>Met: code review k121ki937, complete for the pull request, F-1 to F-6 fixed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The pull request into qa reviewed and merged by an authorized human</td>
+<td>Met: pull requests 3 and 4, both merged by rayserrano2735</td>
+</tr>
+<tr>
+<td>4</td>
+<td>This record names the exact qa commit</td>
+<td>Met: c04028e</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The branch test plan lists every added or changed test, intended data movement, protected metric, consumer question, runbook step, and rollback act</td>
+<td>Met: test plan k121ki866, sections 2.1, 3, 4 and 6; the runbook steps in pull request 3, section 6, and the QA environment runbook</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The promotion switch, landing pointer, deployment scripts, job definition, grants, and role expectations read before the first QA build</td>
+<td>Met, section 3.3</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Production-shaped QA preparation</h2>
+<h3>3.1 Fresh clones</h3>
+<p>No production exists, so there is nothing to clone: this is the product's first QA cycle, as the DV product's first cycle started from an empty DV_QA. CLINICAL_UDM_QA was created 2026-12-04 by setup/infrastructure/clinical_udm_qa_role.sql and read at 21:26:47Z as the QA identity: schemas PUBLIC (owned by CLINICAL_UDM_QA_ROLE) and INFORMATION_SCHEMA only; no table. The landing, SOURCE_LAND, has no QA copy by the Source Landing standard: QA reads the same landed tables as development, which is what makes section 7.5's row-for-row comparison possible.</p>
+<h3>3.2 Ownership and grants</h3>
+<p>Read 2026-12-04 after the QA build, SHOW GRANTS TO ROLE CLINICAL_UDM_QA_ROLE: ownership of CLINICAL_UDM_QA and of every schema, table and view the QA build created; usage on SIGNANT_WH; the role SOURCE_LAND_READ_ROLE. Granted to the user CLINICAL_UDM_QA_DEPLOY and to SYSADMIN (setup/infrastructure/service_users.sql, run by Ray in Snowsight as RAYSERRANO_ADMIN, 2026-12-04). It holds nothing on DEV__CLINICAL_UDM__CLAUDE_WS (a read refused: "does not exist or not authorized") and cannot write SOURCE_LAND (an insert refused, 42501 access control error).</p>
+<h3>3.3 Deployment inputs read before build</h3>
+<p>Read before the first QA build, at c04028e: environments.yml's qa target (DBT_PROFILE clinical_udm, DBT_TARGET qa, connection clinical_udm_qa, database CLINICAL_UDM_QA, role CLINICAL_UDM_QA_ROLE, warehouse SIGNANT_WH); the dbt profile's qa output, written by setup/infrastructure/qa_connection.sh from the vault item "Snowflake CLINICAL_UDM_QA_DEPLOY Key" (key fingerprint equal to the user's registered public key; dbt debug as the QA identity OK); deploy/full_build.sh and selectors.yml; runbooks 02 to 05. No promotion switch or landing pointer exists for this product: its landing is SOURCE_LAND for every environment, and promotion is not yet defined.</p>
+<h2>4. Before-build evidence</h2>
+<h3>4.1 Warehouse baseline</h3>
+<p>capture_baseline ran as deploy/full_build.sh's first step, 2026-12-04 21:27:26Z, as the QA identity, writing CONFIG.BUILD_BASELINE in CLINICAL_UDM_QA: every baselined history table absent, every INTEGRATION table at 0 rows (created empty by runbook 02).</p>
+<h3>4.2 Protected semantic results before build</h3>
+<p>Not applicable: no released semantic result exists, and the branch defines none (section 8).</p>
+<h3>4.3 Pre-build runbook acts</h3>
+<p>All as the QA identity from the clean checkout, under the qa target: runbook 02, setup/runbooks/we-2297/02_target_ddl.sh CLINICAL_UDM_QA, 21:26:54Z: 17 INTEGRATION and 2 CONFIG tables, all owned by CLINICAL_UDM_QA_ROLE, no error. Runbook 03, the profile values, 21:27:07Z: 37 rows inserted. Runbook 04, the file row counts, 21:27:10Z: 249 rows inserted. Runbook 05 not run: it corrects only rows written before code review F-1, and a fresh database holds none. Rollback object for each: the database itself, recreated empty by clinical_udm_qa_role.sql.</p>
+<h2>5. Full QA build</h2>
+<p>deploy/full_build.sh under the qa target, from the clean checkout of c04028e, 2026-12-04 21:27:26Z to 21:28:30Z (64 seconds), every step reporting "Running on USER: CLINICAL_UDM_QA_DEPLOY, DB: CLINICAL_UDM_QA, Role: CLINICAL_UDM_QA_ROLE": capture_baseline; seed, 9 of 9; transform, 73 (56 built, 17 unchanged); detect, 21 of 21; test, 192 (191 passed, 1 no-op, 0 warnings, 0 errors); verify_build, LOOKOUT, 34 tables, no warning. Log: /tmp/full_build_20261204_212726.log on the workstation.</p>
+<h2>6. Branch test battery</h2>
+<h3>6.1 Added and changed tests</h3>
+<p>Every test of the branch is new, and all ran in section 5's test step: 141 built-ins, 10 expectations, 24 unit tests and 15 logic tests (test plan k121ki866, section 6), and the 20 detectors in the detect step. The retraction proof, setup/verification/we2297_merge_retraction_rerun.sh CLINICAL_UDM_QA, as the QA identity after the build: PASS (the planted row inside the subject party integrator's scope deleted by its retraction, the row outside kept, both removed after).</p>
+<h3>6.2 Complete test-sweep result</h3>
+<p>192 nodes: 191 passed, 1 no-op, 0 warnings, 0 errors. Unit tests all pass.</p>
+<h3>6.3 Warning disposition</h3>
+<p>None: the build carried no warning, and verify_build named none.</p>
+<h2>7. Data regression</h2>
+<h3>7.1 Baseline verification</h3>
+<p>verify_build against section 4.1's baseline: 34 tables compared, no warning, LOOKOUT.</p>
+<h3>7.2 Changed-model movements</h3>
+<p>Every one of the 34 baselined tables moved exactly as declared in section 1.3 before the build: the twelve ImmPort histories and five reference histories from absent, and the 17 INTEGRATION tables from 0, each to its declared count, HIST_IMMPORT_CF6_WDF_COFAR6 at the declared 86. No undeclared movement.</p>
+<h3>7.3 Findings movement</h3>
+<p>CONFIG.DATA_FINDING in CLINICAL_UDM_QA holds no row at all after the build: none of the 20 detectors found a case, so every reconciliation agreed and no source anomaly appeared.</p>
+<h3>7.4 Values outside the baseline</h3>
+<p>CONFIG.BUILD_BASELINE's expected-value rows: 37 profile and 249 load, as runbooks 03 and 04 wrote them; the profile and landed-row reconciliations read them with no finding.</p>
+<h3>7.5 Relationship integrity and branch invariants</h3>
+<p>Relationship integrity: the layer 1 relationship tests, the source pointer tests among them, all passed (section 6.2). Branch invariant, QA against development: since both read the same SOURCE_LAND with the same code, each INTEGRATION table was compared row for row between CLINICAL_UDM_QA and DEV__CLINICAL_UDM__CLAUDE_WS, every column but the four audit columns, both directions (MINUS), as SYSADMIN, 2026-12-04, after the QA build: all 17 tables and the view WORK_EFFORT_ROLE_READ hold exactly the same rows, 0 rows on either side alone.</p>
+<h2>8. Semantic protection</h2>
+<h3>8.1 Accuracy verification</h3>
+<p>Not applicable, proven from the graph: <code>dbt ls --resource-type semantic_model saved_query metric</code> under the qa target at c04028e lists no node. The panel's measures are designed in the consumption increment (design D-3).</p>
+<h3>8.2 Before-and-after value comparison</h3>
+<p>Not applicable, as 8.1.</p>
+<h3>8.3 Live saved-query answerability</h3>
+<p>Not applicable, as 8.1.</p>
+<h2>9. Consumer certification</h2>
+<h3>9.1 Consumer-question probes</h3>
+<p>Q-1 (test plan section 4), per trial, as the QA identity on CLINICAL_UDM_QA, 2026-12-04, after the QA build: Sjögren's (SDY823) 52 screened, 52 randomized, 46 completed, 6 withdrawn, 0 screening failed; peanut patch (SDY1520) 86 screened, 75 randomized, 55 completed, 20 withdrawn, 11 screening failed. Equal to development's answer and to the trials' profiles.</p>
+<h3>9.2 Reconciliation</h3>
+<p>The 11 reconciliations ran in the detect step and wrote no finding (section 7.3): source against target at every grain of R6-1 to R6-7, persons, organizations, the 37 profile values and the 249 landed tables.</p>
+<h3>9.3 QA delivery surface</h3>
+<p>Not applicable: no consumer surface exists yet; the first is the enrollment and disposition panel of the consumption increment.</p>
+<h2>10. Operational verification</h2>
+<p>The QA role reads every object it built and writes only CLINICAL_UDM_QA; it reads SOURCE_LAND and cannot write it; it cannot see development (section 3.2). No consumer role exists yet, so consumer access is not tested; it comes with the first consumer surface. Current grants are ownership by the building role; no future grant is needed while one role owns everything it builds. The job is the runbook's command sequence on the workstation, run on demand; no schedule exists for QA. Warning routing: severity warn on every test, warnings read from the build's log (none this cycle).</p>
+<h2>11. Rollback and cleanup</h2>
+<p>Nothing to roll back: QA was empty before the cycle. Rollback readiness: CLINICAL_UDM_QA is recreated empty by setup/infrastructure/clinical_udm_qa_role.sql and rebuilt by the runbook. Cleanup: the retraction proof removed both planted rows; the throwaway database CLINICAL_UDM_QA_THROWAWAY of pull request 4's proof was dropped 2026-12-04; the key files on Serraneo were deleted on Ray's word (1y, 16:23 ET), the key kept in the vault. CLINICAL_UDM_QA is kept as the certified QA state.</p>
+<h2>12. Configuration exceptions and permanent corrections</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Exception</th>
+<th>What QA found</th>
+<th>Why dev testing did not find it</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E-1</td>
+<td>Pull request 4 changed two of pull request 3's files (One qa Pull Request per Branch, k12ki564, principle 4)</td>
+<td>Runbook 02 and the retraction proof ran USE ROLE CLAUDE_WS_ROLE, which the QA identity does not hold; found while setting up QA, before the first QA build</td>
+<td>Dev testing ran every script only as the development identity; no QA identity existed</td>
+<td>Both take the target's DBT_ROLE (pull request 4); proven as the QA role on a throwaway database before that pull request. Adopted (Ray, 2026-12-04 16:35 ET, answer 2y): the One qa Pull Request standard (k12ki564), principle 3c</td>
+</tr>
+<tr>
+<td>E-2</td>
+<td>The QA identity's key handling</td>
+<td>A key pair generated in the workstation could not be stored: the agent's 1Password service account reads the vault and cannot write it</td>
+<td>Not a test: a process step taken without searching for the standard</td>
+<td>The house standard followed (DataBP knowledge 111, items 463 and 802): the key pair generated on Serraneo, the statements and the key through Ray's clipboard</td>
+</tr>
+</tbody>
+</table></div>
+<h2>13. Certification verdict</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Gate</th>
+<th>Verdict</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Environment and the dev build</td>
+<td>PASS</td>
+<td>Sections 2, 3 and 4: dev build green on 543c4a6; QA built from empty by the QA identity, grants as designed</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Full build and branch tests</td>
+<td>PASS</td>
+<td>Sections 5 and 6: 192 nodes, no warning, no error; the retraction proof PASS</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Data regression</td>
+<td>PASS</td>
+<td>Section 7: every movement as declared; no finding; QA equals development row for row</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Semantic protection</td>
+<td>PASS, not applicable</td>
+<td>Section 8: no semantic node, proven from the graph</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Consumer surfaces</td>
+<td>PASS</td>
+<td>Section 9: Q-1 equal to development and the profiles; every reconciliation agrees; no surface exists yet</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Operations, rollback, and evidence</td>
+<td>PASS</td>
+<td>Sections 10 to 12</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Cycle verdict:</strong> CERTIFIED (Ray, 2026-12-04 16:35 ET, answer 1y): PASS on all six gates.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>
