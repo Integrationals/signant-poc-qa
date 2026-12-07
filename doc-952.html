@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-implementation guide · The treatment outcomes · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Post-implementation guide · The treatment outcomes</h1><p class="lead">What was built and how it was checked live.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The treatment outcomes: post-implementation guide. Built from Pilot, our knowledge base, knowledge 129 item 952, as of 2026-12-06 18:14 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Post-Implementation Guide</h3>
+<p><em>Branch Delivery Document</em> — <strong>Validation Evidence — Post-Implementation Guide</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2348 — Treatment outcomes — branch <code>claude_ws/we-2348-treatment-outcomes</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2348 Design: integrating the treatment outcomes (k129ki946, v10 AGREED) — implementation guide: WE-2348 Implementation Guide: integrating the treatment outcomes (k129ki951, v1 AGREED) — test plan: WE-2348 Test Plan: integrating the treatment outcomes (k129ki950, v3 AGREED) — code review: k129ki953 — QA certification: WE-2348 QA Test and Certification (k129ki954): CERTIFIED 2026-12-06 by Ray, 03:47 ET; QA run 08:26Z to 08:31Z on qa at 10bc306</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1.1 — DRAFT, dev evidence; QA certified 2026-12-06 (k129ki954)</strong> — written 2026-12-06 07:02Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano; the QA agents who repeat the build; whoever designs the mart from this integration</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. What shipped</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Planned deliverable</th>
+<th>Shipped object or behavior</th>
+<th>Repository evidence</th>
+<th>Warehouse evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Target DDL v1.0.2 (Step 1)</td>
+<td>13 tables; consolidated DDL, delta, runbook</td>
+<td>setup/infrastructure/consolidated/clinical_udm_v1.0.2.ddl, delta_20261206_v1.0.1_to_v1.0.2.sql, setup/runbooks/we-2348/02_target_ddl_delta.sh; commit e5ea0f3 on the branch</td>
+<td>DEV__CLINICAL_UDM__CLAUDE_WS.INTEGRATION holds the 13 tables, 126 columns equal to the delta's, compared 2026-12-06 06:33Z</td>
+</tr>
+<tr>
+<td>2. Declared sources (Steps 2, 15)</td>
+<td>4 source tables and 5 seeds; 13 integration tables with their tests</td>
+<td>models/sources.yml, models/integration/_sources_integration.yml</td>
+<td>Every source resolves in the build of 06:26Z</td>
+</tr>
+<tr>
+<td>3. Seeds and code lists (Step 3)</td>
+<td>5 seeds; 8 categories, 2 category types; 7 code lists, 36 rows, with the gate macro</td>
+<td>seeds/, macros/pipeline/normalize_immport_vocabulary.sql</td>
+<td>CATEGORY 23 rows (15 before), CATEGORY_TYPE 7 (5 before), read 06:28Z</td>
+</tr>
+<tr>
+<td>4. Staging and histories (Steps 4, 5)</td>
+<td>4 staging models, 4 histories</td>
+<td>models/staging/immport, models/storage/immport</td>
+<td>Histories 152, 1,552, 97 and 90 rows, read 06:14Z</td>
+</tr>
+<tr>
+<td>5. Prep models (Step 6)</td>
+<td>stg_harbor__immport_sdy1520_visit_subject, _sdy823_visit_subject</td>
+<td>models/integration/immport/prep</td>
+<td>Views in STAGING</td>
+</tr>
+<tr>
+<td>6. Reference chain (Steps 7, 8)</td>
+<td>5 staging, 5 histories, 4 integrators</td>
+<td>models/*/reference</td>
+<td>UNIT_OF_MEASURE 7, OUTCOME_TYPE 3, HEALTHCARE_DIAGNOSIS_TYPE 2, HEALTHCARE_OFFERING 14</td>
+</tr>
+<tr>
+<td>7. Integrators (Steps 9 to 12)</td>
+<td>30</td>
+<td>models/integration/immport</td>
+<td>HEALTHCARE_DELIVERY, _ROLE, _EFFORT and _OUTCOME 1,891 each; items 2,140; classifications 2,180; visits 301; episodes 137; diagnoses 127; read 06:28Z</td>
+</tr>
+<tr>
+<td>8. Retraction scopes (Step 14)</td>
+<td>macros/pipeline/healthcare_retraction_scope.sql</td>
+<td>the file</td>
+<td>Every integrator's merge ran with its scope, 06:26Z</td>
+</tr>
+<tr>
+<td>9. Detectors (Step 13)</td>
+<td>5 of layer 5, 3 of layer 6; the old profile reconciliation reads only its own rows</td>
+<td>models/detectors</td>
+<td>Section 3</td>
+</tr>
+<tr>
+<td>10. Tests (section 6)</td>
+<td>Section 3</td>
+<td>models/integration/_unit_tests, tests/integration, the two yml files</td>
+<td>Section 3</td>
+</tr>
+<tr>
+<td>11. Profile values runbook (Step 16)</td>
+<td>setup/runbooks/we-2348/01_build_baseline_profile_values.sql</td>
+<td>the file</td>
+<td>2 rows under k129ki943; the first batch's 37 kept</td>
+</tr>
+<tr>
+<td>12. Expectations and baselined set (Step 17)</td>
+<td>22 expectation rows; 13 tables and 9 histories baselined</td>
+<td>seeds/seed_build_expectations.csv, macros/verification/baseline_tables.sql</td>
+<td>verify_build: 56 tables, no warning</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Verified live output</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Verification</th>
+<th>Environment and clock</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The full build series, deploy/full_build.sh</td>
+<td>DEV__CLINICAL_UDM__CLAUDE_WS, 2026-12-06 06:26Z</td>
+<td>capture_baseline, seed, transform (127 nodes), detect (29), test (311), verify_build: each ok</td>
+<td>/tmp/full_build_20261206_062637.log on the workstation</td>
+</tr>
+<tr>
+<td>Deliveries against the landing at the visits read</td>
+<td>DEV__CLINICAL_UDM__CLAUDE_WS, 06:28Z</td>
+<td>1,891 = 152 + 1,552 + 97 + 90, the landing's own count; L6-A reports nothing</td>
+<td>detector_sql_jen_immport_healthcare_delivery_count</td>
+</tr>
+<tr>
+<td>The known key, SUB204640's party role</td>
+<td>DEV__CLINICAL_UDM__CLAUDE_WS, 06:28Z</td>
+<td>22 delivery roles carry 8d91018e6cba1f422fd5f5d6cb959445: his 2 challenges and 20 antibody tests at visits 01 and 10</td>
+<td>Query in the implementation guide's section 7</td>
+</tr>
+<tr>
+<td>His challenge at visit 01</td>
+<td>DEV__CLINICAL_UDM__CLAUDE_WS</td>
+<td>HEALTHCARE_DELIVERY_ID fd7ab6ea0fd8f7699cbd94f411b154d8, the key the design printed for it at level 3</td>
+<td>Design D-19's table of key levels</td>
+</tr>
+<tr>
+<td>The four consumer probes, Q-1 to Q-4</td>
+<td>DEV__CLINICAL_UDM__CLAUDE_WS, 06:31Z</td>
+<td>Each agrees with its landing query, group by group; the Sjögren's arms labeled Baminercept Experimental and Placebo Comparator in the integration, Baminercept and Placebo in the source file</td>
+<td>profiling/immport/we2348/29_probes_from_integration.sql against queries 05, 07, 09 and 10</td>
+</tr>
+<tr>
+<td>The full build series on a clean checkout of fc5b53c, from empty new tables</td>
+<td>DEV__CLINICAL_UDM__CLAUDE_WS, 06:51Z</td>
+<td>Every step ok; 317 tests, no warning; verify_build no warning; the 13 tables from 0 to their rows</td>
+<td>/tmp/full_build_20261206_065144.log</td>
+</tr>
+<tr>
+<td>Both runbooks, the full build series and the retraction proof as the QA identity, CLINICAL_UDM_QA_DEPLOY with CLINICAL_UDM_QA_ROLE</td>
+<td>A throwaway copy of QA, 06:54Z to 06:57Z, dropped 06:58Z</td>
+<td>Every step ok; 317 tests, no warning; the first batch's 37 profile rows kept</td>
+<td>The code review, k129ki953</td>
+</tr>
+<tr>
+<td>The first batch unchanged</td>
+<td>DEV__CLINICAL_UDM__CLAUDE_WS, 06:28Z</td>
+<td>Its 17 tables' counts equal to the baseline B-1; its detectors' findings equal to B-3; its 37 profile rows kept (B-4)</td>
+<td>verify_build; CONFIG.DATA_FINDING</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Test outcome</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test scope</th>
+<th>Planned</th>
+<th>Passed</th>
+<th>Failed</th>
+<th>Disposition or evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layer 1, built-ins</td>
+<td>63</td>
+<td>81</td>
+<td>0</td>
+<td>The plan's 63 on the 13 tables, 12 on the four new histories (delta 6) and 6 on three source system pointers (delta 8)</td>
+</tr>
+<tr>
+<td>Layer 2, expectations</td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+<td>dbt-expectations from the vendored copy</td>
+</tr>
+<tr>
+<td>Layer 3, unit tests</td>
+<td>23</td>
+<td>23</td>
+<td>0</td>
+<td>Not run failing first (delta 1); each seen failing under a mutation of its behavior, 06:49Z (delta 9)</td>
+</tr>
+<tr>
+<td>The retraction proof</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>Added by the code review (delta 8); PASS on dev and as the QA identity</td>
+</tr>
+<tr>
+<td>Layer 4, logic assertions</td>
+<td>9</td>
+<td>9</td>
+<td>0</td>
+<td>Each zero rows over a non-empty population</td>
+</tr>
+<tr>
+<td>Layer 5, detectors</td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+<td>L5-A 40 findings, the landing's count of -0.01 at visits 01 and 10; L5-B 2; the three code list detectors none</td>
+</tr>
+<tr>
+<td>Layer 6, reconciliations</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>No finding from L6-A, L6-B or L6-C</td>
+</tr>
+<tr>
+<td>Layer 7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>NA, as planned</td>
+</tr>
+<tr>
+<td>Consumer probes</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>Section 2</td>
+</tr>
+<tr>
+<td>Full-build guardrails</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>The build series and the structure comparison, dev only</td>
+</tr>
+<tr>
+<td>Existing tests</td>
+<td>all</td>
+<td>all but 1</td>
+<td>1</td>
+<td>av_category_type_category_type_code warned: its list lacked the two new types; rewritten, rerun green 06:29Z (delta 5)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Finance workbook delivery and UAT evidence</h3>
+<p>For finance reporting branches, record delivered workbook revision/location, reporting period, repository generation script, query/build references, technical reconciliation evidence and consumer acceptance or pending cases under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>4. Deltas from the plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Delta</th>
+<th>Planned</th>
+<th>Actual</th>
+<th>Why</th>
+<th>Canonical document or standard updated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The 23 unit tests written first and run failing before their behavior (test plan section 2; k23ki224)</td>
+<td>Written alongside the models in one pass; all pass</td>
+<td>Order of work</td>
+<td>None changed; the order is the plan's and stands. Exception granted to this branch by Ray, 2026-12-06 02:15 ET, only because the proof of concept's date is near</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The staging-level unit tests (VN-1, VN-2, VN-4, VN-5, CM, KY-2, KY-3) on the histories, given source rows (guide section 6)</td>
+<td>On the ephemeral staging models themselves</td>
+<td>dbt 2 requires a test of the history to mock the staging model, which would bypass the behavior; it tests an ephemeral model directly</td>
+<td>This document</td>
+</tr>
+<tr>
+<td>3</td>
+<td>VN-5 covers SUB204617's 13, SUB204620's C10 and SUB169215's saliva 2012</td>
+<td>The two challenge cases only</td>
+<td>One unit test runs one model; the saliva case runs the same gate macro</td>
+<td>This document</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Unit tests at severity error</td>
+<td>No severity key</td>
+<td>dbt 2 rejects the key on a unit test; a unit test fails as an error</td>
+<td>This document</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Existing tests kept (guide section 6)</td>
+<td>av_category_type_category_type_code rewritten to list the two new category types</td>
+<td>It would warn on every build</td>
+<td>This document</td>
+</tr>
+<tr>
+<td>6</td>
+<td>63 layer 1 tests</td>
+<td>75: 12 more on the four new histories, after models/storage/immport/schema.yml</td>
+<td>Every history in the project carries them</td>
+<td>This document</td>
+</tr>
+<tr>
+<td>8</td>
+<td>No code review step in the guide</td>
+<td>The code review (k129ki953) fixed six findings at fc5b53c: grain stated on 18 integrators, six tests on three source system pointers, the value trace over all six findings, a retraction proof, the QA environment runbook, and delta 9</td>
+<td>The code review standard</td>
+<td>The code review</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Unit tests seen failing before their behavior</td>
+<td>Seen failing after, each under a mutation of its behavior in a scratch copy: 23 of 23</td>
+<td>Delta 1</td>
+<td>profiling/immport/we2348/31_unit_test_mutations.py</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The profile runbook loads six rows (guide Step 16)</td>
+<td>Two, P-14's 75 and 9</td>
+<td>The profile prints its grains over all visits, not the delivery counts at the visits read; the guide said a value it does not print is not added. The delivery counts are reconciled by L6-A</td>
+<td>This document</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Known characteristics</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Characteristic</th>
+<th>Design disclosure</th>
+<th>Operational meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No calendar dates</td>
+<td>D-18</td>
+<td>Every visit, episode and diagnosis date is empty; time is the visit number</td>
+</tr>
+<tr>
+<td>SDY1520 has 85 episodes, the challenge table 84 subjects</td>
+<td>D-2, D-12; P-15</td>
+<td>SUB204623 has antibody tests at visit 01 and no challenge at visits 1 or 10</td>
+</tr>
+<tr>
+<td>10 peanut subjects are under the trial, with no diagnosis: the 9 of the challenge table with no arm, and SUB204623</td>
+<td>D-15, D-16; P-14</td>
+<td>Read real against dummy on the 75 with an arm</td>
+</tr>
+<tr>
+<td>Units of Ara h 1 to 3, egg and milk assumed</td>
+<td>D-9; S-1</td>
+<td>Until the data center answers</td>
+</tr>
+<tr>
+<td>40 antibody results below detection at visits 01 and 10</td>
+<td>D-9; P-6</td>
+<td>Kept as -0.01 with the Below detection qualifier; the mart divides by the smallest measurable value</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Where this feeds</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Downstream consumer or process</th>
+<th>Dependency</th>
+<th>Handoff reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The mart and semantic layer, then the Hex dashboard and Sisu</td>
+<td>Read the 13 tables; the verdicts are computed there (D-11)</td>
+<td>Design section 9</td>
+</tr>
+<tr>
+<td>QA</td>
+<td>Run and certified 2026-12-06: the same build by the QA identity, every gate passed or not applicable</td>
+<td>The QA certification, k129ki954</td>
+</tr>
+<tr>
+<td>The pull request into qa</td>
+<td>Written from Template: Pull Request, k12ki334, citing these documents</td>
+<td>Standard k12ki27, the pull request</td>
+</tr>
+</tbody>
+</table></div>
+<h2>7. Follow-up work</h2>
+<p>Follow-up issues live in the post-production document; this section contains references only.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Follow-up</th>
+<th>Post-production reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The QA build and certification: done 2026-12-06, k129ki954</td>
+<td>Manager task 2348</td>
+</tr>
+<tr>
+<td>The test plan's coverage table, section 2.1, brought current from the branch's diff</td>
+<td>Manager task 2348</td>
+</tr>
+<tr>
+<td>The data center's answer on the assumed units (S-1)</td>
+<td>Design section 2.3</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Verdict: every section of the template present and filled; the standard's eight sections for a post-implementation guide each met, its QA certification reference added 2026-12-06 18:40Z with WE-2353 (that guide's step 13). Built by the author 2026-12-06 07:02Z.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>What the standard asks (k12ki27, The Post-Implementation Guide)</th>
+<th>Where it is met</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(1) Header with references to the design, guide, test plan and QA certification</td>
+<td>Header; the QA certification is k129ki954, certified 2026-12-06</td>
+</tr>
+<tr>
+<td>(2) What shipped, every planned deliverable with repository and warehouse evidence</td>
+<td>Section 1: the guide's 12 deliverables</td>
+</tr>
+<tr>
+<td>(3) Verified live output, with environment and clock</td>
+<td>Section 2</td>
+</tr>
+<tr>
+<td>(4) Test outcome: planned, passed, failed, dispositioned</td>
+<td>Section 3</td>
+</tr>
+<tr>
+<td>(5) Deltas, what differed, why, and where the lesson went</td>
+<td>Section 4: nine deltas</td>
+</tr>
+<tr>
+<td>(6) Known characteristics, limited to what the design disclosed</td>
+<td>Section 5, each citing its decision</td>
+</tr>
+<tr>
+<td>(7) Where this feeds</td>
+<td>Section 6</td>
+</tr>
+<tr>
+<td>(8) Follow-up work as references only</td>
+<td>Section 7</td>
+</tr>
+<tr>
+<td>Numbers carry their read time</td>
+<td>Each count in sections 1 to 3 names its clock</td>
+</tr>
+</tbody>
+</table></div></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

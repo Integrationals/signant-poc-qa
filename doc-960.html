@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code review · The outcome marts and metrics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Code review · The outcome marts and metrics</h1><p class="lead">The review&#x27;s findings and their fixes.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The outcome marts and metrics: code review. Built from Pilot, our knowledge base, knowledge 130 item 960, as of 2026-12-06 18:14 UTC; private details such as addresses, identifiers and accounts are masked here.</p><div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Branch</strong></td>
+<td>claude_ws/we-2353-outcome-marts-and-metrics, reviewed tip aa1a98d, snapshot ~/code_review/we-2353/code; fixes at 0fc93b9 and 490490c</td>
+</tr>
+<tr>
+<td><strong>Base</strong></td>
+<td>qa 10bc306; the branch is 0 commits behind qa, so the three-dot diff is the pull request's view: 82 files added, 5 changed at the reviewed tip</td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td>The code review standard (k12ki19); Object Naming (k12ki147); One qa Pull Request per Branch (k12ki564)</td>
+</tr>
+<tr>
+<td><strong>Documents</strong></td>
+<td>Mart design k130ki956 v2; test plan k130ki958 v1; implementation guide k130ki959 v1.1</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>COMPLETE for the pull request, 2026-12-06 18:45Z, at 490490c: F-1 to F-6 fixed at 0fc93b9 and proven; F-7 and F-8 fixed on Ray's answers 1y2y of 13:11 ET; F-9 to F-11 open threads; every completion criterion done</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>Written by Ray Serrano; edited by Claude. Reviewed by a second model, Claude Fable 5.2, the build having been written by Claude Opus 5.5. The guide and the test plan read whole, the design read whole but for its diagrams; every added model, test, detector and YAML generator read; mechanical checks over the snapshot; queries on DEV__CLINICAL_UDM__CLAUDE_WS, 2026-12-06 17:55Z to 18:40Z, and one on CLINICAL_UDM_QA, 18:02Z</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Findings</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>State</th>
+<th>Finding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F-1</td>
+<td>Medium</td>
+<td>Fixed, 0fc93b9</td>
+<td>Eleven keys of the three finer metric tables carried no Layer 1 test</td>
+</tr>
+<tr>
+<td>F-2</td>
+<td>Low</td>
+<td>Fixed, 0fc93b9</td>
+<td>test_dim wrote the units and outcome types as literals; two read markers were read by nothing</td>
+</tr>
+<tr>
+<td>F-3</td>
+<td>Medium</td>
+<td>Fixed as far as it can be, 0fc93b9</td>
+<td>The unit tests were written beside the models; three could not fail for the defect they name</td>
+</tr>
+<tr>
+<td>F-4</td>
+<td>Medium</td>
+<td>Fixed, 0fc93b9</td>
+<td>The saliva flow and test_dim's visit logic had no unit test</td>
+</tr>
+<tr>
+<td>F-5</td>
+<td>Low</td>
+<td>Fixed, 0fc93b9; open thread for the engine</td>
+<td>The engine's unit-test comparison does not tell -0.01 from 0.01</td>
+</tr>
+<tr>
+<td>F-6</td>
+<td>Medium</td>
+<td>Fixed, 0fc93b9</td>
+<td>The twenty mart tables stood outside the baseline facility</td>
+</tr>
+<tr>
+<td>F-7</td>
+<td>Medium</td>
+<td>Fixed: design v3, test plan v2, guide v1.2</td>
+<td>The design and the test plan still read as before the build's agreed changes</td>
+</tr>
+<tr>
+<td>F-8</td>
+<td>Low</td>
+<td>Fixed, 490490c; k129ki952 v1.1</td>
+<td>The guide's step 13, the re-render of the treatment outcomes' post-implementation guide, is not done</td>
+</tr>
+<tr>
+<td>F-9</td>
+<td>Low</td>
+<td>Open thread</td>
+<td>The semantic layer has passed the validator, not yet MetricFlow itself</td>
+</tr>
+<tr>
+<td>F-10</td>
+<td>Low</td>
+<td>Open thread</td>
+<td>The completeness reconciliation compares results present, not results due</td>
+</tr>
+<tr>
+<td>F-11</td>
+<td>Low</td>
+<td>Open thread</td>
+<td>The trials' codes, thresholds and end days are written as literals in models and metric filters</td>
+</tr>
+</tbody>
+</table></div>
+<h3>F-1. Keys with no Layer 1 test</h3>
+<ul>
+<li>Why it matters: the design's proof (5.3) and the standard ask for not null and relationships on every foreign key; a key that resolves to nothing drops rows silently from every grouped metric.</li>
+<li>Evidence: in the snapshot, trial_id, arm_id, site_id and disposition_id of subject_segment_metric and subject_test_change_metric, the first three of outcome_finding_metric, and the segment's start_study_day, were declared with no test. Read on dev 17:58Z: none was null and none an orphan.</li>
+<li>Fixed, 0fc93b9: not_null and relationships on each; the start day also joins study_day_dim as an entity.</li>
+</ul>
+<h3>F-2. Literals where integration holds the value</h3>
+<ul>
+<li>Evidence: test_dim decoded the unit and the outcome type by a case expression, though the design's map (3.3) names UNIT_OF_MEASURE and OUTCOME_TYPE as their source; unit_of_measure_read and outcome_type_read, created by this branch, had no reader.</li>
+<li>Fixed, 0fc93b9: test_dim joins both through their read markers; only the derived flow's unit stays a literal, with its derivation.</li>
+</ul>
+<h3>F-3. Unit tests never seen failing for their own defect</h3>
+<ul>
+<li>Why it matters: the test-driven development standard (k23ki224) asks each test to fail before its behavior exists. Commit 91be3c1 adds models and tests together; the red run it reports emptied each model's output, which shows a test asserts on rows, not that it catches its defect.</li>
+<li>What was done, 0fc93b9: profiling/immport/we2353/01_unit_test_mutations.py breaks each behavior in a scratch copy and runs the tests that guard it. 53 mutations; 52 caught by their unit tests, the other by Layer 4 (F-5). Results and log beside the script.</li>
+<li>It found three tests that passed under their mutation: P7 (a zero baseline passes tenfold with or without the floor), P37 (its values sat off the ladder, so no step could show) and P47 (a subject with no row never pairs, whatever the filter). P7b is added; P37 and P47 have sharper fixtures. This does not make the order of work the standard's; the pull request says so.</li>
+</ul>
+<h3>F-4. Logic with no unit test</h3>
+<ul>
+<li>Evidence: the saliva flow, volume over minutes (G-3), is computed in subject_test_change_metric and was reached by no test; P20 mocked its result. test_dim's choice of a test's own schedule row over its trial's, and the empty end visit of a test not planned (G-2), had none.</li>
+<li>Fixed, 0fc93b9: P56 and P57 on the flow, P58 and P59 on test_dim, each caught by a mutation.</li>
+</ul>
+<h3>F-5. A sign the unit test cannot see</h3>
+<ul>
+<li>Evidence: P51 expects -0.01 kept as sent. With the model changed to write the absolute value it still passed; with its expected value written 0.01 it passed too (dbt 2.0.14, 18:20Z). The compiled inputs carry the sign, so the comparison loses it.</li>
+<li>Fixed, 0fc93b9: tests/marts/logic_finding_rows_equal_integration_items now compares each finding's value with integration's. It warned with the mutation built on dev and passed with the model restored (18:26Z).</li>
+<li>Open thread: the engine's behavior, to report to dbt; the treatment outcomes' unit tests that expect a negative value deserve the same look.</li>
+</ul>
+<h3>F-6. Marts outside the baseline</h3>
+<ul>
+<li>Why it matters: the baseline capture standard (k12ki34) lists every table the build writes; the guide's own B-1 expected verify_build to show CONFORMED_DM's tables. It watched 56 tables, none of them a mart, so a later change that emptied a mart would pass.</li>
+<li>Fixed, 0fc93b9: the twenty tables join macros/verification/baseline_tables.sql with their first-load expectations; verify_build reads 76 tables, no warning.</li>
+</ul>
+<h3>F-7. Documents behind the build</h3>
+<ul>
+<li>Why it matters: the standard asks that a decided row change only by a decision that names it, and that the row be rewritten before the code. Ray agreed the build's changes as G-9 to G-13 (12:40 ET); the guide carries them. The design and the test plan do not.</li>
+<li>The design, v2: its measures map (3.2) gives the change table a challenge verdict key it does not have, and lacks the finding's baseline band and the participation's baseline challenge result; its metric list (1.4) says 45, the build has 57; its proof (5.3) bounds the fold change above zero, the build at or above zero; day_dim's range; its instance row for SUB204649 shows exit day 1, QA holds 2 (read 18:02Z).</li>
+<li>The test plan, v1: 52 unit tests, the build has 61; Layer 4's second statement now compares values.</li>
+<li>The guide, v1.1: counts to correct (20 tables, not 18; 5 visits, 17 tests, 7 dispositions as dated samples), the seeds' load stamp column, the pipeline and mart_modified selectors, and this review's fixes.</li>
+<li>Fixed on Ray's answer 1y, 13:11 ET: the design is at v3 with decisions D-28 to D-32 (its diagrams still v2's, said in its status), the test plan at v2 with paths P7b, P28b and P53 to P59, the guide at v1.2 with G-14 and G-15; each read back from Pilot identical. While writing the test plan, a splice file left from the morning was run by mistake and set its status line back to draft for about two minutes; version 2 replaced it, and the old splice files are deleted.</li>
+</ul>
+<h3>F-8. Step 13 half done</h3>
+<ul>
+<li>Evidence: the change to profiling/immport/we2348/30_render_post_implementation.py is committed (4cad642); the post-implementation guide k129ki952 has not been rendered again with its QA certification reference.</li>
+<li>Fixed on Ray's answer 2y, 13:11 ET, 490490c: the render's replacements and k129ki952, v1.1, name the certification k129ki954 in the header, the next steps, the follow-ups and the compliance record.</li>
+</ul>
+<h3>F-9 to F-11. Open threads</h3>
+<ul>
+<li>F-9: the semantic manifest passes dbt-semantic-interfaces 0.10.5 with no error (57 metrics, 26 saved queries), which checks structure and names. No query has run through MetricFlow; that is Layer 7 on QA after the merge, by the exception of 2026-12-06 10:37 ET. The joins through the participation (G-11) and the two tables with a declared primary entity are the first to try there.</li>
+<li>F-10: the test plan's third reconciliation names completeness against the landing; the detector compares end-visit results present. The count due rests on integration's exit day, which the first batch's reconciliations cover.</li>
+<li>F-11: SDY1520, SDY823, 5,044 mg, days 364 and 168, and the thresholds of C-3 are literals in subject_trial_metric and in two metric filters. They are the release's stated hypotheses; a third trial would need them in reference data.</li>
+</ul>
+<h2>Seven-layer coverage, per new model</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>L1</th>
+<th>L2</th>
+<th>L3</th>
+<th>L4</th>
+<th>L5</th>
+<th>L6</th>
+<th>L7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The fifteen dimensions</td>
+<td>key unique and not null; codes' accepted values</td>
+<td>n/a: no measures</td>
+<td>test_dim P58, P59</td>
+<td>through the metric tables</td>
+<td>n/a</td>
+<td>through the metric tables</td>
+<td>on QA</td>
+</tr>
+<tr>
+<td>subject_trial_metric and its spine</td>
+<td>key; 9 foreign keys; the challenge result's values</td>
+<td>screening days</td>
+<td>P1 to P26, P7b, P53, P54</td>
+<td>one row per subject role</td>
+<td>n/a: nothing newly read</td>
+<td>success by arm</td>
+<td>on QA</td>
+</tr>
+<tr>
+<td>subject_segment_metric</td>
+<td>key; 6 foreign keys</td>
+<td>days in segment</td>
+<td>P52</td>
+<td>through its keys</td>
+<td>n/a</td>
+<td>first batch's</td>
+<td>on QA</td>
+</tr>
+<tr>
+<td>outcome_finding_metric</td>
+<td>key; 8 foreign keys</td>
+<td>none: values as sent</td>
+<td>P49 to P51, P55</td>
+<td>rows and values equal integration's</td>
+<td>n/a</td>
+<td>the outcomes'</td>
+<td>on QA</td>
+</tr>
+<tr>
+<td>subject_test_change_metric</td>
+<td>8 foreign keys</td>
+<td>fold, steps, the two flags</td>
+<td>P27 to P43, P28b, P56, P57</td>
+<td>rows equal randomized times tests</td>
+<td>n/a</td>
+<td>folds and results present</td>
+<td>on QA</td>
+</tr>
+<tr>
+<td>test_subject_pair_metric</td>
+<td>4 foreign keys</td>
+<td>pair score</td>
+<td>P44 to P48</td>
+<td>pairs equal reactors times non-reactors</td>
+<td>n/a</td>
+<td>Ara h 2 IgE's power</td>
+<td>on QA</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Completion criteria</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>State</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Branch compared with the design</td>
+<td>Done, with F-7</td>
+<td>Decisions D-1 to D-27 against the snapshot; G-9 to G-13 the agreed differences</td>
+</tr>
+<tr>
+<td>Branch compared with the guide, unit by unit</td>
+<td>Done, with F-7, F-8</td>
+<td>Steps 1 to 14 against the snapshot</td>
+</tr>
+<tr>
+<td>Branch compared with the test plan</td>
+<td>Done, with F-3, F-4, F-7</td>
+<td>52 paths present; Layers 1, 2, 4, 6 present; Layer 7 on QA</td>
+</tr>
+<tr>
+<td>The author's database against the guide's verification and the plan's real-data expectations</td>
+<td>Done</td>
+<td>Dev, 17:55Z to 18:40Z: 138, 296, 2,140, 854, 7,425 rows; success 12, 11, 3; later withdrawal 8 of 23 and 2 of 23; completeness due 72 per peanut test; the design's instance rows but one (F-7)</td>
+</tr>
+<tr>
+<td>Every warning dispositioned</td>
+<td>Done</td>
+<td>The dev series has no test warning. Each step prints the engine's notice that it skipped semantic validation for want of a platform file; the manifest is validated apart (F-9)</td>
+</tr>
+<tr>
+<td>Every commit to the reviewed tip read</td>
+<td>Done</td>
+<td>4cad642, 1a50a09, 91be3c1, 23916ca, aa1a98d</td>
+</tr>
+<tr>
+<td>Fixes proven by a full build</td>
+<td>Done</td>
+<td>0fc93b9, dev full series 18:38Z: 515 tests, no warning, verify_build 76 tables ok. The dev clone is this morning's; the fresh clone is the QA run's</td>
+</tr>
+</tbody>
+</table></div></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

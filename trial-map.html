@@ -1,0 +1,144 @@
+<!DOCTYPE html>.
+
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinical Trial Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, precise — a briefing map before a call
+   IDEA: a study binder's tabbed org chart: each tab opens one level deeper
+   PICTURE: radial map, the current level's subject in the centre, its parts around it
+   COLOUR and TYPE: white, ink, signal green band; Space Grotesk titles, Inter text
+   LAYOUT: breadcrumb, map left, definition card right; stacks to a list on phones */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1A1A1A;--mute:#5f6368;--g:#0b7d93;--mist:#e9fdfc;--line:#d7e6e6;--card:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+header.band{background:var(--g);color:#04140c}
+h1{font:700 clamp(28px,4vw,44px)/1.05 Figtree,sans-serif;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;max-width:70ch}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.crumbs button,.btn{font:600 14px "Source Sans 3",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:10px 14px;min-height:44px;cursor:pointer}
+.crumbs button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.crumbs span{color:var(--mute)}
+button:focus-visible,g.node:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:560px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.list{display:none}
+aside{background:var(--mist);border-radius:14px;padding:20px;align-self:start;position:sticky;top:16px}
+aside h2{font:700 24px/1.1 Figtree,sans-serif;margin:0 0 4px}
+aside .abbr{color:var(--g);font-weight:600;margin:0 0 10px}
+aside .udm{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:15px}
+aside .udm b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.hint{color:var(--mute);font-size:14px}
+g.node{cursor:pointer}
+g.node rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+g.node.drill rect{fill:var(--mist);stroke:var(--g);stroke-width:2.5}
+g.node.poc rect{stroke:var(--ink);stroke-width:2.5}g.node.poc text.sub{fill:var(--g);font-weight:600}
+aside .poc{border-top:2px solid var(--g)}aside .poc b{color:var(--g)}
+g.node.sel rect{fill:var(--mist);stroke:var(--ink)}
+g.node text{fill:var(--ink);font:600 13px "Source Sans 3",sans-serif}
+g.node text.sub{fill:var(--mute);font-weight:400;font-size:12px}
+g.center rect{fill:var(--ink);stroke:none}g.center text{fill:var(--bg);font:700 16px Figtree,sans-serif}
+line.l{stroke:var(--line);stroke-width:1.5}
+.note{max-width:1240px;margin:0 auto;color:var(--mute);font-size:13px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{display:none}.list{display:grid;gap:8px}aside{position:static}
+.list button{text-align:left;font:600 15px "Source Sans 3",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.list button.drill{border:2px solid var(--g);background:var(--mist)}.list button.poc{border:2px solid var(--ink)}.list button small{display:block;color:var(--mute);font-weight:400}}
+@media(prefers-reduced-motion:no-preference){g.node{transition:opacity .25s}}
+g.center rect,g.center.sel rect{fill:var(--ink)!important;stroke:var(--ink)}g.center text{fill:#fff!important}</style></head><body>
+
+<main class="band">
+<div class="crumbs" id="crumbs"></div>
+<div class="wrap">
+<div><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Map of the current level"></svg></div><div class="list" id="list"></div></div>
+<aside id="card" aria-live="polite"></aside>
+</div>
+<p class="note">Signant product areas are as named on its public site; every definition is a short summary for orientation. The model level shows the two models: the trial as a Volume 1 work effort project, and each patient-level task as a Volume 2 health care delivery.</p>
+</main>
+<script>
+{
+const L={
+eco:{title:"Trial ecosystem",center:"Clinical trial",cdesc:"A study testing whether a treatment works and is safe in people, run under a protocol and reported to a regulator.",nodes:[
+{n:"Sponsor",d:"The company that owns and pays for the trial, usually a drug maker.",u:"Party role",to:"trial"},
+{n:"CRO",a:"Contract Research Organization",d:"A company the sponsor hires to run the trial for it.",u:"Party role"},
+{n:"Site",d:"A hospital or clinic where participants are seen and data is collected.",u:"Party role (facility)",poc:"ORGANIZATION; PARTY_ROLE as Clinical Trial Site; WORK_EFFORT for each arm as run at a site. Five sites in the peanut allergy trial."},
+{n:"Subject",a:"Participant",d:"A patient enrolled in the trial after consent and eligibility checks.",u:"Party role; status = disposition",poc:"PERSON; PARTY_ROLE as Clinical Trial Subject; WORK_EFFORT_ROLE for the participation; WORK_EFFORT_ROLE_STATUS for its segments and disposition; their classifications for the reasons. 138 subjects across the two trials."},
+{n:"PI",a:"Principal Investigator",d:"The physician responsible for the trial at one site.",u:"Health care delivery role"},
+{n:"IRB",a:"Institutional Review Board",d:"The ethics committee that approves the trial for a site.",u:"Party role; approval = certification status"},
+{n:"FDA",a:"Food and Drug Administration",d:"The US regulator that approves drugs, using the trial's submitted data.",u:"Party role; issues the certification"},
+{n:"Signant Health",d:"Clinical trial technology company: patient-outcome capture, randomization and supply, and trial data aggregation.",u:"Party role (vendor)",to:"signant"},
+{n:"Trial data",d:"Every system and standard the trial's data passes through, from capture to submission.",u:"The integration problem",to:"data"}]},
+trial:{title:"Inside a trial",center:"Protocol",cdesc:"The trial's plan: who qualifies, which visits, and what is done at each.",cu:"Work effort template, instantiated per subject",nodes:[
+{n:"Phase",d:"Stage of testing: I safety in a few people, II dose and early effect, III large proof of effect before approval, IV monitoring after approval.",u:"Classification"},
+{n:"Endpoint",d:"The outcome measured to judge whether the drug works; the primary endpoint is the main one.",u:"The hypothesis: offering + diagnosis type + outcome type",poc:"HEALTHCARE_OFFERING for the test; HEALTHCARE_DELIVERY_OUTCOME and its items for the findings; the verdicts the marts derive: patch success, body response, benefit."},
+{n:"Arm",d:"A group receiving one treatment: drug, dose or placebo.",u:"Classification of health care delivery",poc:"WORK_EFFORT for each arm, linked to its trial by WORK_EFFORT_ASSOCIATION (Breakdown). Three arms in the peanut allergy trial, two in Sjögren's syndrome."},
+{n:"Randomization",d:"Assigning each subject to an arm by chance.",u:"Subject-to-arm assignment",poc:"WORK_EFFORT_ROLE: the subject's participation in an arm; its status the randomization and maintenance segment."},
+{n:"Blinding",d:"Hiding which arm a subject is in; double-blind hides it from subject and site staff.",u:"Visibility rule on the assignment"},
+{n:"Visit",d:"A scheduled encounter where the protocol's activities happen.",u:"Health Care Visit",poc:"HEALTHCARE_VISIT: the baseline and week 52 visits of the peanut allergy trial; screening, week 0 and week 24 of Sjögren's syndrome."},
+{n:"AE",a:"Adverse Event",d:"Any harmful medical occurrence during the trial, caused by the drug or not.",u:"New Health Care Episode + Diagnosis"},
+{n:"SAE",a:"Serious Adverse Event",d:"An AE causing death, hospitalization or disability; reported fast.",u:"Same, classified serious"},
+{n:"Deviation",a:"Protocol deviation",d:"Anything done differently from the protocol.",u:"Actual vs planned work effort"},
+{n:"The model",d:"Where each of these lands in the Universal Data Model.",u:"Vol 1 work effort (the trial) + Vol 2 Health Care (the deliveries)",to:"udm"}]},
+signant:{title:"Signant Health",center:"Signant Health",cdesc:"Clinical trial technology vendor serving sponsors and CROs.",nodes:[
+{n:"eCOA",a:"electronic Clinical Outcome Assessment",d:"Patients and clinicians report outcomes on a device: questionnaires, diaries, scales.",u:"Examination deliveries; outcomes"},
+{n:"RTSM",a:"Randomization and Trial Supply Management (also called IRT)",d:"Assigns subjects to arms and manages drug supply to sites.",u:"Arm assignment; drug administration supply"},
+{n:"Data aggregation",a:"Data aggregation and intelligence",d:"Signant's offer to bring a trial's data sources together for review and analysis.",u:"This is where a UDM hub fits",to:"data"},
+{n:"Sponsors",d:"Signant's customers: the companies that own the trials.",u:"Party role (customer)"},
+{n:"CROs",a:"Contract Research Organizations",d:"Also customers: they run trials for sponsors.",u:"Party role (customer)"},
+{n:"Sites",d:"Where Signant's tools are used day to day with subjects.",u:"Party role (facility)"}]},
+data:{title:"Trial data",center:"Trial data",cdesc:"Many separate systems capture one trial's data; standards then reshape it for analysis and submission.",nodes:[
+{n:"EDC",a:"Electronic Data Capture",d:"The system where sites enter trial data.",u:"Source system"},
+{n:"eCOA",a:"electronic Clinical Outcome Assessment",d:"Outcomes reported on a device by patients and clinicians.",u:"Source system"},
+{n:"IRT",a:"Interactive Response Technology",d:"Randomization and drug supply system.",u:"Source system"},
+{n:"Central lab",d:"Laboratory results for the trial's samples.",u:"Source system"},
+{n:"CDISC",a:"Clinical Data Interchange Standards Consortium",d:"The body that publishes the trial data standards.",u:"Party role (standards body)"},
+{n:"BRIDG",a:"Biomedical Research Integrated Domain Group model",d:"The ontology: CDISC's domain model of what trial things mean.",u:"Cross-check for the UDM"},
+{n:"CDASH",a:"Clinical Data Acquisition Standards Harmonization",d:"Standard fields for collecting data at the site.",u:"Input format"},
+{n:"SDTM",a:"Study Data Tabulation Model",d:"The reporting format: how trial data is tabulated for submission to the FDA.",u:"Output, like an invoice template"},
+{n:"ADaM",a:"Analysis Data Model",d:"The format statisticians build from SDTM for the analysis.",u:"Output"},
+{n:"ODM",a:"Operational Data Model",d:"CDISC's XML format for moving data system to system.",u:"Point-to-point interchange: the anti-pattern"},
+{n:"UDM hub",a:"Universal Data Model",d:"One canonical model every source maps into once; outputs are built from it.",u:"The answer to point-to-point",to:"udm"}]},
+udm:{title:"The model",center:"Trial project + health care delivery",cdesc:"Two models. The trial is a project: a work effort whose tasks include each patient's planned visits and activities. Each patient-level task is carried out as a health care delivery.",cu:"Silverston Vol 1 work effort and Vol 2 Health Care",nodes:[
+{n:"Health Care Episode",d:"One course of care for a condition; diagnosed as a diagnosis, ends in an outcome.",u:"Trial: the indication; an adverse event is a new episode",poc:"HEALTHCARE_EPISODE: the condition each subject presents with, peanut allergy or Sjögren's syndrome."},
+{n:"Health Care Visit",d:"One encounter with a start and end; an episode consists of visits.",u:"Trial: protocol visit",poc:"HEALTHCARE_VISIT, as above."},
+{n:"Examination",d:"Delivery subtype: an assessment of the patient.",u:"Trial: vitals, ECG, questionnaires (eCOA)",poc:"HEALTHCARE_DELIVERY, with its role (the subject) and effort (the arm or trial): each test given at a visit, from the food challenge to the antibody panels and saliva flow."},
+{n:"Procedure Delivery",d:"Delivery subtype: a procedure performed.",u:"Trial: sample collection"},
+{n:"Drug Administration",d:"Delivery subtype: a drug given.",u:"Trial: dosing; concomitant medication"},
+{n:"DME Delivery",a:"Durable Medical Equipment",d:"Delivery subtype: equipment issued.",u:"Trial: wearable device"},
+{n:"Health Care Offering",d:"The catalog of services and goods a delivery is 'of'.",u:"Trial: the study drug, classified investigational",poc:"HEALTHCARE_OFFERING: in this POC, the tests themselves, as the lab reports name them."},
+{n:"Diagnosis",d:"A determination of the patient's condition, with a type.",u:"Trial: indication; medical history; AE term",poc:"HEALTHCARE_DIAGNOSIS and its type, with ICD-10-CM codes: the eligibility diagnosis implied by enrollment."},
+{n:"Outcome",d:"Delivery outcome and episode outcome, typed by outcome type.",u:"Trial: the evidence for the endpoint",poc:"HEALTHCARE_DELIVERY_OUTCOME, its items (each finding with its value and UNIT_OF_MEASURE) and their classifications, such as below the limit of detection."},
+{n:"Certification",d:"An offering 'in need of approval by' a certification, with a status.",u:"Trial: regulator approval, the trial's purpose"},
+{n:"Work effort",d:"Volume 1: planned and performed work.",u:"Trial: the trial project and its plan, run per patient; each patient-level task is done as a delivery; deviations = actual vs planned",poc:"WORK_EFFORT for the trials and arms; WORK_EFFORT_ASSOCIATION, WORK_EFFORT_ROLE and WORK_EFFORT_ROLE_STATUS for each subject's path through the trial."}]}};
+const parent={trial:"eco",signant:"eco",data:"eco",udm:"eco"};
+let path=["eco"],sel=null;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cur=()=>L[path[path.length-1]];
+function go(k){const i=path.indexOf(k);if(i>=0)path=path.slice(0,i+1);else path.push(k);sel=null;render()}
+function up(){if(path.length>1){path.pop();sel=null;render()}}
+function show(i){sel=i;const lv=cur(),x=i<0?{n:lv.center,d:lv.cdesc,u:lv.cu}:lv.nodes[i];
+$("card").innerHTML=`<h2>${esc(x.n)}</h2>${x.a?`<p class="abbr">${esc(x.a)}</p>`:""}<p>${esc(x.d)}</p>${x.u?`<div class="udm"><b>In the model</b>${esc(x.u)}</div>`:""}${x.poc?`<div class="udm poc"><b>In this proof of concept</b>${esc(x.poc)}</div>`:""}${x.to?`<p><button class="btn" id="dn">Open level: ${esc(L[x.to].title)} ▾</button></p>`:""}${i<0&&path.length>1?`<p><button class="btn" id="upb">Up a level ▴</button></p>`:""}`;
+if(x.to)$("dn").onclick=()=>go(x.to);if($("upb"))$("upb").onclick=up;
+document.querySelectorAll("g.node").forEach(g=>g.classList.toggle("sel",+g.dataset.i===i))}
+function crumbs(){$("crumbs").innerHTML=path.map((k,i)=>`${i?"<span>›</span>":""}<button data-k="${k}"${i===path.length-1?' aria-current="page"':""}>${esc(L[k].title)}</button>`).join("");
+$("crumbs").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k))}
+function wrapTxt(s,max){const w=s.split(" "),out=[];let l="";for(const t of w){if((l+" "+t).trim().length>max&&l){out.push(l);l=t}else l=(l+" "+t).trim()}out.push(l);return out}
+function draw(){const s=$("svg"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const lv=cur(),n=lv.nodes.length,cx=W/2,cy=H/2,bw=Math.min(150,W/4.6),bh=50,rx=W/2-bw/2-8,ry=H/2-bh/2-8;
+let h="";const pts=lv.nodes.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
+pts.forEach(([x,y])=>h+=`<line class="l" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`);
+const box=(x,y,w,t,sub,cls,i)=>{const lines=wrapTxt(t,Math.floor(w/8));const hh=bh+(lines.length-1)*14;return `<g class="node ${cls}" tabindex="0" role="button" data-i="${i}" aria-label="${esc(t)}"><rect x="${x-w/2}" y="${y-hh/2}" width="${w}" height="${hh}" rx="10"/>${lines.map((l,j)=>`<text x="${x}" y="${y-(lines.length-1)*7+(sub?-4:4)+j*14}" text-anchor="middle">${esc(l)}</text>`).join("")}${sub?`<text class="sub" x="${x}" y="${y+(lines.length-1)*7+14}" text-anchor="middle">${esc(sub)}</text>`:""}</g>`};
+h+=box(cx,cy,Math.min(200,W/3.4),lv.center,"",'center',-1);
+lv.nodes.forEach((x,i)=>{h+=box(pts[i][0],pts[i][1],bw,x.n,x.to?"open ▾":(x.poc?"● in this POC":""),(x.to?"drill ":"")+(x.poc?"poc":""),i)});
+s.innerHTML=h;
+s.querySelectorAll("g.node").forEach(g=>{const i=+g.dataset.i;g.onclick=()=>show(i);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show(i)}};g.onmouseenter=()=>show(i)});
+if(sel!==null)show(sel)}
+function list(){const lv=cur();$("list").innerHTML=`<button data-i="-1">${esc(lv.center)}<small>${path.length>1?"Centre of this level · tap to go up":"Centre of this level"}</small></button>`+lv.nodes.map((x,i)=>`<button class="${x.to?"drill":""} ${x.poc?"poc":""}" data-i="${i}">${esc(x.n)}<small>${esc(x.a||(x.to?"Opens a level down":(x.poc?"In this proof of concept":"")))}</small></button>`).join("");
+$("list").querySelectorAll("button").forEach(b=>b.onclick=()=>{show(+b.dataset.i);$("card").scrollIntoView({behavior:"smooth",block:"nearest"})})}
+function render(){crumbs();draw();list();show(sel===null?-1:sel)}
+const ro=new ResizeObserver(draw);ro.observe($("svg"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Backspace"&&e.target===document.body)up()});
+render();
+}
+</script></body></html>

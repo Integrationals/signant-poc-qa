@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation guide · The treatment outcomes · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Implementation guide · The treatment outcomes</h1><p class="lead">Integrating the outcomes, step by step.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The treatment outcomes: implementation guide. Built from Pilot, our knowledge base, knowledge 129 item 951, as of 2026-12-06 07:04 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Implementation Guide</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Implementation Guide</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2348 — Treatment outcomes — branch <code>claude_ws/we-2348-treatment-outcomes</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2348 Design: integrating the treatment outcomes (k129ki946, v11 AGREED 2026-12-06) — profiling: WE-2348 Profile: the treatment outcome columns (k129ki943, v2.1 AGREED) — test plan: WE-2348 Test Plan: integrating the treatment outcomes (k129ki950, v3 AGREED 2026-12-06)</td>
+</tr>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td>The clinical UDM at v1.0.1 in the target database, built by WE-2297 (setup/infrastructure/consolidated/clinical_udm_v1.0.1.ddl) with the first batch loaded, so PARTY_ROLE, WORK_EFFORT and CATEGORY hold their rows; the four source tables landed in SOURCE_LAND.IMMPORT (setup/infrastructure/source_land/immport.sql); the branch at fef30e7 or later</td>
+</tr>
+<tr>
+<td><strong>Companions</strong></td>
+<td>None: one guide, no parts</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1.1 — AGREED 2026-12-06 (Ray)</strong> — written 2026-12-06 06:12Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, who decides; the implementer, human or agent, who builds from this guide with no other context; the QA agents, who repeat the build on QA</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Purpose and grounding recap</h2>
+<p>This guide implements WE-2348 Design: integrating the treatment outcomes (k129ki946, v11 AGREED 2026-12-06) and does not relitigate its decisions.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Design decision</th>
+<th>Settled rule used by the implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1</td>
+<td>Only the 19 Integrate columns, at the visits the dashboard reads: challenge visits 1 and 10, antibody visits 01 and 10, saliva phases 1000 and 2024, CXCL13 phases 2000 and 2024. A row at any other visit never leaves staging (Steps 4 and 5)</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>One episode per subject per trial, DESCRIPTION from seed_presenting_problem by trial; key level 8 (Step 9)</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>14 offerings from seed_healthcare_offering; an antibody test's code is the pair, as PEA IGG4; key level 10 (Steps 3 and 8)</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td>One delivery per in-scope source row, of its offering, part of its visit, treatment for its episode; datetimes empty; key level 3 (Step 10)</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>The delivery role points at the subject's existing PARTY_ROLE row, role type CLINICAL_TRIAL_SUBJECT; key level 4 (Step 10)</td>
+</tr>
+<tr>
+<td>D-6</td>
+<td>One outcome per delivery, typed by OUTCOME_TYPE, its explanation built from its items; key level 5 (Step 11)</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>The challenge's two findings: Allergic reaction in the challenge from CHALRESU through the trials' code mapping seed, Peanut protein tolerated from DSESUCPR in g (Step 11)</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>The saliva findings: Stimulated saliva volume in mL, Collection minutes in min as end minus start; the times of day not kept (Steps 5 and 11)</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>Antibody and CXCL13 levels as sent with their units; qualifiers Below detection (-0.01) and Above range (IGEGTLT 1) as classifications of the item (Steps 5 and 12)</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>ITEM_VALUE NUMBER(38,6) (Step 1)</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>No verdict integrated; EPISODE_OUTCOME not built (section 2, intentionally not done)</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>One visit per subject and visit number across a trial's tables, its key carrying no table; the number a string through the trials' code mapping seed; HEALTHCARE_VISIT_CODE carried (Steps 4, 6 and 9)</td>
+</tr>
+<tr>
+<td>D-13</td>
+<td>Object names; the three code lists in seed_immport_vocabulary read through normalize_immport_vocabulary, each with a detector (Steps 3, 4 and 13)</td>
+</tr>
+<tr>
+<td>D-14</td>
+<td>UNIT_OF_MEASURE copied from the reference architecture, seven units (Steps 1, 3 and 7)</td>
+</tr>
+<tr>
+<td>D-15</td>
+<td>The delivery effort joins each delivery to the subject's arm, or to the trial for a subject with no arm; key level 11 (Step 10)</td>
+</tr>
+<tr>
+<td>D-16</td>
+<td>One eligibility diagnosis per episode of a randomized subject, of the trial's diagnosis type; none for the 9 with no arm (Step 9)</td>
+</tr>
+<tr>
+<td>D-17</td>
+<td>Only the Volume 2 entities named used; the rest not built (section 2)</td>
+</tr>
+<tr>
+<td>D-18</td>
+<td>The departures as the design writes them: empty required dates, the visit code, HEALTHCARE as one word (Step 1)</td>
+</tr>
+<tr>
+<td>D-19</td>
+<td>Every key surrogate_id over named components built parent to child, levels 0 to 11; no key from a parent's id (section 2, identity recipes)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code in this guide is an illustrative pattern: more than pseudocode, less than shipping code. Do not copy it into the repo; implement it against the branch. Development is done when the output is shown correct against real data, per K#12 I#26.</p>
+<h3>Pattern declaration</h3>
+<ul>
+<li>Patterns instantiated: Source Staging (k14ki37); History Capture (k14ki38); History-fed Integrator (k14ki39); Include-list vocabulary (k14ki33) and its Vocabulary Gate (k14ki41); Classification (k14ki893); Target DDL with a delta (k14ki899); Reference data seed pattern (k14ki900). The measured finding as an item of its parent, a conjugation of PARTY_ITEM, follows the reference architecture's file models/integration/acqai/integrator_acqai_company_party_item_total_customers.sql, the first instance in this repository, aligned with it in Step 11</li>
+<li>Patterns introduced: None</li>
+</ul>
+<h2>2. Scope</h2>
+<h3>Deliverables</h3>
+<ol>
+<li>The target DDL at v1.0.2: the 13 new tables in setup/infrastructure/consolidated/clinical_udm_v1.0.2.ddl and the delta setup/infrastructure/delta_20261206_v1.0.1_to_v1.0.2.sql, run by setup/runbooks/we-2348/02_target_ddl_delta.sh (Step 1).</li>
+<li>The declared sources: the four source tables and five new seeds in models/sources.yml; the 13 new tables in models/integration/_sources_integration.yml with their layer 1 and 2 tests (Steps 2 and 15).</li>
+<li>Five new seeds, new rows in seed_category and seed_category_type, and the three code lists, as seven lists, in seed_immport_vocabulary with the same codes in normalize_immport_vocabulary (Step 3).</li>
+<li>Four source staging models and their four histories (Steps 4 and 5).</li>
+<li>Two prep models, one per trial, the subject-visits of the trial's tables (Step 6).</li>
+<li>The reference chain of the five seeds: five staging models, five histories, four integrators (Step 7, and Step 8 for the offering).</li>
+<li>Thirty integrators: per trial, the visit, the episode and the diagnosis (6); per source table, the delivery, delivery role, delivery effort, outcome, item and item classification (24) (Steps 9 to 12).</li>
+<li>The retraction scopes of the new integrators, in a new macro macros/pipeline/healthcare_retraction_scope.sql (Step 14).</li>
+<li>Five detectors of layer 5 and three reconciliations of layer 6; the existing profile reconciliation reads only its own profiles' rows (Step 13).</li>
+<li>The tests of the test plan: 63 of layer 1, 5 of layer 2, 23 unit tests, 9 logic assertions (section 6).</li>
+<li>The profile values runbook setup/runbooks/we-2348/01_build_baseline_profile_values.sql (Step 16).</li>
+<li>The build's expected movements in seeds/seed_build_expectations.csv and the new tables in macros/verification/baseline_tables.sql (Step 17).</li>
+</ol>
+<h3>Finance workbook delivery</h3>
+<p>For finance reporting branches, name the repository generation script, shared mart-level report query and parameters, reproducible generation/refresh steps, workbook metadata and sheets, and preservation of consumer observations under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch; it builds integration tables, read by the mart designed after.</p>
+<h3>What stays the same</h3>
+<p>Every existing table, model, key and row. PARTY_ROLE, WORK_EFFORT and CATEGORY are read, not written, except CATEGORY and CATEGORY_TYPE, which gain the design's eight categories and two category types through their existing integrators. The existing keys: the delivery role's PARTY_ROLE_ID is the key already on dev (KY-1). The macros surrogate_id, key_components, save_history, current_from_history, merge_into and immport_retraction_scope are used as they are. The first batch's detectors, unit tests and logic tests are kept unchanged.</p>
+<h3>Intentionally not done</h3>
+<ul>
+<li>The mart, the semantic layer, the Hex dashboard and Sisu: designed after this integration (design section 9).</li>
+<li>Any verdict: treatment success, more saliva, the halves by body response; EPISODE_OUTCOME (D-11, DD-1).</li>
+<li>The 155 deferred columns and every visit outside D-1 (D-1).</li>
+<li>Day numbers of visits and deliveries (DD-2), the delivery's subtype (DD-3), its planned task (DD-4), the reference architecture's fuller unit model (DD-5), one key formula table for every agent (DD-6).</li>
+</ul>
+<h3>Identity recipes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Natural code</th>
+<th>Surrogate-key composition</th>
+<th>Minting location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Table code (level 0)</td>
+<td>IMMPORT|CF6_OFC_COFAR6</td>
+<td>table_code(schema, identifier) of the source relation, so neither part is typed</td>
+<td>Each staging model, column table_code</td>
+</tr>
+<tr>
+<td>PARTY_ROLE (level 1), existing</td>
+<td>IMMPORT|SUBJECT|SUB204640</td>
+<td>surrogate_id([party_code, role_type_code])</td>
+<td>Read, not created: party_code from the subject role prep model, role_type_code from seed_role_type</td>
+</tr>
+<tr>
+<td>HEALTHCARE_VISIT (2)</td>
+<td>HEALTHCARE_VISIT_CODE = party_code | visit_number</td>
+<td>surrogate_id([party_code, visit_number])</td>
+<td>Prep model stg_harbor__immport_<trial>_visit_subject</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY (3)</td>
+<td>none</td>
+<td>surrogate_id([party_code, visit_number, table_code] + test parts, each test part value_code(table_code, column))</td>
+<td>Staging model of each source table</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_ROLE (4)</td>
+<td>none</td>
+<td>surrogate_id(level 3's components + [party_code, role_type_code])</td>
+<td>Delivery role integrator</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME (5)</td>
+<td>none</td>
+<td>surrogate_id(level 3's components + [outcome_type_code])</td>
+<td>Outcome integrator</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM (6)</td>
+<td>none</td>
+<td>surrogate_id(level 5's components + [finding_classification_code])</td>
+<td>Item integrator</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION (7)</td>
+<td>none</td>
+<td>surrogate_id(level 6's components + [category_code, category_type_code])</td>
+<td>Item classification integrator</td>
+</tr>
+<tr>
+<td>HEALTHCARE_EPISODE (8)</td>
+<td>HEALTHCARE_EPISODE_CODE = party_code | presenting_problem_code</td>
+<td>surrogate_id([party_code, presenting_problem_code])</td>
+<td>Episode integrator, per trial</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DIAGNOSIS (9)</td>
+<td>none</td>
+<td>surrogate_id([party_code, presenting_problem_code, healthcare_diagnosis_type_code])</td>
+<td>Diagnosis integrator, per trial</td>
+</tr>
+<tr>
+<td>HEALTHCARE_OFFERING (10)</td>
+<td>HEALTHCARE_OFFERING_CODE, as PEA IGG4</td>
+<td>surrogate_id([healthcare_offering_code])</td>
+<td>stg_harbor__healthcare_offering</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_EFFORT (11)</td>
+<td>none</td>
+<td>surrogate_id(level 3's components + [work_effort_code])</td>
+<td>Delivery effort integrator</td>
+</tr>
+<tr>
+<td>OUTCOME_TYPE, UNIT_OF_MEASURE, HEALTHCARE_DIAGNOSIS_TYPE</td>
+<td>their seed codes</td>
+<td>surrogate_id([code])</td>
+<td>Their staging models, k14ki900 convention 1</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Grounded in code and complete consumer set</h2>
+<p>Every edit below names a file and object read from the stated branch.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Touched object</th>
+<th>Exact file</th>
+<th>Consumers found</th>
+<th>Verification command and clock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>seed_immport_vocabulary</td>
+<td>seeds/seed_immport_vocabulary.csv</td>
+<td>11 files: macros/pipeline/normalize_immport_vocabulary.sql; models/sources.yml; 3 unit test files in models/integration/_unit_tests; 3 integrators of CF6_LB6_COFAR6; 4 prep models in models/integration/immport/prep. Each reads one code list by its name, so new code lists change none of them</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>immport_vocabulary and normalize_immport_vocabulary</td>
+<td>macros/pipeline/normalize_immport_vocabulary.sql</td>
+<td>3 staging models: stg_harbor__immport_cf6_enroll_cofar6, _cf6_lb6_cofar6, _cf6_wdf_cofar6. Each passes one code list's name; new entries change none of them</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>seed_category, seed_category_type</td>
+<td>seeds/seed_category.csv, seeds/seed_category_type.csv</td>
+<td>stg_harbor__category, stg_harbor__category_type, macros/pipeline/immport_retraction_scope.sql (end_reason reads two category types by name). New rows of new types change none</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>sources</td>
+<td>models/sources.yml</td>
+<td>Every staging model and every model that reads a seed; tables are added, none changed</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>integration sources and their tests</td>
+<td>models/integration/_sources_integration.yml</td>
+<td>10 detectors and macros/verification/clinical_reconciliation.sql read source('integration', ...); tables are added, none changed</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>baseline_tables</td>
+<td>macros/verification/baseline_tables.sql</td>
+<td>macros/verification/capture_baseline.sql (and verify_build through it). The list grows by the new tables, as k14ki899 convention 5 requires</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>seed_build_expectations</td>
+<td>seeds/seed_build_expectations.csv</td>
+<td>macros/verification/verify_build.sql. Rows are added</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>detector_sql_jen_immport_profile_value</td>
+<td>models/detectors/detector_sql_jen_immport_profile_value.sql</td>
+<td>None: a detector, read by no model</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>The subject role prep models</td>
+<td>models/integration/immport/prep/stg_harbor__immport_subject_dr69_subject_role.sql and _dr58_subject_role.sql</td>
+<td>Read, not changed</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>surrogate_id, table_code, value_code</td>
+<td>macros/pipeline/surrogate_id.sql, macros/pipeline/key_components.sql</td>
+<td>Read, not changed; their only callers are each other today</td>
+<td><code>git grep -l &lt;object&gt; -- models macros tests seeds selectors.yml dbt_project.yml</code>, branch at fef30e7, 2026-12-06 05:51Z</td>
+</tr>
+<tr>
+<td>The consolidated DDL</td>
+<td>setup/infrastructure/consolidated/clinical_udm_v1.0.1.ddl</td>
+<td>setup/runbooks/we-2297/02_target_ddl.sh. Kept; v1.0.2 is a new file beside it</td>
+<td><code>git grep -l clinical_udm_v1.0.1 -- setup</code>, same clock</td>
+</tr>
+<tr>
+<td>Every new file of Steps 1 to 17</td>
+<td>as each step names it</td>
+<td>None yet: new</td>
+<td>n/a: new</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Baseline</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Baseline ID</th>
+<th>Behavior or value</th>
+<th>Capture command or query</th>
+<th>Captured result and clock</th>
+<th>Reconciliation condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-1</td>
+<td>Row counts of the 17 existing integration tables</td>
+<td><code>dbt run-operation capture_baseline</code> (writes snapshot type before); read now with <code>select table_name, row_count from information_schema.tables where table_schema = 'INTEGRATION'</code></td>
+<td>CATEGORY 15, CATEGORY_TYPE 5, PARTY 143, PARTY_ROLE 143, PERSON 138, WORK_EFFORT 19, WORK_EFFORT_ROLE 153, WORK_EFFORT_ROLE_STATUS 434, and the other nine; DEV__CLINICAL_UDM__CLAUDE_WS, read 2026-12-06 05:53Z</td>
+<td>verify_build: CATEGORY and CATEGORY_TYPE move by the seeded rows, the 13 new tables up from zero, every other count equal</td>
+</tr>
+<tr>
+<td>B-2</td>
+<td>The subject's existing party role key</td>
+<td><code>select count(*) from INTEGRATION.PARTY_ROLE where party_role_id = '8d91018e6cba1f422fd5f5d6cb959445'</code></td>
+<td>1, read 2026-12-06 05:53Z</td>
+<td>KY-1: the delivery roles of SUB204640 carry this key; the count stays 1</td>
+</tr>
+<tr>
+<td>B-3</td>
+<td>The findings of the existing detectors</td>
+<td><code>select detector_name, count(*) from CONFIG.DATA_FINDING group by 1</code></td>
+<td>landed_row_count 1, organization_count 1, person_count 1, profile_value 2; read 2026-12-06 05:53Z</td>
+<td>The same detectors report the same findings after the build; the profile reconciliation gains none from the new profile rows (Step 13)</td>
+</tr>
+<tr>
+<td>B-4</td>
+<td>The profile rows of the first batch</td>
+<td><code>select count(*) from CONFIG.BUILD_BASELINE where snapshot_type = 'profile' and profile_reference like 'k121ki88%'</code></td>
+<td>37 of 37 profile rows, read 2026-12-06 05:53Z</td>
+<td>Still 37 after the new runbook runs: it deletes only its own rows (section 8, G-1)</td>
+</tr>
+<tr>
+<td>B-5</td>
+<td>Every code the four source tables send in the six coded columns</td>
+<td>profiling/immport/we2348/28_codes_sent.sql, at every visit</td>
+<td>OFCF6VIS 1, 10, 13, C10; VISNO 01, 07, 08, 10 to 13, C07, C08, C10 to C13; saliva PHASE 1000, 2004 to 2048, 4000; CXCL13 PHASE 2000, 2004, 2008, 2018, 2024; CHALRESU 0, 1; IGEGTLT 1 or empty; IGERESL below zero only -0.01; read 2026-12-06 05:51Z</td>
+<td>Each is decided in its list (Step 3), so the three L5-C detectors report nothing</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Ordered implementation steps</h2>
+<h3>Step 1. The 13 tables: the target DDL at v1.0.2</h3>
+<ul>
+<li>Files: new setup/infrastructure/consolidated/clinical_udm_v1.0.2.ddl (v1.0.1 plus the 13 tables) and setup/infrastructure/delta_20261206_v1.0.1_to_v1.0.2.sql (the 13 CREATE TABLE statements only); new runbook setup/runbooks/we-2348/02_target_ddl_delta.sh.</li>
+<li>Pattern: Target DDL with a delta (k14ki899). Exemplars: setup/infrastructure/delta_20261204_v1.0.0_to_v1.0.1.sql for the delta's header, setup/runbooks/we-2297/02_target_ddl.sh for the runbook. UNIT_OF_MEASURE is copied from the reference architecture's setup/infrastructure/consolidated/harbor_v1.0.5.ddl.</li>
+<li>Citations: design 6.3 for every column; D-10 for ITEM_VALUE; D-18 for the empty dates.</li>
+<li>Why a delta runbook: the consolidated file opens each table with CREATE OR REPLACE, so running it on dev would empty the first batch's tables. An existing environment runs the delta; a fresh one runs the consolidated file.</li>
+</ul>
+<p>The first instance in full, the item, the table the PARTY_ITEM conjugation lands in:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- D-7, D-9, D-10: one finding of an outcome, a value or a text, with its unit (a conjugation of PARTY_ITEM, k20ki103)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">HEALTHCARE_DELIVERY_OUTCOME_ITEM</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID</span><span class="w">     </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">HEALTHCARE_DELIVERY_OUTCOME_ID</span><span class="w">          </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ITEM_VALUE</span><span class="w">                              </span><span class="nb">NUMBER</span><span class="p">(</span><span class="mi">38</span><span class="p">,</span><span class="mi">6</span><span class="p">),</span>
+<span class="w">    </span><span class="n">ITEM_TEXT</span><span class="w">                               </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span>
+<span class="w">    </span><span class="n">UNIT_OF_MEASURE_ID</span><span class="w">                      </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">),</span>
+<span class="w">    </span><span class="n">HEALTHCARE_DELIVERY_OUTCOME_ITEM_HDIFF</span><span class="w">  </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CREATED_AT</span><span class="w">                              </span><span class="n">TIMESTAMP_TZ</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">CREATED_BY</span><span class="w">                              </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span>
+<span class="w">    </span><span class="n">UPDATED_AT</span><span class="w">                              </span><span class="n">TIMESTAMP_TZ</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">UPDATED_BY</span><span class="w">                              </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span>
+<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="n">PK_HDOI</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID</span><span class="p">),</span>
+<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="n">FK_HDOI_HDO</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">HEALTHCARE_DELIVERY_OUTCOME_ID</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">HEALTHCARE_DELIVERY_OUTCOME</span><span class="p">(</span><span class="n">HEALTHCARE_DELIVERY_OUTCOME_ID</span><span class="p">),</span>
+<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="n">FK_HDOI_UOM</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">UNIT_OF_MEASURE_ID</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">UNIT_OF_MEASURE</span><span class="p">(</span><span class="n">UNIT_OF_MEASURE_ID</span><span class="p">)</span>
+<span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'One measured finding of a healthcare delivery outcome (WE-2348 design D-7, D-9, D-10)'</span><span class="p">;</span>
+</code></pre></div>
+<p>The other twelve are the same shape, the audit block and a primary key on the id, with these columns and foreign keys (design 6.3). Creation order follows the foreign keys: the row order below.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Columns between the id and the HDIFF, with types</th>
+<th>Foreign keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UNIT_OF_MEASURE</td>
+<td>UNIT_OF_MEASURE_CODE VARCHAR(200) NOT NULL, ABBREVIATION VARCHAR(50) NOT NULL, DESCRIPTION VARCHAR(200) NOT NULL, SOURCE_SYSTEM_ID VARCHAR(32), as the reference architecture's</td>
+<td>none</td>
+</tr>
+<tr>
+<td>OUTCOME_TYPE</td>
+<td>OUTCOME_TYPE_CODE VARCHAR(200) NOT NULL, DESCRIPTION VARCHAR(200) NOT NULL, SOURCE_SYSTEM_ID VARCHAR(32)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DIAGNOSIS_TYPE</td>
+<td>HEALTHCARE_DIAGNOSIS_TYPE_CODE VARCHAR(200) NOT NULL, DESCRIPTION VARCHAR(200) NOT NULL, ICD_10_CM_CODE VARCHAR(20), SOURCE_SYSTEM_ID VARCHAR(32)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>HEALTHCARE_OFFERING</td>
+<td>HEALTHCARE_OFFERING_CODE VARCHAR(200) NOT NULL, NAME VARCHAR(200) NOT NULL, SOURCE_SYSTEM_ID VARCHAR(32)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>HEALTHCARE_EPISODE</td>
+<td>HEALTHCARE_EPISODE_CODE VARCHAR(200) NOT NULL, EPISODE_CREATE_DATE DATE, DESCRIPTION VARCHAR(200)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>HEALTHCARE_VISIT</td>
+<td>HEALTHCARE_VISIT_CODE VARCHAR(200) NOT NULL, FROM_DATETIME TIMESTAMP_TZ(9), THRU_DATETIME TIMESTAMP_TZ(9)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DIAGNOSIS</td>
+<td>HEALTHCARE_EPISODE_ID VARCHAR(32) NOT NULL, HEALTHCARE_DIAGNOSIS_TYPE_ID VARCHAR(32) NOT NULL, DIAGNOSIS_DATETIME TIMESTAMP_TZ(9)</td>
+<td>episode, diagnosis type</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY</td>
+<td>HEALTHCARE_VISIT_ID, HEALTHCARE_EPISODE_ID, HEALTHCARE_OFFERING_ID, each VARCHAR(32) NOT NULL; FROM_DATETIME, THRU_DATETIME TIMESTAMP_TZ(9); DELIVERY_NOTES VARCHAR(4000)</td>
+<td>visit, episode, offering</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>HEALTHCARE_DELIVERY_ID, PARTY_ROLE_ID VARCHAR(32) NOT NULL; FROM_DATETIME, THRU_DATETIME TIMESTAMP_TZ(9)</td>
+<td>delivery, PARTY_ROLE</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_EFFORT</td>
+<td>HEALTHCARE_DELIVERY_ID, WORK_EFFORT_ID VARCHAR(32) NOT NULL; FROM_DATE, THRU_DATE DATE</td>
+<td>delivery, WORK_EFFORT</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME</td>
+<td>HEALTHCARE_DELIVERY_ID, OUTCOME_TYPE_ID VARCHAR(32) NOT NULL; OUTCOME_EXPLANATION VARCHAR(2000)</td>
+<td>delivery, outcome type</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID, CATEGORY_ID VARCHAR(32) NOT NULL; FROM_DATE, THRU_DATE DATE</td>
+<td>item, CATEGORY</td>
+</tr>
+</tbody>
+</table></div>
+<p>The delta's header, after the exemplar's: version step v1.0.1 to v1.0.2, date, branch, source document (this guide and the design k129ki946), and one line per table naming its decision. The consolidated file's header says 30 tables in INTEGRATION and names the delta. The runbook:</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/bin/sh</span>
+<span class="c1"># WE-2348: the v1.0.1 to v1.0.2 delta into a database that holds v1.0.1, as the target's own role (after we-2297/02).</span>
+<span class="c1"># Usage, dev: APPROVED_WRITE=1 run_in.sh dev_claude_ws setup/runbooks/we-2348/02_target_ddl_delta.sh [DATABASE]</span>
+<span class="nb">set</span><span class="w"> </span>-e
+<span class="nv">DB</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">1</span><span class="k">:-</span><span class="nv">DEV__CLINICAL_UDM__CLAUDE_WS</span><span class="si">}</span><span class="s2">"</span>
+<span class="nv">ROLE</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">DBT_ROLE</span><span class="k">:-</span><span class="nv">CLAUDE_WS_ROLE</span><span class="si">}</span><span class="s2">"</span>
+<span class="nv">DIR</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/../../infrastructure"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">pwd</span><span class="k">)</span><span class="s2">"</span>
+<span class="o">{</span><span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'USE ROLE %s;\nUSE DATABASE %s;\nUSE SCHEMA INTEGRATION;\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ROLE</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$DB</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span>cat<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/delta_20261206_v1.0.1_to_v1.0.2.sql"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/snowq.sh"</span>
+</code></pre></div>
+<p>Expected movement: 13 tables exist, empty, owned by the role; no existing table changes.</p>
+<h3>Step 2. The declared sources</h3>
+<ul>
+<li>File: models/sources.yml. Exemplar: its own immport and reference blocks.</li>
+<li>Adds to source immport: CF6_OFC_COFAR6, CF6_IGE_COFAR6, SPIT_R_ASJ02, ADMECH1_R_ASJ02 (D-1). Adds to source reference: seed_healthcare_offering, seed_outcome_type, seed_unit_of_measure, seed_healthcare_diagnosis_type, seed_presenting_problem (D-13; k14ki900 convention 2, seeds read as a declared source).</li>
+<li>The description of the immport source gains: "and the treatment outcomes' four tables (WE-2348 design D-1)".</li>
+<li>The 13 new integration tables join models/integration/_sources_integration.yml with their tests (section 6).</li>
+</ul>
+<h3>Step 3. The seeds and the three code lists</h3>
+<p>Pattern: Reference data seed pattern (k14ki900) for the five new seeds and the new categories; Include-list vocabulary (k14ki33) with its gate (k14ki41) for the code lists, which by k14ki900 convention 5 are not reference data. Exemplars: seeds/seed_role_type.csv for a seed's shape, seeds/seed_immport_vocabulary.csv for a code list. Every seed's LOAD_TS_UTC is left empty; the project's post-hook fills it (dbt_project.yml).</p>
+<p>seeds/seed_outcome_type.csv (D-6):
+<div class="highlight"><pre><span></span><code>OUTCOME_TYPE_CODE,DESCRIPTION,LOAD_TS_UTC
+CHALLENGE_RESULT,Challenge result,
+LABORATORY_RESULT,Laboratory result,
+SALIVA_COLLECTION_RESULT,Saliva collection result,
+</code></pre></div></p>
+<p>seeds/seed_unit_of_measure.csv (D-14), the reference architecture's header:
+<div class="highlight"><pre><span></span><code>UOM_CODE,ABBREVIATION,DESCRIPTION,LOAD_TS_UTC
+G,g,Grams,
+ML,mL,Millilitres,
+MIN,min,Minutes,
+PG_PER_ML,pg/mL,Picograms per millilitre,
+KUA_PER_L,kUA/L,Allergen-specific kilo-units per litre,
+KU_PER_L,kU/L,Kilo-units per litre,
+MG_PER_L,mg/L,Milligrams per litre,
+</code></pre></div></p>
+<p>seeds/seed_healthcare_offering.csv, the offering mapping seed (D-3, D-6, D-9), one row per offering and finding classification, so each finding's unit and outcome type are read, never written in a model (section 8, G-5). SOURCE_TABLE is the source relation's identifier; TEST_PARTS is the test's parts joined with a space, empty for a table of one test:
+<div class="highlight"><pre><span></span><code>HEALTHCARE_OFFERING_CODE,NAME,SOURCE_TABLE,TEST_PARTS,OUTCOME_TYPE_CODE,FINDING_CLASSIFICATION_CODE,UOM_CODE,LOAD_TS_UTC
+PEANUT_ORAL_FOOD_CHALLENGE,Peanut oral food challenge,CF6_OFC_COFAR6,,CHALLENGE_RESULT,ALLERGIC_REACTION_IN_CHALLENGE,,
+PEANUT_ORAL_FOOD_CHALLENGE,Peanut oral food challenge,CF6_OFC_COFAR6,,CHALLENGE_RESULT,PEANUT_PROTEIN_TOLERATED,G,
+PEA IGE,Peanut IgE test,CF6_IGE_COFAR6,PEA IGE,LABORATORY_RESULT,ANTIBODY_LEVEL,KUA_PER_L,
+PEA IGG4,Peanut IgG4 test,CF6_IGE_COFAR6,PEA IGG4,LABORATORY_RESULT,ANTIBODY_LEVEL,MG_PER_L,
+PEA1 IGE,Peanut Ara h 1 IgE test,CF6_IGE_COFAR6,PEA1 IGE,LABORATORY_RESULT,ANTIBODY_LEVEL,KUA_PER_L,
+PEA1 IGG4,Peanut Ara h 1 IgG4 test,CF6_IGE_COFAR6,PEA1 IGG4,LABORATORY_RESULT,ANTIBODY_LEVEL,MG_PER_L,
+PEA2 IGE,Peanut Ara h 2 IgE test,CF6_IGE_COFAR6,PEA2 IGE,LABORATORY_RESULT,ANTIBODY_LEVEL,KUA_PER_L,
+PEA2 IGG4,Peanut Ara h 2 IgG4 test,CF6_IGE_COFAR6,PEA2 IGG4,LABORATORY_RESULT,ANTIBODY_LEVEL,MG_PER_L,
+PEA3 IGE,Peanut Ara h 3 IgE test,CF6_IGE_COFAR6,PEA3 IGE,LABORATORY_RESULT,ANTIBODY_LEVEL,KUA_PER_L,
+PEA3 IGG4,Peanut Ara h 3 IgG4 test,CF6_IGE_COFAR6,PEA3 IGG4,LABORATORY_RESULT,ANTIBODY_LEVEL,MG_PER_L,
+TOT IGE,Total IgE test,CF6_IGE_COFAR6,TOT IGE,LABORATORY_RESULT,ANTIBODY_LEVEL,KU_PER_L,
+EGG IGE,Egg IgE test,CF6_IGE_COFAR6,EGG IGE,LABORATORY_RESULT,ANTIBODY_LEVEL,KUA_PER_L,
+MLK IGE,Milk IgE test,CF6_IGE_COFAR6,MLK IGE,LABORATORY_RESULT,ANTIBODY_LEVEL,KUA_PER_L,
+STIMULATED_WHOLE_SALIVA_COLLECTION,Stimulated whole saliva collection,SPIT_R_ASJ02,,SALIVA_COLLECTION_RESULT,STIMULATED_SALIVA_VOLUME,ML,
+STIMULATED_WHOLE_SALIVA_COLLECTION,Stimulated whole saliva collection,SPIT_R_ASJ02,,SALIVA_COLLECTION_RESULT,COLLECTION_MINUTES,MIN,
+PLASMA_CXCL13,Plasma CXCL13 test,ADMECH1_R_ASJ02,CXCL13_PG_ML,LABORATORY_RESULT,CXCL13_LEVEL,PG_PER_ML,
+</code></pre></div>
+14 offerings over 16 rows. The units of PEA1 to PEA3, egg and milk are the design's POC assumption (D-9, S-1).</p>
+<p>seeds/seed_healthcare_diagnosis_type.csv (D-16) and seeds/seed_presenting_problem.csv (D-2), each by trial, TRIAL_CODE being the trial's existing WORK_EFFORT_CODE:
+<div class="highlight"><pre><span></span><code>HEALTHCARE_DIAGNOSIS_TYPE_CODE,DESCRIPTION,ICD_10_CM_CODE,TRIAL_CODE,LOAD_TS_UTC
+PEANUT_ALLERGY,Peanut allergy,Z91.010,IMMPORT|SDY1520,
+SJOGREN_SYNDROME,"Sjögren syndrome, unspecified",M35.00,IMMPORT|SDY823,
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>PRESENTING_PROBLEM_CODE,DESCRIPTION,TRIAL_CODE,LOAD_TS_UTC
+REACTIONS_TO_PEANUT,Reactions to peanut,IMMPORT|SDY1520,
+DRY_MOUTH_AND_EYES,Dry mouth and eyes,IMMPORT|SDY823,
+</code></pre></div></p>
+<p>New rows in seeds/seed_category_type.csv and seeds/seed_category.csv (design 6.3; k14ki900 convention 4, a type with its categories):
+<div class="highlight"><pre><span></span><code>FINDING_CLASSIFICATION,,Finding Classification,
+FINDING_QUALIFIER,,Finding Qualifier,
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>ALLERGIC_REACTION_IN_CHALLENGE,FINDING_CLASSIFICATION,Allergic reaction in the challenge,,,
+PEANUT_PROTEIN_TOLERATED,FINDING_CLASSIFICATION,Peanut protein tolerated,,,
+ANTIBODY_LEVEL,FINDING_CLASSIFICATION,Antibody level,,,
+STIMULATED_SALIVA_VOLUME,FINDING_CLASSIFICATION,Stimulated saliva volume,,,
+COLLECTION_MINUTES,FINDING_CLASSIFICATION,Collection minutes,,,
+CXCL13_LEVEL,FINDING_CLASSIFICATION,CXCL13 level,,,
+BELOW_DETECTION,FINDING_QUALIFIER,Below detection,,,
+ABOVE_RANGE,FINDING_QUALIFIER,Above range,,,
+</code></pre></div></p>
+<p>The code lists, new rows of seeds/seed_immport_vocabulary.csv (D-7, D-9, D-12, D-13). The visit number is one list per source table, since the same value is decided differently by table under D-1 (section 8, G-4); the two qualifiers are one list per source column. Every code the source sends at any visit is decided (B-5): INCLUDED with its house code, or EXCLUDED with none. Two rows in full; the rest by list:
+<div class="highlight"><pre><span></span><code>VISIT_CF6_OFC_COFAR6,1,01,INCLUDED,"D-1, D-12: the challenge table's first visit, ImmPort's Visit 01",Visit 01,
+VISIT_CF6_OFC_COFAR6,13,,EXCLUDED,"D-1: a visit the dashboard does not read",Visit 13,
+</code></pre></div></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Code list</th>
+<th>INCLUDED, source value to house code, with NAME</th>
+<th>EXCLUDED</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VISIT_CF6_OFC_COFAR6</td>
+<td>1 to 01 (Visit 01), 10 to 10 (Visit 10)</td>
+<td>13, C10</td>
+</tr>
+<tr>
+<td>VISIT_CF6_IGE_COFAR6</td>
+<td>01 to 01, 10 to 10</td>
+<td>07, 08, 11, 12, 13, C07, C08, C10, C11, C12, C13</td>
+</tr>
+<tr>
+<td>VISIT_SPIT_R_ASJ02</td>
+<td>1000 to 1000 (Screening), 2024 to 2024 (Week 24)</td>
+<td>2004, 2008, 2012, 2018, 2030, 2036, 2048, 4000</td>
+</tr>
+<tr>
+<td>VISIT_ADMECH1_R_ASJ02</td>
+<td>2000 to 2000 (Day 0), 2024 to 2024 (Week 24)</td>
+<td>2004, 2008, 2018</td>
+</tr>
+<tr>
+<td>CHALLENGE_RESULT</td>
+<td>1 to ALLERGIC_REACTION (Allergic reaction), 0 to NO_ALLERGIC_REACTION (No allergic reaction)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>ANTIBODY_LEVEL_QUALIFIER</td>
+<td>-0.01 to BELOW_DETECTION (Below detection)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>ANTIBODY_RANGE_FLAG</td>
+<td>1 to ABOVE_RANGE (Above range)</td>
+<td>none; an empty flag is no flag</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same INCLUDED codes join the dictionary in macros/pipeline/normalize_immport_vocabulary.sql, which the gate reads, since the macro and the seed must agree (k14ki41):
+<div class="highlight"><pre><span></span><code><span class="x">        'VISIT_CF6_OFC_COFAR6': {'1': '01', '10': '10'},</span>
+<span class="x">        'VISIT_CF6_IGE_COFAR6': {'01': '01', '10': '10'},</span>
+<span class="x">        'VISIT_SPIT_R_ASJ02': {'1000': '1000', '2024': '2024'},</span>
+<span class="x">        'VISIT_ADMECH1_R_ASJ02': {'2000': '2000', '2024': '2024'},</span>
+<span class="x">        'CHALLENGE_RESULT': {'1': 'ALLERGIC_REACTION', '0': 'NO_ALLERGIC_REACTION'},</span>
+<span class="x">        'ANTIBODY_LEVEL_QUALIFIER': {'-0.01': 'BELOW_DETECTION'},</span>
+<span class="x">        'ANTIBODY_RANGE_FLAG': {'1': 'ABOVE_RANGE'}</span>
+</code></pre></div>
+Expected movement: the seed loads 7 code lists more; the gate returns NULL for an EXCLUDED or undecided code, as today.</p>
+<h3>Step 4. Source staging: the challenge table, the first instance in full</h3>
+<ul>
+<li>File: models/staging/immport/stg_harbor__immport_cf6_ofc_cofar6.sql. Pattern: Source Staging (k14ki37). Exemplar: models/staging/immport/stg_harbor__immport_cf6_lb6_cofar6.sql.</li>
+<li>One row per challenge row at the visits of D-1; the visit number through the gate, so a row whose visit is EXCLUDED or undecided leaves here and nowhere else (D-1, D-12); the key's components named once (D-19, levels 0 to 3).</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="c1">-- The peanut challenge, one row per subject and visit at the visits the dashboard reads (WE-2348 design D-1, D-7, D-12, D-19).</span>
+<span class="err">{{</span><span class="w"> </span><span class="n">config</span><span class="p">(</span><span class="n">materialized</span><span class="o">=</span><span class="ss">"ephemeral"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="err">{</span><span class="o">%-</span><span class="w"> </span><span class="k">set</span><span class="w"> </span><span class="n">rel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="ss">"immport"</span><span class="p">,</span><span class="w"> </span><span class="ss">"CF6_OFC_COFAR6"</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="err">}</span>
+
+<span class="k">with</span><span class="w"> </span><span class="k">source</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">accession</span><span class="p">,</span><span class="w"> </span><span class="n">ofcf6vis</span><span class="p">,</span><span class="w"> </span><span class="n">chalresu</span><span class="p">,</span><span class="w"> </span><span class="n">dsesucpr</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="n">rel</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">staged</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span>
+<span class="w">        </span><span class="n">accession</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">subject_accession</span><span class="p">,</span>
+<span class="w">        </span><span class="err">{{</span><span class="w"> </span><span class="n">get_business_key_source</span><span class="p">(</span><span class="ss">"accession"</span><span class="p">,</span><span class="w"> </span><span class="ss">"IMMPORT"</span><span class="p">,</span><span class="w"> </span><span class="ss">"|"</span><span class="p">,</span><span class="w"> </span><span class="ss">"SUBJECT"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">party_code</span><span class="p">,</span><span class="w">      </span><span class="c1">-- level 1, as the subject's history builds it</span>
+<span class="w">        </span><span class="err">{{</span><span class="w"> </span><span class="n">table_code</span><span class="p">(</span><span class="ss">"'"</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">rel</span><span class="p">.</span><span class="k">schema</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="ss">"'"</span><span class="p">,</span><span class="w"> </span><span class="ss">"'"</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">rel</span><span class="p">.</span><span class="n">identifier</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="ss">"'"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">table_code</span><span class="p">,</span><span class="w">     </span><span class="c1">-- level 0: IMMPORT|CF6_OFC_COFAR6</span>
+<span class="w">        </span><span class="err">{{</span><span class="w"> </span><span class="n">normalize_immport_vocabulary</span><span class="p">(</span><span class="ss">"VISIT_CF6_OFC_COFAR6"</span><span class="p">,</span><span class="w"> </span><span class="ss">"ofcf6vis"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">visit_number</span><span class="p">,</span><span class="w">  </span><span class="c1">-- D-12: 1 to 01</span>
+<span class="w">        </span><span class="n">ofcf6vis</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">visit_sent</span><span class="p">,</span>
+<span class="w">        </span><span class="err">{{</span><span class="w"> </span><span class="n">normalize_immport_vocabulary</span><span class="p">(</span><span class="ss">"CHALLENGE_RESULT"</span><span class="p">,</span><span class="w"> </span><span class="ss">"chalresu"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">challenge_result_code</span><span class="p">,</span><span class="w">  </span><span class="c1">-- D-7</span>
+<span class="w">        </span><span class="n">chalresu</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">challenge_result_sent</span><span class="p">,</span><span class="w">                                                          </span><span class="c1">-- read against the list's NAME</span>
+<span class="w">        </span><span class="n">try_to_number</span><span class="p">(</span><span class="n">dsesucpr</span><span class="p">,</span><span class="w"> </span><span class="mi">38</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">protein_tolerated_g</span><span class="p">,</span><span class="w">                                      </span><span class="c1">-- D-7, D-10: as sent, 0 kept</span>
+<span class="w">        </span><span class="s1">'{{ run_started_at }}'</span><span class="p">::</span><span class="k">timestamp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">load_ts_utc</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="k">source</span>
+<span class="p">)</span>
+<span class="k">select</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">,</span><span class="w"> </span><span class="ss">"table_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">challenge_hkey</span><span class="p">,</span><span class="w">           </span><span class="c1">-- the delivery's key, level 3</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">dbt_utils</span><span class="p">.</span><span class="n">generate_surrogate_key</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">,</span><span class="w"> </span><span class="ss">"challenge_result_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"protein_tolerated_g"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">challenge_hdiff</span><span class="p">,</span>
+<span class="w">    </span><span class="o">*</span>
+<span class="k">from</span><span class="w"> </span><span class="n">staged</span>
+<span class="k">where</span><span class="w"> </span><span class="n">visit_number</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="w">                                                                     </span><span class="c1">-- D-1</span>
+</code></pre></div>
+<p>The other three, as the pattern plus deltas:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Columns read</th>
+<th>Deltas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stg_harbor__immport_cf6_ige_cofar6.sql</td>
+<td>ACCESSION, VISNO, IGEANTIG, IGEANTIB, IGERESL, IGEGTLT</td>
+<td>VISIT_CF6_IGE_COFAR6; test parts antigen_code = value_code(table_code, igeantig) and antibody_code = value_code(table_code, igeantib), in the key after table_code; test_parts = igeantig || ' ' || igeantib for the offering; antibody_level = try_to_number(igeresl, 38, 6); level_qualifier_code from ANTIBODY_LEVEL_QUALIFIER on igeresl; range_flag_code from ANTIBODY_RANGE_FLAG on igegtlt</td>
+</tr>
+<tr>
+<td>stg_harbor__immport_spit_r_asj02.sql</td>
+<td>SUB_ORG_ACCESSION, PHASE, SPIT_GO15TM, SPIT_END15TM, SPIT_15VOL</td>
+<td>VISIT_SPIT_R_ASJ02 on phase; saliva_volume_ml = try_to_number(spit_15vol, 38, 6); collection_minutes, below</td>
+</tr>
+<tr>
+<td>stg_harbor__immport_admech1_r_asj02.sql</td>
+<td>SUB_ORG_ACCESSION, PHASE, PARAMCD, AVAL</td>
+<td>VISIT_ADMECH1_R_ASJ02 on phase; test part marker_code = value_code(table_code, paramcd) in the key; test_parts = paramcd; cxcl13_level = try_to_number(aval, 38, 6); only markers that have an offering: <code>where paramcd in (select test_parts from source('reference', 'seed_healthcare_offering') where source_table = rel.identifier)</code>, so CXCL13 is chosen by the seed, not by a literal (D-1, D-3)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The collection minutes (D-8, CM-1 and CM-2), the times written as hours and minutes with a space, 10 21:
+<div class="highlight"><pre><span></span><code><span class="w">        </span><span class="p">(</span><span class="n">split_part</span><span class="p">(</span><span class="n">spit_end15tm</span><span class="p">,</span><span class="w"> </span><span class="s1">' '</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)::</span><span class="nb">int</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">spit_end15tm</span><span class="p">,</span><span class="w"> </span><span class="s1">' '</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)::</span><span class="nb">int</span><span class="p">)</span>
+<span class="w">      </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">split_part</span><span class="p">(</span><span class="n">spit_go15tm</span><span class="p">,</span><span class="w"> </span><span class="s1">' '</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)::</span><span class="nb">int</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">spit_go15tm</span><span class="p">,</span><span class="w"> </span><span class="s1">' '</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)::</span><span class="nb">int</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">collection_minutes</span><span class="p">,</span>
+</code></pre></div>
+11 50 to 12 05 gives 725 - 710 = 15, across the hour. Expected movement: none yet; staging is ephemeral.</p>
+<h3>Step 5. The four histories</h3>
+<ul>
+<li>Files: models/storage/immport/hist_immport_cf6_ofc_cofar6.sql, hist_immport_cf6_ige_cofar6.sql, hist_immport_spit_r_asj02.sql, hist_immport_admech1_r_asj02.sql. Pattern: History Capture (k14ki38). Exemplar: models/storage/immport/hist_immport_cf6_lb6_cofar6.sql. Each is one line:</li>
+</ul>
+<p><div class="highlight"><pre><span></span><code><span class="c1">-- History Capture (K#14 I#38); WE-2348 design D-13.</span>
+<span class="err">{{</span><span class="w"> </span><span class="n">save_history</span><span class="p">(</span><span class="n">input_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"stg_harbor__immport_cf6_ofc_cofar6"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"challenge_hkey"</span><span class="p">,</span><span class="w"> </span><span class="n">diff_column</span><span class="o">=</span><span class="ss">"challenge_hdiff"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+</code></pre></div>
+Deltas: the key and diff columns antibody_hkey and antibody_hdiff, saliva_hkey and saliva_hdiff, marker_hkey and marker_hdiff. Expected movement: four new history tables, 152, 1,552, 97 and 90 rows at the first load (P-1's samples, read 2026-12-05 16:01Z).</p>
+<h3>Step 6. The subject-visits of each trial</h3>
+<ul>
+<li>Files: models/integration/immport/prep/stg_harbor__immport_sdy1520_visit_subject.sql and stg_harbor__immport_sdy823_visit_subject.sql, views in STAGING as dbt_project.yml sets for prep. Exemplar: models/integration/immport/prep/stg_harbor__immport_subject_dr69_subject_role.sql.</li>
+<li>One row per subject and visit number across the trial's two tables (D-12, VN-3), joined to the subject's existing trial role for the arm or trial and whether he is randomized (section 8, G-3), and to the trial's presenting problem and diagnosis type (D-2, D-16). The visit, episode and diagnosis integrators read this model, so each of those rows has one integrator (section 8, G-6).</li>
+</ul>
+<p><div class="highlight"><pre><span></span><code><span class="c1">-- SDY1520's subject-visits from the challenge and antibody tables (WE-2348 design D-2, D-12, D-15, D-16).</span>
+<span class="k">with</span><span class="w"> </span><span class="n">visits</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">party_code</span><span class="p">,</span><span class="w"> </span><span class="n">subject_accession</span><span class="p">,</span><span class="w"> </span><span class="n">visit_number</span><span class="p">,</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="n">load_ts_utc</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="k">select</span><span class="w"> </span><span class="n">party_code</span><span class="p">,</span><span class="w"> </span><span class="n">subject_accession</span><span class="p">,</span><span class="w"> </span><span class="n">visit_number</span><span class="p">,</span><span class="w"> </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_immport_cf6_ofc_cofar6"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"challenge_hkey"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span>
+<span class="w">        </span><span class="k">union</span><span class="w"> </span><span class="k">all</span>
+<span class="w">        </span><span class="k">select</span><span class="w"> </span><span class="n">party_code</span><span class="p">,</span><span class="w"> </span><span class="n">subject_accession</span><span class="p">,</span><span class="w"> </span><span class="n">visit_number</span><span class="p">,</span><span class="w"> </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_immport_cf6_ige_cofar6"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"antibody_hkey"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span>
+<span class="w">    </span><span class="p">)</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span>
+<span class="p">),</span>
+<span class="n">roles</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">party_code</span><span class="p">,</span><span class="w"> </span><span class="n">trial_work_effort_code</span><span class="p">,</span><span class="w"> </span><span class="n">work_effort_code</span><span class="p">,</span><span class="w"> </span><span class="n">is_randomized</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="ss">"stg_harbor__immport_subject_dr69_subject_role"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span>
+<span class="k">select</span>
+<span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">party_code</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">subject_accession</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">visit_number</span><span class="p">,</span>
+<span class="w">    </span><span class="n">r</span><span class="p">.</span><span class="n">trial_work_effort_code</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">work_effort_code</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">is_randomized</span><span class="p">,</span>
+<span class="w">    </span><span class="n">p</span><span class="p">.</span><span class="n">presenting_problem_code</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_diagnosis_type_code</span><span class="p">,</span>
+<span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">load_ts_utc</span>
+<span class="k">from</span><span class="w"> </span><span class="n">visits</span><span class="w"> </span><span class="n">v</span>
+<span class="k">join</span><span class="w"> </span><span class="n">roles</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">party_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">party_code</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="ss">"reference"</span><span class="p">,</span><span class="w"> </span><span class="ss">"seed_presenting_problem"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trial_work_effort_code</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="ss">"reference"</span><span class="p">,</span><span class="w"> </span><span class="ss">"seed_healthcare_diagnosis_type"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trial_work_effort_code</span>
+</code></pre></div>
+Delta for SDY823: the saliva and marker histories, and stg_harbor__immport_subject_dr58_subject_role. Every subject of the four tables has a role (P-5), so the inner join drops none; logic test logic_delivery_patient_is_trial_subject proves it.</p>
+<h3>Step 7. The reference chain of the five seeds</h3>
+<ul>
+<li>Files: models/staging/reference/stg_harbor__outcome_type.sql, stg_harbor__unit_of_measure.sql, stg_harbor__healthcare_diagnosis_type.sql, stg_harbor__presenting_problem.sql, stg_harbor__healthcare_offering.sql; their histories in models/storage/reference/hist_<thing>.sql; integrators models/integration/reference/integrator_seed_outcome_type.sql, integrator_seed_unit_of_measure.sql, integrator_seed_healthcare_diagnosis_type.sql, integrator_seed_healthcare_offering.sql. The presenting problem has no table of its own: its history feeds the episode (D-2).</li>
+<li>Pattern: Reference data seed pattern (k14ki900). Exemplars: models/staging/reference/stg_harbor__category.sql, models/storage/reference/hist_category.sql, models/integration/reference/integrator_seed_category.sql; for the unit of measure, the reference architecture's models/staging/stg_harbor__unit_of_measure.sql and models/integration/reference/integrator_seed_unit_of_measure.sql (section 8, G-2).</li>
+</ul>
+<p>The first instance in full, the unit of measure:
+<div class="highlight"><pre><span></span><code><span class="c1">-- stg_harbor__unit_of_measure: the units of the findings (WE-2348 design D-14); after the reference architecture's file of the same name.</span>
+<span class="err">{{</span><span class="w"> </span><span class="n">config</span><span class="p">(</span><span class="n">materialized</span><span class="o">=</span><span class="ss">"ephemeral"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="k">select</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"uom_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">unit_of_measure_id</span><span class="p">,</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">dbt_utils</span><span class="p">.</span><span class="n">generate_surrogate_key</span><span class="p">([</span><span class="ss">"uom_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"abbreviation"</span><span class="p">,</span><span class="w"> </span><span class="ss">"description"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">unit_of_measure_hdiff</span><span class="p">,</span>
+<span class="w">    </span><span class="n">uom_code</span><span class="p">,</span><span class="w"> </span><span class="n">abbreviation</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="p">,</span><span class="w"> </span><span class="n">load_ts_utc</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="ss">"reference"</span><span class="p">,</span><span class="w"> </span><span class="ss">"seed_unit_of_measure"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1">-- integrator_seed_unit_of_measure (D-14). The source system is the house's own, read as the project's other seed integrators read it.</span>
+<span class="err">{{</span><span class="w"> </span><span class="n">config</span><span class="p">(</span><span class="n">materialized</span><span class="o">=</span><span class="ss">"merge_into"</span><span class="p">,</span><span class="w"> </span><span class="n">meta</span><span class="o">=</span><span class="err">{</span><span class="ss">"target_schema"</span><span class="p">:</span><span class="w"> </span><span class="ss">"INTEGRATION"</span><span class="p">,</span><span class="w"> </span><span class="ss">"target_table"</span><span class="p">:</span><span class="w"> </span><span class="ss">"UNIT_OF_MEASURE"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"unique_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"UNIT_OF_MEASURE_ID"</span><span class="p">,</span><span class="w"> </span><span class="ss">"diff_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"UNIT_OF_MEASURE_HDIFF"</span><span class="p">,</span><span class="w"> </span><span class="ss">"ts_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"UPDATED_AT"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"exclude_from_update"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="ss">"CREATED_AT"</span><span class="p">,</span><span class="w"> </span><span class="ss">"CREATED_BY"</span><span class="p">],</span><span class="w"> </span><span class="ss">"retraction_where"</span><span class="p">:</span><span class="w"> </span><span class="n">immport_retraction_scope</span><span class="p">(</span><span class="ss">"seed"</span><span class="p">)</span><span class="err">}</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="c1">-- depends_on: {{ ref('ref_source_system') }}</span>
+<span class="k">with</span><span class="w"> </span><span class="k">source</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_unit_of_measure"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"unit_of_measure_id"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="k">distinct</span>
+<span class="w">    </span><span class="n">unit_of_measure_id</span><span class="p">,</span><span class="w"> </span><span class="n">uom_code</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">unit_of_measure_code</span><span class="p">,</span><span class="w"> </span><span class="n">abbreviation</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">source_system_id</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'ref_source_system'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">source_system_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'INT'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">source_system_id</span><span class="p">,</span>
+<span class="w">    </span><span class="n">unit_of_measure_hdiff</span><span class="p">,</span>
+<span class="w">    </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_by</span><span class="p">,</span><span class="w"> </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_by</span>
+<span class="k">from</span><span class="w"> </span><span class="k">source</span>
+</code></pre></div>
+The retraction scope "seed" is the existing one: every row of the house's source system that the seed no longer sends is deleted. Deltas: outcome type keyed on outcome_type_code with DESCRIPTION; diagnosis type on healthcare_diagnosis_type_code with DESCRIPTION and ICD_10_CM_CODE; presenting problem on presenting_problem_code, staging and history only. Expected movement: UNIT_OF_MEASURE 7 rows, OUTCOME_TYPE 3, HEALTHCARE_DIAGNOSIS_TYPE 2.</p>
+<h3>Step 8. The offering</h3>
+<ul>
+<li>File: models/staging/reference/stg_harbor__healthcare_offering.sql, its history, and models/integration/reference/integrator_seed_healthcare_offering.sql. Pattern and exemplars as Step 7.</li>
+<li>Delta: the seed's grain is offering and finding classification (G-5), so staging keys each row on both, and the integrator writes one row per offering:</li>
+</ul>
+<p><div class="highlight"><pre><span></span><code><span class="c1">-- stg_harbor__healthcare_offering (D-3): one row per offering and finding classification.</span>
+<span class="k">select</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"healthcare_offering_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"finding_classification_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">offering_finding_hkey</span><span class="p">,</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"healthcare_offering_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_offering_id</span><span class="p">,</span><span class="w">                     </span><span class="c1">-- level 10</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">dbt_utils</span><span class="p">.</span><span class="n">generate_surrogate_key</span><span class="p">([</span><span class="ss">"healthcare_offering_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"name"</span><span class="p">,</span><span class="w"> </span><span class="ss">"source_table"</span><span class="p">,</span><span class="w"> </span><span class="ss">"test_parts"</span><span class="p">,</span><span class="w"> </span><span class="ss">"outcome_type_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"finding_classification_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"uom_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">offering_finding_hdiff</span><span class="p">,</span>
+<span class="w">    </span><span class="n">healthcare_offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">source_table</span><span class="p">,</span><span class="w"> </span><span class="k">nullif</span><span class="p">(</span><span class="n">test_parts</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">test_parts</span><span class="p">,</span>
+<span class="w">    </span><span class="n">outcome_type_code</span><span class="p">,</span><span class="w"> </span><span class="n">finding_classification_code</span><span class="p">,</span><span class="w"> </span><span class="k">nullif</span><span class="p">(</span><span class="n">uom_code</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">uom_code</span><span class="p">,</span><span class="w"> </span><span class="n">load_ts_utc</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="ss">"reference"</span><span class="p">,</span><span class="w"> </span><span class="ss">"seed_healthcare_offering"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+</code></pre></div>
+The integrator selects <code>distinct healthcare_offering_id, healthcare_offering_code, name</code> with the house source system and an hdiff over code and name. The item integrators read the same history for each finding's classification, unit and outcome type. Expected movement: HEALTHCARE_OFFERING 14 rows (L1-C).</p>
+<h3>Step 9. Visit, episode and diagnosis, one integrator each per trial</h3>
+<ul>
+<li>Files: models/integration/immport/integrator_immport_sdy1520_healthcare_visit_subject.sql, integrator_immport_sdy1520_healthcare_episode_presenting.sql, integrator_immport_sdy1520_healthcare_diagnosis_eligibility.sql, and the same three for sdy823 (Object Naming, k12ki147, with the trial in the place of the source table, G-6).</li>
+<li>Pattern: History-fed Integrator (k14ki39). Exemplar: models/integration/immport/integrator_immport_subject_dr69_party_role.sql.</li>
+</ul>
+<p>The visit, in full:
+<div class="highlight"><pre><span></span><code><span class="err">{{</span><span class="w"> </span><span class="n">config</span><span class="p">(</span><span class="n">materialized</span><span class="o">=</span><span class="ss">"merge_into"</span><span class="p">,</span><span class="w"> </span><span class="n">meta</span><span class="o">=</span><span class="err">{</span><span class="ss">"target_schema"</span><span class="p">:</span><span class="w"> </span><span class="ss">"INTEGRATION"</span><span class="p">,</span><span class="w"> </span><span class="ss">"target_table"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_VISIT"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"unique_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_VISIT_ID"</span><span class="p">,</span><span class="w"> </span><span class="ss">"diff_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_VISIT_HDIFF"</span><span class="p">,</span><span class="w"> </span><span class="ss">"ts_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"UPDATED_AT"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"exclude_from_update"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="ss">"CREATED_AT"</span><span class="p">,</span><span class="w"> </span><span class="ss">"CREATED_BY"</span><span class="p">],</span><span class="w"> </span><span class="ss">"retraction_where"</span><span class="p">:</span><span class="w"> </span><span class="n">healthcare_retraction_scope</span><span class="p">(</span><span class="ss">"visit"</span><span class="p">,</span><span class="w"> </span><span class="ss">"sdy1520"</span><span class="p">)</span><span class="err">}</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="c1">-- Output grain: one row per HEALTHCARE_VISIT_ID, the subject and visit number (design D-12; VN-3).</span>
+<span class="c1">-- depends_on: {{ ref('hist_immport_cf6_ofc_cofar6') }}</span>
+<span class="c1">-- depends_on: {{ ref('hist_immport_cf6_ige_cofar6') }}</span>
+<span class="k">select</span><span class="w"> </span><span class="k">distinct</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_visit_id</span><span class="p">,</span><span class="w">            </span><span class="c1">-- level 2: no table, one visit from both tables</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">value_code</span><span class="p">(</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_visit_code</span><span class="p">,</span>
+<span class="w">    </span><span class="k">cast</span><span class="p">(</span><span class="k">null</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">timestamp_tz</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">from_datetime</span><span class="p">,</span><span class="w">                                         </span><span class="c1">-- D-18: no calendar dates</span>
+<span class="w">    </span><span class="k">cast</span><span class="p">(</span><span class="k">null</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">timestamp_tz</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">thru_datetime</span><span class="p">,</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">dbt_utils</span><span class="p">.</span><span class="n">generate_surrogate_key</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_visit_hdiff</span><span class="p">,</span>
+<span class="w">    </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_by</span><span class="p">,</span><span class="w"> </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_by</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="ss">"stg_harbor__immport_sdy1520_visit_subject"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+</code></pre></div>
+Deltas:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Integrator</th>
+<th>Rows</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>episode</td>
+<td><code>distinct party_code, presenting_problem_code</code> (D-2; EP-1, EP-2)</td>
+<td>HEALTHCARE_EPISODE_ID = surrogate_id([party_code, presenting_problem_code]), level 8; HEALTHCARE_EPISODE_CODE = value_code(party_code, presenting_problem_code); DESCRIPTION from hist_presenting_problem by code; EPISODE_CREATE_DATE null</td>
+</tr>
+<tr>
+<td>diagnosis</td>
+<td>the same rows <code>where is_randomized</code> (D-16; DG-1, DG-2)</td>
+<td>HEALTHCARE_DIAGNOSIS_ID = surrogate_id([party_code, presenting_problem_code, healthcare_diagnosis_type_code]), level 9; HEALTHCARE_EPISODE_ID as the episode's; HEALTHCARE_DIAGNOSIS_TYPE_ID = surrogate_id([healthcare_diagnosis_type_code]); DIAGNOSIS_DATETIME null</td>
+</tr>
+</tbody>
+</table></div>
+<p>Expected movement: visits, one per subject-visit of each trial; episodes 84 for SDY1520 and diagnoses 75 (P-14, read 2026-12-06 02:43Z), and one episode per Sjögren's subject with a row at the phases read.</p>
+<h3>Step 10. Delivery, delivery role and delivery effort, per source table</h3>
+<ul>
+<li>Files, for each source table <t> of cf6_ofc_cofar6, cf6_ige_cofar6, spit_r_asj02, admech1_r_asj02: models/integration/immport/integrator_immport_<t>_healthcare_delivery_test.sql, _healthcare_delivery_role_subject.sql, _healthcare_delivery_effort_arm.sql (D-13's name). Pattern and exemplar as Step 9; the delivery effort's arm or trial from the prep model, as models/integration/immport/integrator_immport_cf6_lb6_cofar6_work_effort_role_site.sql reads its arm effort.</li>
+</ul>
+<p>The delivery from the challenge table, in full:
+<div class="highlight"><pre><span></span><code><span class="err">{{</span><span class="w"> </span><span class="n">config</span><span class="p">(</span><span class="n">materialized</span><span class="o">=</span><span class="ss">"merge_into"</span><span class="p">,</span><span class="w"> </span><span class="n">meta</span><span class="o">=</span><span class="err">{</span><span class="ss">"target_schema"</span><span class="p">:</span><span class="w"> </span><span class="ss">"INTEGRATION"</span><span class="p">,</span><span class="w"> </span><span class="ss">"target_table"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_DELIVERY"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"unique_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_DELIVERY_ID"</span><span class="p">,</span><span class="w"> </span><span class="ss">"diff_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_DELIVERY_HDIFF"</span><span class="p">,</span><span class="w"> </span><span class="ss">"ts_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"UPDATED_AT"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"exclude_from_update"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="ss">"CREATED_AT"</span><span class="p">,</span><span class="w"> </span><span class="ss">"CREATED_BY"</span><span class="p">],</span><span class="w"> </span><span class="ss">"retraction_where"</span><span class="p">:</span><span class="w"> </span><span class="n">healthcare_retraction_scope</span><span class="p">(</span><span class="ss">"delivery"</span><span class="p">,</span><span class="w"> </span><span class="ss">"cf6_ofc_cofar6"</span><span class="p">)</span><span class="err">}</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="c1">-- Output grain: one row per challenge row in scope (design D-4; P-1).</span>
+<span class="c1">-- depends_on: {{ ref('hist_immport_cf6_ofc_cofar6') }}</span>
+<span class="k">with</span><span class="w"> </span><span class="n">tests</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_immport_cf6_ofc_cofar6"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"challenge_hkey"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">offering</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="k">distinct</span><span class="w"> </span><span class="n">healthcare_offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">source_table</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_healthcare_offering"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"offering_finding_hkey"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span>
+<span class="p">),</span>
+<span class="n">visit_subject</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">party_code</span><span class="p">,</span><span class="w"> </span><span class="n">visit_number</span><span class="p">,</span><span class="w"> </span><span class="n">presenting_problem_code</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="ss">"stg_harbor__immport_sdy1520_visit_subject"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span>
+<span class="k">select</span>
+<span class="w">    </span><span class="n">t</span><span class="p">.</span><span class="n">challenge_hkey</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_delivery_id</span><span class="p">,</span><span class="w">                                                   </span><span class="c1">-- level 3, built in staging</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"t.party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"t.visit_number"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_visit_id</span><span class="p">,</span><span class="w">                 </span><span class="c1">-- level 2</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"t.party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"v.presenting_problem_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_episode_id</span><span class="p">,</span><span class="w">    </span><span class="c1">-- level 8</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"o.healthcare_offering_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_offering_id</span><span class="p">,</span><span class="w">                  </span><span class="c1">-- level 10: by the table (OF-1)</span>
+<span class="w">    </span><span class="k">cast</span><span class="p">(</span><span class="k">null</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">timestamp_tz</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">from_datetime</span><span class="p">,</span><span class="w"> </span><span class="k">cast</span><span class="p">(</span><span class="k">null</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">timestamp_tz</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">thru_datetime</span><span class="p">,</span>
+<span class="w">    </span><span class="k">cast</span><span class="p">(</span><span class="k">null</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nb">varchar</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">delivery_notes</span><span class="p">,</span>
+<span class="w">    </span><span class="n">t</span><span class="p">.</span><span class="n">challenge_hdiff</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_delivery_hdiff</span><span class="p">,</span>
+<span class="w">    </span><span class="n">t</span><span class="p">.</span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_by</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_by</span>
+<span class="k">from</span><span class="w"> </span><span class="n">tests</span><span class="w"> </span><span class="n">t</span>
+<span class="k">join</span><span class="w"> </span><span class="n">visit_subject</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">party_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">party_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">visit_number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">visit_number</span>
+<span class="k">join</span><span class="w"> </span><span class="n">offering</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">source_table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">table_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div></p>
+<p>Deltas:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Integrator</th>
+<th>Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>delivery, antibody and marker tables</td>
+<td>the offering joined <code>on o.source_table = ... and o.test_parts = t.test_parts</code> (OF-2); the visit subject of the trial's prep model</td>
+</tr>
+<tr>
+<td>delivery role, every table</td>
+<td>HEALTHCARE_DELIVERY_ROLE_ID = surrogate_id(the delivery's components + [party_code, role_type_code]), level 4, the subject code listed twice (DD-6); PARTY_ROLE_ID = surrogate_id([party_code, role_type_code]), the existing key (KY-1); role_type_code read from source('reference', 'seed_role_type') where it is CLINICAL_TRIAL_SUBJECT</td>
+</tr>
+<tr>
+<td>delivery effort, every table</td>
+<td>HEALTHCARE_DELIVERY_EFFORT_ID = surrogate_id(the delivery's components + [work_effort_code]), level 11; WORK_EFFORT_ID = dbt_utils.generate_surrogate_key([work_effort_code]), the arm effort's or trial's existing key; work_effort_code from the prep model, the arm at the subject's center or the trial (AE-1, AE-2)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Expected movement: HEALTHCARE_DELIVERY, ROLE and EFFORT each 152 + 1,552 + 97 + 90 = 1,891 rows (P-1's samples, read 2026-12-05 16:01Z).</p>
+<h3>Step 11. Outcome and item, per source table</h3>
+<ul>
+<li>Files: integrator_immport_<t><em>healthcare_delivery_outcome_result.sql and integrator_immport</em><t><em>healthcare_delivery_outcome_item</em><word>.sql, the word challenge, antibody, saliva or marker (D-13's example). Pattern: History-fed Integrator (k14ki39), the item aligned with the reference architecture's models/integration/acqai/integrator_acqai_company_party_item_total_customers.sql, the first item integrator in this repository and the exemplar of the other three.</li>
+</ul>
+<p>The item from the challenge table, in full: two findings per row, each with its classification and unit read from the offering seed.
+<div class="highlight"><pre><span></span><code><span class="err">{{</span><span class="w"> </span><span class="n">config</span><span class="p">(</span><span class="n">materialized</span><span class="o">=</span><span class="ss">"merge_into"</span><span class="p">,</span><span class="w"> </span><span class="n">meta</span><span class="o">=</span><span class="err">{</span><span class="ss">"target_schema"</span><span class="p">:</span><span class="w"> </span><span class="ss">"INTEGRATION"</span><span class="p">,</span><span class="w"> </span><span class="ss">"target_table"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_DELIVERY_OUTCOME_ITEM"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"unique_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID"</span><span class="p">,</span><span class="w"> </span><span class="ss">"diff_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"HEALTHCARE_DELIVERY_OUTCOME_ITEM_HDIFF"</span><span class="p">,</span><span class="w"> </span><span class="ss">"ts_key"</span><span class="p">:</span><span class="w"> </span><span class="ss">"UPDATED_AT"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"exclude_from_update"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="ss">"CREATED_AT"</span><span class="p">,</span><span class="w"> </span><span class="ss">"CREATED_BY"</span><span class="p">],</span><span class="w"> </span><span class="ss">"retraction_where"</span><span class="p">:</span><span class="w"> </span><span class="n">healthcare_retraction_scope</span><span class="p">(</span><span class="ss">"item"</span><span class="p">,</span><span class="w"> </span><span class="ss">"cf6_ofc_cofar6"</span><span class="p">)</span><span class="err">}</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="c1">-- Output grain: one row per challenge row and finding classification (design D-7).</span>
+<span class="c1">-- depends_on: {{ ref('hist_immport_cf6_ofc_cofar6') }}</span>
+<span class="k">with</span><span class="w"> </span><span class="n">tests</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_immport_cf6_ofc_cofar6"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"challenge_hkey"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">findings</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_healthcare_offering"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"offering_finding_hkey"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span>
+<span class="p">),</span>
+<span class="n">results</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">source_value</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="ss">"reference"</span><span class="p">,</span><span class="w"> </span><span class="ss">"seed_immport_vocabulary"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">vocabulary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CHALLENGE_RESULT'</span><span class="p">),</span>
+<span class="n">valued</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">outcome_type_code</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">finding_classification_code</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">uom_code</span><span class="p">,</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">finding_classification_code</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="s1">'PEANUT_PROTEIN_TOLERATED'</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">protein_tolerated_g</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">item_value</span><span class="p">,</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">finding_classification_code</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="s1">'ALLERGIC_REACTION_IN_CHALLENGE'</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">item_text</span><span class="w">   </span><span class="c1">-- D-7: 1 Allergic reaction</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">tests</span><span class="w"> </span><span class="n">t</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="n">findings</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">source_table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">table_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">                         </span><span class="c1">-- the table's own findings, read by its code</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">source_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">challenge_result_sent</span>
+<span class="p">)</span>
+<span class="k">select</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">,</span><span class="w"> </span><span class="ss">"table_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"outcome_type_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"finding_classification_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_delivery_outcome_item_id</span><span class="p">,</span><span class="w">  </span><span class="c1">-- level 6</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">,</span><span class="w"> </span><span class="ss">"table_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"outcome_type_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_delivery_outcome_id</span><span class="p">,</span><span class="w">                                   </span><span class="c1">-- level 5</span>
+<span class="w">    </span><span class="n">item_value</span><span class="p">,</span><span class="w"> </span><span class="n">item_text</span><span class="p">,</span>
+<span class="w">    </span><span class="n">iff</span><span class="p">(</span><span class="n">uom_code</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"uom_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">unit_of_measure_id</span><span class="p">,</span><span class="w">                                                                      </span><span class="c1">-- D-14</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">dbt_utils</span><span class="p">.</span><span class="n">generate_surrogate_key</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">,</span><span class="w"> </span><span class="ss">"finding_classification_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"item_value"</span><span class="p">,</span><span class="w"> </span><span class="ss">"item_text"</span><span class="p">,</span><span class="w"> </span><span class="ss">"uom_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_delivery_outcome_item_hdiff</span><span class="p">,</span>
+<span class="w">    </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_by</span><span class="p">,</span><span class="w"> </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_by</span>
+<span class="k">from</span><span class="w"> </span><span class="n">valued</span>
+</code></pre></div>
+The two finding classification codes in the CASE pick which staged column fills which finding; every key component is read from the seed. The challenge staging model carries challenge_result_sent (CHALRESU as sent) beside its house code, so the item text is the code list's NAME (CR-1, CR-2).</p>
+<p>Deltas:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Integrator</th>
+<th>Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>outcome, every table</td>
+<td>one row per test: HEALTHCARE_DELIVERY_OUTCOME_ID, level 5; HEALTHCARE_DELIVERY_ID; OUTCOME_TYPE_ID = surrogate_id([outcome_type_code]) from the offering seed; OUTCOME_EXPLANATION, the test's findings in one sentence, as "Allergic reaction in the challenge: Allergic reaction. Peanut protein tolerated: 0.014 g." from the category names, values and unit abbreviations (D-6)</td>
+</tr>
+<tr>
+<td>item, antibody</td>
+<td>one finding, ANTIBODY_LEVEL: item_value = antibody_level, -0.01 kept (D-9); the offering by the test's parts</td>
+</tr>
+<tr>
+<td>item, saliva</td>
+<td>two findings: STIMULATED_SALIVA_VOLUME = saliva_volume_ml in ML; COLLECTION_MINUTES = collection_minutes in MIN (D-8)</td>
+</tr>
+<tr>
+<td>item, marker</td>
+<td>one finding, CXCL13_LEVEL = cxcl13_level in PG_PER_ML</td>
+</tr>
+</tbody>
+</table></div>
+<p>Expected movement: outcomes 1,891; items 2 x 152 + 1,552 + 2 x 97 + 90 = 2,140 (P-1's samples, read 2026-12-05 16:01Z).</p>
+<h3>Step 12. Item classification, per source table</h3>
+<ul>
+<li>Files: integrator_immport_<t>_healthcare_delivery_outcome_item_classification_finding.sql, four. Pattern: Classification (k14ki893). Exemplar: models/integration/immport/integrator_immport_cf6_wdf_cofar6_work_effort_role_status_classification.sql; aligned with the reference architecture's models/integration/acqai/integrator_acqai_company_party_item_classification_total_customers.sql.</li>
+<li>One row per finding, its finding classification; for the antibody table, one more where a qualifier code is set (D-9; QL-1 to QL-3). The two qualifier columns are read apart, so a row can carry both.</li>
+</ul>
+<p><div class="highlight"><pre><span></span><code><span class="c1">-- the antibody table's rows: the finding classification, then each qualifier the gate set</span>
+<span class="k">with</span><span class="w"> </span><span class="n">tests</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_immport_cf6_ige_cofar6"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"antibody_hkey"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">findings</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="p">(</span><span class="err">{{</span><span class="w"> </span><span class="n">current_from_history</span><span class="p">(</span><span class="n">history_rel</span><span class="o">=</span><span class="k">ref</span><span class="p">(</span><span class="ss">"hist_healthcare_offering"</span><span class="p">),</span><span class="w"> </span><span class="n">key_column</span><span class="o">=</span><span class="ss">"offering_finding_hkey"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)),</span>
+<span class="n">categories</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">category_code</span><span class="p">,</span><span class="w"> </span><span class="n">category_type_code</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="ss">"reference"</span><span class="p">,</span><span class="w"> </span><span class="ss">"seed_category"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">item</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">outcome_type_code</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">finding_classification_code</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">tests</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">findings</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">source_table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">table_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">test_parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">test_parts</span>
+<span class="p">),</span>
+<span class="n">classified</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">category_code</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">category_type_code</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="n">i</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="n">categories</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">category_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">finding_classification_code</span><span class="w">                    </span><span class="c1">-- the finding classification</span>
+<span class="w">    </span><span class="k">union</span><span class="w"> </span><span class="k">all</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">category_code</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">category_type_code</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="n">i</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="n">categories</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">category_code</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">.</span><span class="n">level_qualifier_code</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">range_flag_code</span><span class="p">)</span><span class="w">      </span><span class="c1">-- each qualifier the gate set</span>
+<span class="p">)</span>
+<span class="k">select</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">,</span><span class="w"> </span><span class="ss">"table_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"antigen_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"antibody_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"outcome_type_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"finding_classification_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"category_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"category_type_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_delivery_outcome_item_classification_id</span><span class="p">,</span><span class="w">  </span><span class="c1">-- level 7</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">surrogate_id</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">,</span><span class="w"> </span><span class="ss">"table_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"antigen_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"antibody_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"outcome_type_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"finding_classification_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_delivery_outcome_item_id</span><span class="p">,</span><span class="w">  </span><span class="c1">-- level 6</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">dbt_utils</span><span class="p">.</span><span class="n">generate_surrogate_key</span><span class="p">([</span><span class="ss">"category_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"category_type_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">category_id</span><span class="p">,</span><span class="w">   </span><span class="c1">-- the existing category's key</span>
+<span class="w">    </span><span class="k">cast</span><span class="p">(</span><span class="k">null</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nb">date</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">from_date</span><span class="p">,</span><span class="w"> </span><span class="k">cast</span><span class="p">(</span><span class="k">null</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nb">date</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">thru_date</span><span class="p">,</span>
+<span class="w">    </span><span class="err">{{</span><span class="w"> </span><span class="n">dbt_utils</span><span class="p">.</span><span class="n">generate_surrogate_key</span><span class="p">([</span><span class="ss">"party_code"</span><span class="p">,</span><span class="w"> </span><span class="ss">"visit_number"</span><span class="p">,</span><span class="w"> </span><span class="ss">"test_parts"</span><span class="p">,</span><span class="w"> </span><span class="ss">"category_code"</span><span class="p">])</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">healthcare_delivery_outcome_item_classification_hdiff</span><span class="p">,</span>
+<span class="w">    </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">created_by</span><span class="p">,</span><span class="w"> </span><span class="n">load_ts_utc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_at</span><span class="p">,</span><span class="w"> </span><span class="s1">'dbt'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">updated_by</span>
+<span class="k">from</span><span class="w"> </span><span class="n">classified</span>
+</code></pre></div>
+The qualifier codes are the code lists' house codes, BELOW_DETECTION and ABOVE_RANGE, which are the category codes of Step 3. CATEGORY_ID = dbt_utils.generate_surrogate_key([category_code, category_type_code]), the existing category's key (stg_harbor__category). Expected movement: one classification per item, plus 89 Below detection over all visits (P-6, read 2026-12-05 10:30Z; the share at visits 01 and 10 is counted by L5-A's pair).</p>
+<h3>Step 13. Detectors and reconciliations</h3>
+<ul>
+<li>Files: models/detectors/detector_immport_antibody_below_detection.sql and detector_immport_saliva_volume_above_range.sql (L5-A, L5-B), exemplar models/detectors/detector_immport_study_date_missing.sql; detector_immport_visit_code_outside_dictionary.sql, detector_immport_challenge_result_code_outside_dictionary.sql, detector_immport_antibody_qualifier_code_outside_dictionary.sql (L5-C), exemplar models/detectors/detector_immport_center_code_outside_dictionary.sql; detector_sql_jen_immport_healthcare_delivery_count.sql, detector_sql_jen_immport_outcome_value_trace.sql, detector_sql_jen_immport_outcome_profile_value.sql (L6-A to L6-C), exemplars models/detectors/detector_sql_jen_immport_participation.sql and detector_sql_jen_immport_profile_value.sql.</li>
+<li>An L5-C detector reads its codes from the seed, not from a typed list, so a code decided in the seed is read at once (k14ki33):</li>
+</ul>
+<p><div class="highlight"><pre><span></span><code><span class="c1">-- Layer 5 (WE-2348 design D-12, D-13): a visit code the source sends that its code list never decided. Case: the table and the code.</span>
+<span class="err">{{</span><span class="w"> </span><span class="n">data_finding_config</span><span class="p">()</span><span class="w"> </span><span class="err">}}</span>
+<span class="k">with</span><span class="w"> </span><span class="n">lists</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">vocabulary</span><span class="p">,</span><span class="w"> </span><span class="n">source_value</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'reference'</span><span class="p">,</span><span class="w"> </span><span class="s1">'seed_immport_vocabulary'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">startswith</span><span class="p">(</span><span class="n">vocabulary</span><span class="p">,</span><span class="w"> </span><span class="s1">'VISIT_'</span><span class="p">)),</span>
+<span class="n">sent</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="s1">'VISIT_CF6_OFC_COFAR6'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">vocabulary</span><span class="p">,</span><span class="w"> </span><span class="n">ofcf6vis</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">code</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'immport'</span><span class="p">,</span><span class="w"> </span><span class="s1">'CF6_OFC_COFAR6'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">    </span><span class="k">union</span><span class="w"> </span><span class="k">all</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="s1">'VISIT_CF6_IGE_COFAR6'</span><span class="p">,</span><span class="w"> </span><span class="n">visno</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'immport'</span><span class="p">,</span><span class="w"> </span><span class="s1">'CF6_IGE_COFAR6'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">    </span><span class="k">union</span><span class="w"> </span><span class="k">all</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="s1">'VISIT_SPIT_R_ASJ02'</span><span class="p">,</span><span class="w"> </span><span class="n">phase</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'immport'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SPIT_R_ASJ02'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">    </span><span class="k">union</span><span class="w"> </span><span class="k">all</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="s1">'VISIT_ADMECH1_R_ASJ02'</span><span class="p">,</span><span class="w"> </span><span class="n">phase</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'immport'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ADMECH1_R_ASJ02'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="w">        </span><span class="k">where</span><span class="w"> </span><span class="n">paramcd</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">test_parts</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'reference'</span><span class="p">,</span><span class="w"> </span><span class="s1">'seed_healthcare_offering'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">)</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span>
+<span class="p">),</span>
+<span class="n">cases</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">sent</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">lists</span><span class="w"> </span><span class="n">l</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">vocabulary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">vocabulary</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">source_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">code</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="n">source_value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="n">data_finding_columns</span><span class="p">(</span><span class="s1">'detector_immport_visit_code_outside_dictionary'</span><span class="p">,</span><span class="w"> </span><span class="s1">'vocabulary'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SOURCE_LAND.IMMPORT'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VISIT'</span><span class="p">,</span><span class="w"> </span><span class="ss">"vocabulary || '~' || code"</span><span class="p">,</span>
+<span class="w">    </span><span class="ss">"'Visit ' || code || ' of ' || vocabulary || ' is in no code list, on ' || n || ' rows.'"</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+<span class="k">from</span><span class="w"> </span><span class="n">cases</span>
+</code></pre></div>
+Deltas: the challenge result detector reads CHALRESU against CHALLENGE_RESULT; the qualifier detector reads IGEGTLT's non-empty values against ANTIBODY_RANGE_FLAG and IGERESL's values below zero against ANTIBODY_LEVEL_QUALIFIER, since a level at or above zero is a measurement, not a code (section 8, G-9).
+- L6-A, per source table: the landing's rows at the INCLUDED visits against the deliveries whose key the table's history holds; the findings per classification against the landing's populated values. L6-B: SUB204640's and SUB169221's values from the landing to their items, unit and classifications, the instance model of design 6.4. L6-C: three sides, the profile rows of Step 16, the landing and the integration, at the grains the runbook names.
+- The existing detector_sql_jen_immport_profile_value reads only the first batch's profile rows, so the new rows of Step 16 do not become its findings (section 8, G-8):</p>
+<p><div class="highlight"><pre><span></span><code><span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">snapshot_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'profile'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">database_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'{{ target.database }}'</span>
+<span class="w">      </span><span class="k">and</span><span class="w"> </span><span class="n">profile_reference</span><span class="w"> </span><span class="k">like</span><span class="w"> </span><span class="s1">'k121ki88%'</span><span class="w">        </span><span class="c1">-- the first batch's two profiles, k121ki888 and k121ki889</span>
+</code></pre></div>
+Expected movement: no finding from the new detectors but L5-A and L5-B's dated counts, as the test plan states; the existing detectors' findings as B-3.</p>
+<h3>Step 14. The retraction scopes of the new integrators</h3>
+<ul>
+<li>File: new macros/pipeline/healthcare_retraction_scope.sql (section 8, G-7). Pattern: History-fed Integrator's retraction_where (k14ki39), after macros/pipeline/immport_retraction_scope.sql, whose header states the principle: each scope names exactly the rows its integrator owns, computed from its own histories through the same key recipe, so a row the source stops sending is deleted and no other integrator's row is touched.</li>
+</ul>
+<p><div class="highlight"><pre><span></span><code><span class="cp">{%</span> <span class="k">macro</span> <span class="nv">healthcare_retraction_scope</span><span class="o">(</span><span class="nv">target</span><span class="o">,</span> <span class="nv">table</span><span class="o">)</span> -<span class="cp">%}</span>
+<span class="cp">{%</span>- <span class="k">set</span> <span class="nv">hist</span> <span class="o">=</span> <span class="o">{</span><span class="s1">'cf6_ofc_cofar6'</span><span class="o">:</span> <span class="o">(</span><span class="s1">'hist_immport_cf6_ofc_cofar6'</span><span class="o">,</span> <span class="s1">'challenge_hkey'</span><span class="o">),</span> <span class="s1">'cf6_ige_cofar6'</span><span class="o">:</span> <span class="o">(</span><span class="s1">'hist_immport_cf6_ige_cofar6'</span><span class="o">,</span> <span class="s1">'antibody_hkey'</span><span class="o">),</span>
+                <span class="s1">'spit_r_asj02'</span><span class="o">:</span> <span class="o">(</span><span class="s1">'hist_immport_spit_r_asj02'</span><span class="o">,</span> <span class="s1">'saliva_hkey'</span><span class="o">),</span> <span class="s1">'admech1_r_asj02'</span><span class="o">:</span> <span class="o">(</span><span class="s1">'hist_immport_admech1_r_asj02'</span><span class="o">,</span> <span class="s1">'marker_hkey'</span><span class="o">)}</span> -<span class="cp">%}</span>
+<span class="cp">{%</span>- <span class="k">if</span> <span class="nv">target</span> <span class="o">==</span> <span class="s1">'delivery'</span> -<span class="cp">%}</span>
+<span class="x">tgt.HEALTHCARE_DELIVERY_ID in (select </span><span class="cp">{{</span> <span class="nv">hist</span><span class="o">[</span><span class="nv">table</span><span class="o">][</span><span class="m">1</span><span class="o">]</span> <span class="cp">}}</span><span class="x"> from &lt;&lt;ref:</span><span class="cp">{{</span> <span class="nv">hist</span><span class="o">[</span><span class="nv">table</span><span class="o">][</span><span class="m">0</span><span class="o">]</span> <span class="cp">}}</span><span class="x">&gt;&gt;)</span>
+<span class="cp">{%</span>- <span class="k">elif</span> <span class="nv">target</span> <span class="o">==</span> <span class="s1">'visit'</span> -<span class="cp">%}</span>
+<span class="x">tgt.HEALTHCARE_VISIT_ID in (select </span><span class="cp">{{</span> <span class="nv">surrogate_id</span><span class="o">([</span><span class="s2">"party_code"</span><span class="o">,</span> <span class="s2">"visit_number"</span><span class="o">])</span> <span class="cp">}}</span><span class="x"> from &lt;&lt;ref:...&gt;&gt;)   </span><span class="c">{#- the trial's two histories, unioned -#}</span>
+<span class="cp">{%</span>- <span class="k">else</span> -<span class="cp">%}</span>
+<span class="cp">{{</span> <span class="nv">exceptions.raise_compiler_error</span><span class="o">(</span><span class="s2">"healthcare_retraction_scope: unknown target "</span> <span class="o">~</span> <span class="nv">target</span><span class="o">)</span> <span class="cp">}}</span>
+<span class="cp">{%</span>- <span class="k">endif</span> -<span class="cp">%}</span>
+<span class="cp">{%</span>- <span class="k">endmacro</span> <span class="cp">%}</span>
+</code></pre></div>
+Deltas: one branch per target, each the target's key recipe over the history's columns: delivery_role, delivery_effort, outcome, item (crossed with the offering history's findings of the table), item_classification, visit, episode, diagnosis. The diagnosis scope covers every episode key of the trial, so a subject who loses his arm loses his diagnosis.</p>
+<h3>Step 15. The integration sources and their tests</h3>
+<ul>
+<li>File: models/integration/<em>sources_integration.yml. Exemplar: its own ROLE_TYPE block. The 13 tables join source integration, each with the layer 1 and 2 tests of section 6, names uq</em>, nn_, rel_, av_ as the file's header sets, and exp_ for dbt-expectations as its existing tests name them.</li>
+</ul>
+<h3>Step 16. The profile values runbook</h3>
+<ul>
+<li>File: setup/runbooks/we-2348/01_build_baseline_profile_values.sql. Exemplar: setup/runbooks/we-2297/03_build_baseline_profile_values.sql.</li>
+<li>Delta: it deletes only its own rows (section 8, G-1), so the first batch's 37 rows stay (B-4); the first batch's script must run before it, since that one deletes every profile row of the database.</li>
+</ul>
+<p><div class="highlight"><pre><span></span><code><span class="c1">-- WE-2348: the treatment outcome profile's printed values for detector_sql_jen_immport_outcome_profile_value (L6-C).</span>
+<span class="k">DELETE</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONFIG</span><span class="p">.</span><span class="n">BUILD_BASELINE</span>
+<span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">SNAPSHOT_TYPE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'profile'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">DATABASE_NAME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CURRENT_DATABASE</span><span class="p">()</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">PROFILE_REFERENCE</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'k129ki943%'</span><span class="p">;</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">CONFIG</span><span class="p">.</span><span class="n">BUILD_BASELINE</span>
+<span class="w">    </span><span class="p">(</span><span class="n">SNAPSHOT_TYPE</span><span class="p">,</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">METRIC_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">METRIC_VALUE</span><span class="p">,</span><span class="w"> </span><span class="n">METRIC_VALUE_TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">METRIC_VALUE_DATE</span><span class="p">,</span><span class="w"> </span><span class="n">PROFILE_REFERENCE</span><span class="p">,</span><span class="w"> </span><span class="n">DATABASE_NAME</span><span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">column1</span><span class="p">,</span><span class="w"> </span><span class="n">column2</span><span class="p">,</span><span class="w"> </span><span class="n">column3</span><span class="p">,</span><span class="w"> </span><span class="n">column4</span><span class="p">,</span><span class="w"> </span><span class="n">column5</span><span class="p">,</span><span class="w"> </span><span class="n">column6</span><span class="p">,</span><span class="w"> </span><span class="n">column7</span><span class="p">,</span><span class="w"> </span><span class="n">CURRENT_DATABASE</span><span class="p">()</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">    </span><span class="p">(</span><span class="s1">'profile'</span><span class="p">,</span><span class="w"> </span><span class="s1">'IMMPORT|SDY1520'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DELIVERIES~CF6_OFC_COFAR6'</span><span class="p">,</span><span class="w"> </span><span class="mi">152</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="s1">'k129ki943 P-1'</span><span class="p">),</span>
+<span class="w">    </span><span class="p">(</span><span class="s1">'profile'</span><span class="p">,</span><span class="w"> </span><span class="s1">'IMMPORT|SDY1520'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DELIVERIES~CF6_IGE_COFAR6'</span><span class="p">,</span><span class="w"> </span><span class="mi">1552</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="s1">'k129ki943 P-1'</span><span class="p">),</span>
+<span class="w">    </span><span class="p">(</span><span class="s1">'profile'</span><span class="p">,</span><span class="w"> </span><span class="s1">'IMMPORT|SDY823'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DELIVERIES~SPIT_R_ASJ02'</span><span class="p">,</span><span class="w"> </span><span class="mi">97</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="s1">'k129ki943 P-1'</span><span class="p">),</span>
+<span class="w">    </span><span class="p">(</span><span class="s1">'profile'</span><span class="p">,</span><span class="w"> </span><span class="s1">'IMMPORT|SDY823'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DELIVERIES~ADMECH1_R_ASJ02'</span><span class="p">,</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="s1">'k129ki943 P-1'</span><span class="p">),</span>
+<span class="w">    </span><span class="p">(</span><span class="s1">'profile'</span><span class="p">,</span><span class="w"> </span><span class="s1">'IMMPORT|SDY1520'</span><span class="p">,</span><span class="w"> </span><span class="s1">'CHALLENGE_SUBJECTS~WITH_ARM'</span><span class="p">,</span><span class="w"> </span><span class="mi">75</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="s1">'k129ki943 P-14'</span><span class="p">),</span>
+<span class="w">    </span><span class="p">(</span><span class="s1">'profile'</span><span class="p">,</span><span class="w"> </span><span class="s1">'IMMPORT|SDY1520'</span><span class="p">,</span><span class="w"> </span><span class="s1">'CHALLENGE_SUBJECTS~WITHOUT_ARM'</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="s1">'k129ki943 P-14'</span><span class="p">);</span>
+</code></pre></div>
+Each value is copied from the profile's result it names; the implementer reads each from k129ki943 before running, and a value the profile does not print is not added.</p>
+<h3>Step 17. The build's expectations and the baselined set</h3>
+<ul>
+<li>Files: seeds/seed_build_expectations.csv and macros/verification/baseline_tables.sql. Exemplars: their own rows. Pattern: Standard: Baseline Capture and Build Verification (k12ki34); k14ki899 convention 5.</li>
+<li>One row per new table and per new history, as the first batch's:
+<div class="highlight"><pre><span></span><code>HEALTHCARE_DELIVERY,row_count,&gt; 0,WE-2348 first load of the treatment outcomes (design D-4): an increase from zero,
+</code></pre></div>
+and CATEGORY and CATEGORY_TYPE keep their rows, whose condition &gt; 0 their larger counts still meet. baseline_tables gains 'INTEGRATION.<each new table>' and 'STORAGE.HIST_<each new history>'.</li>
+</ul>
+<p>Each step states the exact file, object, pattern citation, design or profiling citation, literal first-pass code, expected movement, and any required target rebuild.</p>
+<h2>6. Tests</h2>
+<h3>Existing-test dispositions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Layer</th>
+<th>Disposition: keep, rewrite, or delete</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The 7 unit test files in models/integration/_unit_tests</td>
+<td>3</td>
+<td>Keep</td>
+<td>Their models are unchanged; three read seed_immport_vocabulary by a code list's name, which the new lists do not touch</td>
+</tr>
+<tr>
+<td>The 15 logic tests in tests/integration</td>
+<td>4</td>
+<td>Keep</td>
+<td>No model they read changes</td>
+</tr>
+<tr>
+<td>The layer 1 and 2 tests of models/integration/_sources_integration.yml</td>
+<td>1, 2</td>
+<td>Keep</td>
+<td>No existing table changes; the new tables' tests are added beside them</td>
+</tr>
+<tr>
+<td>The 9 source detectors in models/detectors</td>
+<td>5</td>
+<td>Keep</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>detector_sql_jen_immport_profile_value</td>
+<td>6</td>
+<td>Rewrite, one filter</td>
+<td>It would read the new profile rows as its own and report them as findings; it reads only k121ki888 and k121ki889 (Step 13, G-8)</td>
+</tr>
+<tr>
+<td>The other 10 reconciliations in models/detectors</td>
+<td>6</td>
+<td>Keep</td>
+<td>Unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<h3>New and changed tests</h3>
+<p>The tests are those of the test plan (k129ki950), written once per group (Standard: Branch Delivery Documents, code in documents): their names and counts are fixed there; their homes and first instances are here.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Count</th>
+<th>File</th>
+<th>First instance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1-A, L1-B, L1-C</td>
+<td>26, 31, 6</td>
+<td>models/integration/_sources_integration.yml</td>
+<td>below</td>
+</tr>
+<tr>
+<td>L2-A</td>
+<td>5</td>
+<td>the same file, dbt-expectations from the vendored copy in vendor/dbt-expectations (packages.yml)</td>
+<td>below</td>
+</tr>
+<tr>
+<td>Layer 3</td>
+<td>23</td>
+<td>models/integration/_unit_tests/<model>.yml, one file per model tested</td>
+<td>below</td>
+</tr>
+<tr>
+<td>L4-A</td>
+<td>9</td>
+<td>tests/integration/logic_<name>.sql</td>
+<td>below</td>
+</tr>
+<tr>
+<td>L5, L6</td>
+<td>8</td>
+<td>models/detectors, Step 13</td>
+<td>Step 13</td>
+</tr>
+</tbody>
+</table></div>
+<p>Layer 1, after the file's ROLE_TYPE block:
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HEALTHCARE_DELIVERY</span>
+<span class="w">        </span><span class="nt">columns</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HEALTHCARE_DELIVERY_ID</span>
+<span class="w">            </span><span class="nt">tests</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">unique</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">uq_healthcare_delivery_healthcare_delivery_id</span><span class="p p-Indicator">,</span><span class="nt"> config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="nv">warn</span><span class="p p-Indicator">}}</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">not_null</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">nn_healthcare_delivery_healthcare_delivery_id</span><span class="p p-Indicator">,</span><span class="nt"> config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="nv">warn</span><span class="p p-Indicator">}}</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HEALTHCARE_VISIT_ID</span>
+<span class="w">            </span><span class="nt">tests</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">not_null</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">nn_healthcare_delivery_healthcare_visit_id</span><span class="p p-Indicator">,</span><span class="nt"> config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="nv">warn</span><span class="p p-Indicator">}}</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">relationships</span><span class="p">:</span>
+<span class="w">                  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rel_healthcare_delivery_healthcare_visit_id</span>
+<span class="w">                  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="nv">warn</span><span class="p p-Indicator">}</span>
+<span class="w">                  </span><span class="nt">arguments</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="nv">source('integration'</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">'HEALTHCARE_VISIT'</span><span class="nv">)</span><span class="p p-Indicator">,</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">HEALTHCARE_VISIT_ID</span><span class="p p-Indicator">}</span>
+</code></pre></div></p>
+<p>Layer 2, one of five, the collection minutes (P-4), after the file's exp_work_effort_status_trial_dates_order_peanut_patch:
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HEALTHCARE_DELIVERY_OUTCOME_ITEM</span>
+<span class="w">        </span><span class="nt">columns</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ITEM_VALUE</span>
+<span class="w">            </span><span class="nt">tests</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">dbt_expectations.expect_column_values_to_be_between</span><span class="p">:</span>
+<span class="w">                  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">exp_item_collection_minutes_14_to_16</span>
+<span class="w">                  </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">                    </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warn</span>
+<span class="w">                  </span><span class="nt">arguments</span><span class="p">:</span>
+<span class="w">                    </span><span class="nt">min_value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14</span>
+<span class="w">                    </span><span class="nt">max_value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+<span class="w">                    </span><span class="nt">row_condition</span><span class="p">:</span><span class="w"> </span><span class="s">"HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">(select</span><span class="nv"> </span><span class="s">c.HEALTHCARE_DELIVERY_OUTCOME_ITEM_ID</span><span class="nv"> </span><span class="s">from</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">source('integration',</span><span class="nv"> </span><span class="s">'HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION')</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">c</span><span class="nv"> </span><span class="s">join</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">source('integration',</span><span class="nv"> </span><span class="s">'CATEGORY')</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">k</span><span class="nv"> </span><span class="s">on</span><span class="nv"> </span><span class="s">k.CATEGORY_ID</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">c.CATEGORY_ID</span><span class="nv"> </span><span class="s">where</span><span class="nv"> </span><span class="s">k.CATEGORY_CODE</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">'COLLECTION_MINUTES')"</span>
+<span class="w">                  </span><span class="c1"># test plan L2-A: collection minutes 14 to 16 (P-4, read 2026-12-05 10:45Z)</span>
+</code></pre></div></p>
+<p>Layer 3, VN-1, written and run red before Step 3's gate entry exists (k23ki224). The mapping is in the ephemeral staging model, which dbt does not unit-test on its own; its history is tested instead, given the source row, the history's first load not being incremental:
+<div class="highlight"><pre><span></span><code><span class="nt">unit_tests</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ut_we2348_vn1_challenge_visit_1_to_01</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">"D-12:</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">challenge</span><span class="nv"> </span><span class="s">table's</span><span class="nv"> </span><span class="s">visit</span><span class="nv"> </span><span class="s">1</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">visit</span><span class="nv"> </span><span class="s">01."</span>
+<span class="w">    </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hist_immport_cf6_ofc_cofar6</span>
+<span class="w">    </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="nv">error</span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">given</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">source('immport', 'CF6_OFC_COFAR6')</span>
+<span class="w">        </span><span class="nt">rows</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">ACCESSION</span><span class="p">:</span><span class="w"> </span><span class="nv">SUB204640</span><span class="p p-Indicator">,</span><span class="nt"> OFCF6VIS</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span><span class="p p-Indicator">,</span><span class="nt"> CHALRESU</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span><span class="p p-Indicator">,</span><span class="nt"> DSESUCPR</span><span class="p">:</span><span class="w"> </span><span class="s">"0.014"</span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">expect</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">rows</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">subject_accession</span><span class="p">:</span><span class="w"> </span><span class="nv">SUB204640</span><span class="p p-Indicator">,</span><span class="nt"> visit_number</span><span class="p">:</span><span class="w"> </span><span class="s">"01"</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+Each of the 23 names the model that decides its behavior: VN-1, VN-2, VN-4, VN-5 and CM the histories of Step 5, given source rows; VN-3, EP and DG the prep models of Step 6 and the integrators of Step 9; CR and QL the item and classification integrators; AE the delivery effort integrators; OF and KY the delivery and delivery role integrators.</p>
+<p>Layer 4, one of nine:
+<div class="highlight"><pre><span></span><code><span class="c1">-- logic_one_delivery_per_subject_visit_offering (P-1): passes on zero rows.</span>
+<span class="k">select</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">party_role_id</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_visit_id</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_offering_id</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">deliveries</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'integration'</span><span class="p">,</span><span class="w"> </span><span class="s1">'HEALTHCARE_DELIVERY'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">d</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'integration'</span><span class="p">,</span><span class="w"> </span><span class="s1">'HEALTHCARE_DELIVERY_ROLE'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">healthcare_delivery_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_delivery_id</span>
+<span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span>
+<span class="k">having</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span>
+</code></pre></div>
+with <code>{{ config(severity='warn') }}</code> and the population counted first, as tests/integration/logic_one_role_per_subject_per_trial.sql does.</p>
+<h2>7. Build sequence and verification</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Literal command</th>
+<th>Expected result</th>
+<th>Baseline reconciliation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>APPROVED_WRITE=1 run_in.sh dev_claude_ws setup/runbooks/we-2348/02_target_ddl_delta.sh</code></td>
+<td>13 empty tables</td>
+<td>B-1: no existing count moves</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>run_in.sh dev_claude_ws sh -c 'cat setup/runbooks/we-2297/03_build_baseline_profile_values.sql setup/runbooks/we-2348/01_build_baseline_profile_values.sql \| $HOME/snowq.sh'</code> with USE DATABASE first</td>
+<td>37 + 6 profile rows</td>
+<td>B-4: the 37 kept</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>dbt test --select test_type:unit</code> before Steps 4 to 12</td>
+<td>Each of the 23 red, for its content reason (k23ki224)</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>deploy/full_build.sh</code></td>
+<td>capture_baseline, seed, transform, detect, test, verify_build each ok</td>
+<td>B-1 through verify_build; B-2, B-3 by the verification queries</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>dbt test --select test_type:unit</code></td>
+<td>23 green</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The structure comparison of the test plan's 3.1</td>
+<td>The 30 tables equal the v1.0.2 DDL</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Verification queries</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>select count(*) from INTEGRATION.HEALTHCARE_DELIVERY_ROLE where party_role_id = '8d91018e6cba1f422fd5f5d6cb959445'</code></td>
+<td>One per SUB204640's test at visits 01 and 10, and B-2's count of PARTY_ROLE still 1</td>
+</tr>
+<tr>
+<td><code>select detector_name, count(*) from CONFIG.DATA_FINDING group by 1</code></td>
+<td>B-3's four detectors with their counts; the three L5-C detectors absent; L5-A and L5-B each equal to its landing count, its pair in the test plan</td>
+</tr>
+<tr>
+<td><code>select count(*) from CONFIG.BUILD_BASELINE where snapshot_type = 'profile' and profile_reference like 'k121ki88%'</code></td>
+<td>37 (B-4)</td>
+</tr>
+<tr>
+<td>The four consumer probes Q-1 to Q-4 of the test plan, section 4</td>
+<td>Each pair agrees</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. Decisions recorded in this guide</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Weed-level choice</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G-1</td>
+<td>The new profile runbook deletes only its own rows, by PROFILE_REFERENCE k129ki943</td>
+<td>The first batch's script deletes every profile row of the database; ours must not delete theirs. Agreed 2026-12-06 00:49 ET (1y)</td>
+</tr>
+<tr>
+<td>G-2</td>
+<td>UNIT_OF_MEASURE through the reference architecture's seed chain, its source system read as this project's seed integrators read it, ref_source_system's INT</td>
+<td>The same path as every seed (k14ki900); the reference architecture's 'INT|SEED' hash is not this project's convention. Agreed 00:49 ET (2y)</td>
+</tr>
+<tr>
+<td>G-3</td>
+<td>The arm or trial, and whether a subject is randomized, from the existing subject role prep models</td>
+<td>They already give each subject's work effort, arm at center or trial (AE, DG). Agreed 00:49 ET (3y)</td>
+</tr>
+<tr>
+<td>G-4</td>
+<td>The visit number is four code lists, one per source table, VISIT_<TABLE></td>
+<td>D-1 decides visits per table: phase 2000 is read for CXCL13 and not for saliva, and one list would admit a saliva row at 2000. One detector reads the four. Agreed 01:08 ET (1y)</td>
+</tr>
+<tr>
+<td>G-5</td>
+<td>seed_healthcare_offering has one row per offering and finding classification, carrying the finding's outcome type and unit</td>
+<td>The saliva collection has two findings in two units; so each item's classification, unit and outcome type are read from the seed, none written in a model. The offering codes of the three single-test tables are PEANUT_ORAL_FOOD_CHALLENGE, STIMULATED_WHOLE_SALIVA_COLLECTION and PLASMA_CXCL13. Agreed 01:08 ET (2y), the codes 01:10 ET (1y)</td>
+</tr>
+<tr>
+<td>G-6</td>
+<td>The visit, the episode and the diagnosis are each written by one integrator per trial, reading a prep model that unions the trial's tables</td>
+<td>Each is derived from two tables (D-12, D-2); with one integrator, one retraction scope owns each row, and no table's integrator deletes a visit another table still sends. Agreed 01:08 ET (3y)</td>
+</tr>
+<tr>
+<td>G-7</td>
+<td>The new integrators' retraction scopes live in a new macro, healthcare_retraction_scope, not in immport_retraction_scope</td>
+<td>immport_retraction_scope is read by 32 files (git grep, 2026-12-06 05:51Z); adding to it would change a shared macro. Agreed 01:08 ET (4y)</td>
+</tr>
+<tr>
+<td>G-8</td>
+<td>The existing profile reconciliation reads only the first batch's profile rows, k121ki888 and k121ki889</td>
+<td>Otherwise the new profile rows become its findings, since its source and target sides do not compute them. Agreed 01:08 ET (5y)</td>
+</tr>
+<tr>
+<td>G-9</td>
+<td>The qualifier code detector reads the flag's non-empty values and the level's values below zero</td>
+<td>A level at or above zero is a measurement, not a code; -0.01 is the only value below zero (B-5). Agreed 01:10 ET (2y)</td>
+</tr>
+<tr>
+<td>G-10</td>
+<td>seed_immport_vocabulary gains seven lists, 36 rows</td>
+<td>It is read by 11 files (git grep, 2026-12-06 05:51Z), each by one code list's name, so none changes; the lists are D-13's. Agreed 01:10 ET (3y)</td>
+</tr>
+<tr>
+<td>G-11</td>
+<td>The shared macro normalize_immport_vocabulary gains the seven lists' INCLUDED codes</td>
+<td>A shared macro read by 3 staging models, each passing its own code list, so none changes; D-13's gate. Agreed 01:10 ET (4y)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Rollback</h2>
+<p>The change is additive. To return to v1.0.1: drop the 13 new tables; delete from CATEGORY and CATEGORY_TYPE the eight categories and two types of Step 3 by their codes; drop the 13 new histories and the two prep views; delete the runbook's profile rows (PROFILE_REFERENCE like 'k129ki943%'); revert the branch's commits. No existing row or table changes, so nothing else is restored. On QA the fresh clone is discarded (test plan 5.5).</p>
+<h2>10. What this guide does not cover</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Exclusion</th>
+<th>Canonical home</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The mart, the semantic layer, the dashboard and Sisu</td>
+<td>Their design, after this integration (design section 9)</td>
+</tr>
+<tr>
+<td>QA: the clone, the QA identity's build and the certification</td>
+<td>Test plan k129ki950, section 5; QA standard k2ki167</td>
+</tr>
+<tr>
+<td>What the build changed from this guide</td>
+<td>The post-implementation guide, written after the build (K#12 I#178)</td>
+</tr>
+<tr>
+<td>The pull request</td>
+<td>Template: Pull Request, k12ki334</td>
+</tr>
+<tr>
+<td>The deferred decisions DD-1 to DD-6</td>
+<td>Design section 7</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Verdict: every section of the template present and filled; every point of the standard met; the eleven decisions of section 8 agreed. Built by the author 2026-12-06 06:12Z; not certified by a second model, which the standard does not require of a guide; the second check comes with the data, after the build. As with the test plan, this is the pre-implementation check: the guide's code is proven only by the build on real data.</p>
+<p><strong>Template sections</strong>, by <code>infra/workstation/pilot/compliance_sections.py 951 176</code>, run 2026-12-06 06:02Z: all 20 headings present and filled; unresolved placeholders 0.</p>
+<p><strong>Standard: Branch Delivery Documents (k12ki27), what it asks of an implementation guide</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>What the standard asks</th>
+<th>Where it is met</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Official header, Level 4, prerequisites and companions</td>
+<td>Header; Prerequisites names v1.0.1 and the first batch; Companions none</td>
+</tr>
+<tr>
+<td>2. The buildable-spec statement, the decisions recapped with ids, the implementer preamble verbatim, the pattern declaration</td>
+<td>Section 1: D-1 to D-19 each with its step; the preamble is the template's; patterns instantiated and none introduced</td>
+</tr>
+<tr>
+<td>2. Every pattern citation resolves to code</td>
+<td>k14ki33, 37, 38, 39, 41, 893, 899, 900, each read by title 2026-12-06 05:55Z; the item conjugation resolves to the reference architecture's file, named</td>
+</tr>
+<tr>
+<td>3. Scope: deliverables, unchanged, not done, identity recipes upfront</td>
+<td>Section 2: 12 deliverables; identity recipes for levels 0 to 11 and the reference tables</td>
+</tr>
+<tr>
+<td>4. Grounded in code, the consumer set of every touched object, the command</td>
+<td>Section 3: each touched object with its consumers and the git grep command and clock</td>
+</tr>
+<tr>
+<td>5. Baseline captured before any change, values recorded</td>
+<td>Section 4: B-1 to B-5, read on dev 2026-12-06 05:51Z to 05:53Z</td>
+</tr>
+<tr>
+<td>6. Steps per object: file, pattern, exemplar by path, literal code, decisions cited in code</td>
+<td>Steps 1 to 17; each names its exemplar, in this repository or the reference architecture; first instances in full, the rest as deltas (code in documents)</td>
+</tr>
+<tr>
+<td>6. A first instance with no exemplar in the repository aligned with the reference architecture's file</td>
+<td>UNIT_OF_MEASURE (Step 7) and the item and item classification integrators (Steps 11, 12), each naming the reference architecture's path</td>
+</tr>
+<tr>
+<td>6. A change to an existing target's hdiff followed by its rebuild step</td>
+<td>None: no existing table's hdiff changes; CATEGORY and CATEGORY_TYPE gain rows through their unchanged models</td>
+</tr>
+<tr>
+<td>6. Every promised effect traces to displayed code</td>
+<td>The visit's single row to Step 6's group by; the gate's drop to Step 4's filter; the qualifiers to Step 12's union; the units to Step 3's seed and Step 11's join</td>
+</tr>
+<tr>
+<td>7. Tests: existing dispositions and new tests as code</td>
+<td>Section 6: six disposition rows; the test plan's groups with one first instance each</td>
+</tr>
+<tr>
+<td>8. Build commands, verification queries, reconciliation against the baseline</td>
+<td>Section 7</td>
+</tr>
+<tr>
+<td>9. Weed-level decisions; a decision line for a shared macro or an object of more than five consumers</td>
+<td>Section 8: G-1 to G-11; G-10 (seed_immport_vocabulary, 11 files) and G-11 (normalize_immport_vocabulary, shared) are their own lines; immport_retraction_scope (32 files) is not changed (G-7)</td>
+</tr>
+<tr>
+<td>10. Rollback</td>
+<td>Section 9</td>
+</tr>
+<tr>
+<td>11. Exclusions with their homes</td>
+<td>Section 10</td>
+</tr>
+<tr>
+<td>Numbers carry the time they were read</td>
+<td>Every count names its profile result and clock or its read time</td>
+</tr>
+<tr>
+<td>Code in documents: groups, one worked example each</td>
+<td>Steps 4, 7, 9 to 12 and section 6</td>
+</tr>
+<tr>
+<td>[C1] snapshot, no dated entries; [C1a] authorship</td>
+<td>The text carries no history; the Author cell reads Ray Serrano, edited by Claude</td>
+</tr>
+<tr>
+<td>[C4] Digest pass</td>
+<td>Read through as a new reader; terms checked by digest_check.py --terms-only: the words it strikes appear only in code (the seed's VOCABULARY column) and in the titles of k14ki33 and k14ki41</td>
+</tr>
+<tr>
+<td>[C4] Style pass, AI Writing Style Guide (k11ki16)</td>
+<td>Prose outside code checked for dashes and the banned words: none; the template's own header keeps its dashes</td>
+</tr>
+<tr>
+<td>[C4] Cross-reference pass</td>
+<td>Every Step, G and section citation resolved against the document, 2026-12-06 06:15Z</td>
+</tr>
+<tr>
+<td>Object Naming (k12ki147), checked in the design</td>
+<td>Principle 6, integrator_<source><em><object></em><div class="tw"><table><em><word>, read 2026-12-06 06:10Z, holds for every integrator; the six trial-level integrators read their trial's prep model, named stg_harbor__immport</em><trial>_visit_subject after the existing prep models, so the trial is the object they read (G-6, agreed)</td>
+</tr>
+<tr>
+<td>Agreement line states this verdict</td>
+<td>The decision line that presents this guide for agreement states it</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Design decisions</strong>: section 1's table traces each of D-1 to D-19 to the step that carries it.</p>
+<p><strong>Test plan</strong>: section 6 implements the plan's groups by name and count; every unit test is assigned to the model that decides it.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

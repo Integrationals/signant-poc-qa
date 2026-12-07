@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test plan · The treatment outcomes · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Test plan · The treatment outcomes</h1><p class="lead">The outcomes&#x27; paths and the test that proves each.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The treatment outcomes: test plan. Built from Pilot, our knowledge base, knowledge 129 item 950, as of 2026-12-06 07:08 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Test Plan</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Test Plan</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2348 — Treatment outcomes — branch <code>claude_ws/we-2348-treatment-outcomes</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2348 Design: integrating the treatment outcomes (k129ki946, v11 AGREED 2026-12-06); its profile, WE-2348 Profile: the treatment outcome columns (k129ki943, v2.1 AGREED) — implementation guide: WE-2348 Implementation Guide: integrating the treatment outcomes (k129ki951, v1.1 AGREED 2026-12-06) — QA standard: K#2 I#167</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v4 — AGREED 2026-12-06 (Ray)</strong> — written 2026-12-06 07:05Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, who decides; the implementer of the guide that follows, who writes the unit tests first; the QA agents, who repeat the battery on QA</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-05</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Executive summary</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Logic areas</th>
+<th>Brute-force paths</th>
+<th>Unique paths after collapse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The HEALTHCARE_VISIT integrators, with the four source staging models that read the visit number</td>
+<td>VN, the visit number</td>
+<td>16</td>
+<td>5</td>
+</tr>
+<tr>
+<td>The staging model of the saliva table</td>
+<td>CM, the collection minutes</td>
+<td>6</td>
+<td>2</td>
+</tr>
+<tr>
+<td>The HEALTHCARE_DELIVERY_OUTCOME_ITEM integrator of the challenge table</td>
+<td>CR, the challenge result</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>The HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION integrator of the antibody table</td>
+<td>QL, the qualifiers</td>
+<td>6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>The HEALTHCARE_DELIVERY_EFFORT integrators</td>
+<td>AE, the arm or the trial</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>The HEALTHCARE_DIAGNOSIS integrators</td>
+<td>DG, the diagnosis</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>The HEALTHCARE_EPISODE integrators</td>
+<td>EP, the episode</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>The HEALTHCARE_DELIVERY and HEALTHCARE_DELIVERY_ROLE integrators</td>
+<td>OF, the offering; KY, the keys</td>
+<td>12</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>9 logic areas</td>
+<td>53</td>
+<td>23</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Logic areas</h2>
+<p>A logic area is one behavior a model decides from its input, proven path by path under the Permutation Coverage Method (k2ki83): the input combinations are enumerated, collapsed to the distinct behaviors, and each behavior gets one named unit test. From section 2.1 on, a group of tests of the other layers is named by its layer and a letter, as L1-A, the first group of layer 1; section 3 lists every group, and 3.2 gives each its pattern. Each test is a dbt unit test at severity error (k2ki55), written and run red before the behavior it proves (k23ki224); its fixture rows are real source rows wherever the source has the case, cited by subject, and constructed only where the source lacks it, said in the path. The model that carries each behavior is named by the implementation guide; the test names below are fixed here. Exemplar: models/integration/_unit_tests/stg_harbor__immport_subject_dr69_subject_role.yml.</p>
+<h3>VN, the visit number (D-1, D-12)</h3>
+<p>Dimensions: the visit value's form (the challenge table's 1, the antibody table's 01, a value written the same in both tables such as 10, a Sjögren's phase such as 1000), 4; in or outside the visits of D-1, 2; the subject-visit in one peanut table or both, 2. Brute force 16. Collapse to 5: a value written alike in both tables passes through the trials' code mapping seed unchanged, the same behavior as 01, so 10 joins 01; the Sjögren's phases pass through unchanged and are one path; every visit outside D-1, decided as excluded in that seed, is dropped by one behavior whatever its form, as is a code the seed never decided, which layer 5 reports; the one-table or two-table question matters only for the peanut visits. Reason: the code mapping seed maps by value, and the visit's row is derived once per subject and visit (D-12).</p>
+<h3>CM, the collection minutes (D-8)</h3>
+<p>Dimensions: start and end within one hour or across an hour, 2; the duration, 14, 15 or 16 minutes (P-4), 3. Brute force 6. Collapse to 2: the duration does not change the arithmetic; crossing an hour does, since the minutes are computed from hours and minutes written as text. No missing time occurs (P-4: 427 of 427 parse), and the design decides none, so no missing-time path is planned.</p>
+<h3>CR, the challenge result (D-7)</h3>
+<p>Dimensions: CHALRESU 1 or 0 (P-1, 230 of 230 in the two values). Brute force 2, no collapse: each value maps through the trials' code mapping seed to its own text, 1 to Allergic reaction, 0 to No allergic reaction.</p>
+<h3>QL, the qualifiers (D-9)</h3>
+<p>Dimensions: the level, -0.01, 0, or any other value, 3; the above-range flag, 1 or empty, 2. Brute force 6. Collapse to 3: below detection at -0.01; no qualifier for 0 or any other level with no flag, 0 being a reported result kept as zero (the profile, [IP address]); above range where the flag is 1. The two qualifier conditions are read apart from each other, so their combination is the union of two proven paths and is not tested again; it does not occur in the source (P-12: the flag is set only beside a result of 100).</p>
+<h3>AE, the arm or the trial (D-15)</h3>
+<p>Dimensions: the subject's trial role on an arm or on the trial, 2; the trial, the peanut patch or the Sjögren's trial, 2. Brute force 4. Collapse to 2: the trial does not change the behavior, which reads the work effort of the subject's trial role.</p>
+<h3>DG, the diagnosis (D-16)</h3>
+<p>Dimensions: the subject randomized or with no arm, 2; the trial, 2. Brute force 4. Collapse to 2: the diagnosis type comes from the seed by trial, one lookup whatever the trial.</p>
+<h3>EP, the episode (D-2)</h3>
+<p>Dimensions: the subject's rows in one source table or in both peanut tables, or in a Sjögren's table, 3. Brute force 3. Collapse to 2: one table or several; the presenting problem comes from the seed by trial, one lookup.</p>
+<h3>OF, the offering (D-3)</h3>
+<p>Dimensions: the source table holding one test (the challenge, the saliva collection) or several (the antibody table by substance and antibody, the marker table by marker code), 4 tables. Brute force 4. Collapse to 2: the offering by the table's code, or by the test's parts.</p>
+<h3>KY, the keys (D-5, D-19)</h3>
+<p>Dimensions: the key built from components shared with an existing row or new, 2; the same subject and visit read from one table or two, 2; every component filled or one empty, 2. Brute force 8. Collapse to 3: the delivery role's PARTY_ROLE_ID equals the key already on dev, which proves surrogate_id equals dbt_utils; two tests of one subject at one visit from two tables get two delivery keys, the table code being a component; and an empty component is replaced as dbt_utils replaces it, whatever the key. The macro's other branch, which treats an empty component as an empty string, runs only when the project sets the variable surrogate_key_treat_nulls_as_empty_strings; the project does not set it (dbt_project.yml, searched 2026-12-06 05:05Z), so that branch has no path.</p>
+<p>Each logic area states its dimensions, brute-force count, collapse and reason, then provides this table:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Scenario</th>
+<th>Expected result</th>
+<th>Unit-test name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN-1</td>
+<td>Challenge row of SUB204640 at visit 1</td>
+<td>One visit, number 01</td>
+<td>ut_we2348_vn1_challenge_visit_1_to_01</td>
+</tr>
+<tr>
+<td>VN-2</td>
+<td>Antibody row of SUB204640 at visit 01, and at 10</td>
+<td>Visits 01 and 10, unchanged</td>
+<td>ut_we2348_vn2_antibody_visit_passes</td>
+</tr>
+<tr>
+<td>VN-3</td>
+<td>SUB204640 at visit 01 in both peanut tables</td>
+<td>One visit row, not two</td>
+<td>ut_we2348_vn3_one_visit_from_two_tables</td>
+</tr>
+<tr>
+<td>VN-4</td>
+<td>Saliva row of SUB169221 at phase 1000</td>
+<td>Visit 1000, unchanged</td>
+<td>ut_we2348_vn4_phase_passes</td>
+</tr>
+<tr>
+<td>VN-5</td>
+<td>SUB204617's challenge at visit 13, SUB204620's at visit C10, SUB169215's saliva collection at phase 2012</td>
+<td>No visit, no delivery</td>
+<td>ut_we2348_vn5_visit_outside_scope_dropped</td>
+</tr>
+<tr>
+<td>CM-1</td>
+<td>SUB169221 at 1000, 10 21 to 10 36</td>
+<td>Collection minutes 15, unit min</td>
+<td>ut_we2348_cm1_minutes_within_hour</td>
+</tr>
+<tr>
+<td>CM-2</td>
+<td>SUB169216 at 1000, 11 50 to 12 05</td>
+<td>Collection minutes 15</td>
+<td>ut_we2348_cm2_minutes_across_hour</td>
+</tr>
+<tr>
+<td>CR-1</td>
+<td>SUB204640 at visit 1, CHALRESU 1</td>
+<td>ITEM_TEXT Allergic reaction</td>
+<td>ut_we2348_cr1_result_1_allergic_reaction</td>
+</tr>
+<tr>
+<td>CR-2</td>
+<td>SUB204616 at visit 1, CHALRESU 0</td>
+<td>ITEM_TEXT No allergic reaction</td>
+<td>ut_we2348_cr2_result_0_no_allergic_reaction</td>
+</tr>
+<tr>
+<td>QL-1</td>
+<td>SUB204621, Peanut Ara h 1 IgE at visit 01, -0.01</td>
+<td>Classifications Antibody level and Below detection</td>
+<td>ut_we2348_ql1_below_detection</td>
+</tr>
+<tr>
+<td>QL-2</td>
+<td>SUB204619's Peanut Ara h 1 IgE at visit 01, a level of 0, and SUB204640's peanut IgG4 of 1.76, no flag</td>
+<td>Classification Antibody level only</td>
+<td>ut_we2348_ql2_no_qualifier</td>
+</tr>
+<tr>
+<td>QL-3</td>
+<td>Constructed: a level of 100 with the flag 1, the source having none at the visits read (P-12)</td>
+<td>Classifications Antibody level and Above range</td>
+<td>ut_we2348_ql3_above_range</td>
+</tr>
+<tr>
+<td>AE-1</td>
+<td>SUB204640's challenge at visit 01, his trial role on the 250 ug arm</td>
+<td>Delivered under 250 ug Peanut Patch</td>
+<td>ut_we2348_ae1_under_arm</td>
+</tr>
+<tr>
+<td>AE-2</td>
+<td>SUB204616's challenge at visit 01, his trial role on the trial</td>
+<td>Delivered under the trial SDY1520</td>
+<td>ut_we2348_ae2_under_trial</td>
+</tr>
+<tr>
+<td>DG-1</td>
+<td>SUB204640's episode, randomized</td>
+<td>One diagnosis, type peanut allergy, Z91.010</td>
+<td>ut_we2348_dg1_randomized_diagnosed</td>
+</tr>
+<tr>
+<td>DG-2</td>
+<td>SUB204616's episode, no arm</td>
+<td>No diagnosis</td>
+<td>ut_we2348_dg2_no_arm_no_diagnosis</td>
+</tr>
+<tr>
+<td>EP-1</td>
+<td>SUB204640 in the challenge and antibody tables</td>
+<td>One episode, Reactions to peanut</td>
+<td>ut_we2348_ep1_one_episode_from_two_tables</td>
+</tr>
+<tr>
+<td>EP-2</td>
+<td>SUB169221 in the saliva table</td>
+<td>One episode, Dry mouth and eyes</td>
+<td>ut_we2348_ep2_one_episode_from_one_table</td>
+</tr>
+<tr>
+<td>OF-1</td>
+<td>SUB204640's challenge at visit 01</td>
+<td>Offering Peanut oral food challenge, by the table's code</td>
+<td>ut_we2348_of1_offering_by_table</td>
+</tr>
+<tr>
+<td>OF-2</td>
+<td>SUB204640's antibody rows at visit 01, PEA with IGG4 and PEA2 with IGE</td>
+<td>Offerings PEA IGG4 and PEA2 IGE, by the test's parts</td>
+<td>ut_we2348_of2_offering_by_parts</td>
+</tr>
+<tr>
+<td>KY-1</td>
+<td>SUB204640's challenge at visit 01</td>
+<td>Delivery role's PARTY_ROLE_ID 8d91018e6cba1f422fd5f5d6cb959445, the key on dev</td>
+<td>ut_we2348_ky1_party_role_key_unchanged</td>
+</tr>
+<tr>
+<td>KY-2</td>
+<td>SUB204640's challenge and peanut IgG4 test at visit 01</td>
+<td>Two delivery keys, one visit key</td>
+<td>ut_we2348_ky2_table_code_in_delivery_key</td>
+</tr>
+<tr>
+<td>KY-3</td>
+<td>Constructed: an antibody row with an empty antibody part, the source having none (the profile, [IP address]: 3,962 of 3,962 populated)</td>
+<td>The delivery key equals dbt_utils' key over the same components, the empty part replaced as dbt_utils replaces it</td>
+<td>ut_we2348_ky3_empty_component_as_dbt_utils</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.1 Coverage by changed file, all seven layers</h3>
+<p>Every code file the branch changes or adds, from <code>git diff --name-only</code> against its base at a stated clock, one row per file: every layer filled with its named artifacts, or "n/a: reason" (COVERAGE: EVERY FILE, EVERY LAYER, K#2 I#226). The row count equals the diff's; existing tests on a changed file are kept and named beside the new.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+<th>1 Built-ins</th>
+<th>2 Expectations</th>
+<th>3 Unit tests</th>
+<th>4 Logic assertions</th>
+<th>5 Detectors</th>
+<th>6 Reconciliations</th>
+<th>7 Semantic surface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macros/pipeline/healthcare_retraction_scope.sql</td>
+<td>added</td>
+<td>n/a: retraction scopes; proven by the retraction proof and by the build's counts equal to the landing</td>
+<td>n/a: retraction scopes; proven by the retraction proof and by the build's counts equal to the landing</td>
+<td>n/a: retraction scopes; proven by the retraction proof and by the build's counts equal to the landing</td>
+<td>n/a: retraction scopes; proven by the retraction proof and by the build's counts equal to the landing</td>
+<td>n/a: retraction scopes; proven by the retraction proof and by the build's counts equal to the landing</td>
+<td>n/a: retraction scopes; proven by the retraction proof and by the build's counts equal to the landing</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>macros/pipeline/key_components.sql</td>
+<td>added</td>
+<td>L1-A, through its callers</td>
+<td>n/a: no distribution of its own</td>
+<td>KY-1, KY-2, VN-3, through its callers</td>
+<td>n/a: its callers' logic tests</td>
+<td>n/a: no source condition</td>
+<td>n/a: its callers' count parity, L6-A</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>macros/pipeline/normalize_immport_vocabulary.sql</td>
+<td>changed</td>
+<td>n/a: code lists, no key</td>
+<td>n/a: no value column</td>
+<td>VN-1, VN-2, VN-4, VN-5, CR-1, CR-2, QL-1 to QL-3, with the first batch's unit tests kept</td>
+<td>logic_only_dashboard_visits_present</td>
+<td>L5-C, three detectors, with the first batch's three code detectors kept</td>
+<td>n/a: no count of its own</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>macros/pipeline/surrogate_id.sql</td>
+<td>added</td>
+<td>L1-A: the 13 primary keys' unique and not-null tests</td>
+<td>n/a: a macro has no distribution of its own</td>
+<td>KY-1, KY-2, KY-3, through its callers</td>
+<td>n/a: no invariant of its own; its callers' logic tests</td>
+<td>n/a: no source condition</td>
+<td>n/a: keys are not counted; its callers' count parity, L6-A</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>macros/verification/baseline_tables.sql</td>
+<td>changed</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_antibody_below_detection.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 5 detector of its name</td>
+<td>n/a: a detector</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_antibody_qualifier_code_outside_dictionary.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 5 detector of its name</td>
+<td>n/a: a detector</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_challenge_result_code_outside_dictionary.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 5 detector of its name</td>
+<td>n/a: a detector</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_saliva_volume_above_range.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 5 detector of its name</td>
+<td>n/a: a detector</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_visit_code_outside_dictionary.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 5 detector of its name</td>
+<td>n/a: a detector</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_sql_jen_immport_healthcare_delivery_count.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 6 reconciliation of its name</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_sql_jen_immport_outcome_profile_value.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 6 reconciliation of its name</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_sql_jen_immport_outcome_value_trace.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 6 reconciliation of its name</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/detectors/detector_sql_jen_immport_profile_value.sql</td>
+<td>changed</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>It is the layer 6 reconciliation of its name; kept, reading only the first batch's profile rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_sources_integration.yml</td>
+<td>changed</td>
+<td>Holds L1-A, L1-B, L1-C and six tests on three source system pointers</td>
+<td>Holds L2-A</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_cf6_ige_cofar6_healthcare_delivery_outcome_item_classification_finding.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_cf6_ige_cofar6_healthcare_delivery_test.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_effort_arm.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_outcome_item_challenge.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_role_subject.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_test.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_sdy1520_healthcare_diagnosis_eligibility.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_sdy1520_healthcare_episode_presenting.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_sdy823_healthcare_episode_presenting.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/stg_harbor__immport_sdy1520_visit_subject.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/stg_harbor__immport_we2348_staging.yml</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>Its unit tests are layer 3; each seen failing under a mutation (31_unit_test_mutations.py)</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_admech1_r_asj02_healthcare_delivery_effort_arm.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_EFFORT</td>
+<td>n/a: no value column</td>
+<td>AE-1, AE-2 on the challenge table's; the others are the same behavior</td>
+<td>logic_one_delivery_effort_arm_or_trial, logic_no_arm_subject_under_trial_without_diagnosis</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery; its retraction proven by setup/verification/we2348_merge_retraction_rerun.sh</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_admech1_r_asj02_healthcare_delivery_outcome_item_classification_finding.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION; L1-C finding classification and qualifier codes</td>
+<td>n/a: no value column</td>
+<td>QL-1 to QL-3 on the antibody table's; the others write the finding classification only</td>
+<td>logic_item_one_finding_classification_and_unit</td>
+<td>L5-C detector_immport_antibody_qualifier_code_outside_dictionary</td>
+<td>L6-A: findings per classification</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_admech1_r_asj02_healthcare_delivery_outcome_item_marker.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>L2-A: the five ranges, by finding classification</td>
+<td>CR-1, CR-2 on the challenge table's; the others carry the staged value as sent</td>
+<td>logic_item_one_finding_classification_and_unit, logic_finding_on_every_outcome</td>
+<td>L5-A, L5-B, on the antibody and saliva tables</td>
+<td>L6-A findings; L6-B the traced values</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_admech1_r_asj02_healthcare_delivery_outcome_result.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME; L1-C outcome type codes</td>
+<td>n/a: no value column</td>
+<td>n/a: one outcome per test, its type read from the seed; its sentence is display text with no behavior of its own</td>
+<td>logic_outcome_on_every_delivery, logic_finding_on_every_outcome</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_admech1_r_asj02_healthcare_delivery_role_subject.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_ROLE</td>
+<td>n/a: no value column</td>
+<td>KY-1 on the challenge table's; the others are the same behavior</td>
+<td>logic_delivery_patient_is_trial_subject</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery, held by the logic test</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_admech1_r_asj02_healthcare_delivery_test.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY</td>
+<td>n/a: no value column</td>
+<td>OF-1 on the challenge table's, OF-2 on the antibody table's; KY-2 for its key</td>
+<td>logic_one_delivery_per_subject_visit_offering, logic_outcome_on_every_delivery</td>
+<td>n/a: no source condition</td>
+<td>L6-A: rows against the landing, per table</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ige_cofar6_healthcare_delivery_effort_arm.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_EFFORT</td>
+<td>n/a: no value column</td>
+<td>AE-1, AE-2 on the challenge table's; the others are the same behavior</td>
+<td>logic_one_delivery_effort_arm_or_trial, logic_no_arm_subject_under_trial_without_diagnosis</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery; its retraction proven by setup/verification/we2348_merge_retraction_rerun.sh</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ige_cofar6_healthcare_delivery_outcome_item_antibody.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>L2-A: the five ranges, by finding classification</td>
+<td>CR-1, CR-2 on the challenge table's; the others carry the staged value as sent</td>
+<td>logic_item_one_finding_classification_and_unit, logic_finding_on_every_outcome</td>
+<td>L5-A, L5-B, on the antibody and saliva tables</td>
+<td>L6-A findings; L6-B the traced values</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ige_cofar6_healthcare_delivery_outcome_item_classification_finding.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION; L1-C finding classification and qualifier codes</td>
+<td>n/a: no value column</td>
+<td>QL-1 to QL-3 on the antibody table's; the others write the finding classification only</td>
+<td>logic_item_one_finding_classification_and_unit</td>
+<td>L5-C detector_immport_antibody_qualifier_code_outside_dictionary</td>
+<td>L6-A: findings per classification</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ige_cofar6_healthcare_delivery_outcome_result.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME; L1-C outcome type codes</td>
+<td>n/a: no value column</td>
+<td>n/a: one outcome per test, its type read from the seed; its sentence is display text with no behavior of its own</td>
+<td>logic_outcome_on_every_delivery, logic_finding_on_every_outcome</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ige_cofar6_healthcare_delivery_role_subject.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_ROLE</td>
+<td>n/a: no value column</td>
+<td>KY-1 on the challenge table's; the others are the same behavior</td>
+<td>logic_delivery_patient_is_trial_subject</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery, held by the logic test</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ige_cofar6_healthcare_delivery_test.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY</td>
+<td>n/a: no value column</td>
+<td>OF-1 on the challenge table's, OF-2 on the antibody table's; KY-2 for its key</td>
+<td>logic_one_delivery_per_subject_visit_offering, logic_outcome_on_every_delivery</td>
+<td>n/a: no source condition</td>
+<td>L6-A: rows against the landing, per table</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_effort_arm.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_EFFORT</td>
+<td>n/a: no value column</td>
+<td>AE-1, AE-2 on the challenge table's; the others are the same behavior</td>
+<td>logic_one_delivery_effort_arm_or_trial, logic_no_arm_subject_under_trial_without_diagnosis</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery; its retraction proven by setup/verification/we2348_merge_retraction_rerun.sh</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_outcome_item_challenge.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>L2-A: the five ranges, by finding classification</td>
+<td>CR-1, CR-2 on the challenge table's; the others carry the staged value as sent</td>
+<td>logic_item_one_finding_classification_and_unit, logic_finding_on_every_outcome</td>
+<td>L5-A, L5-B, on the antibody and saliva tables</td>
+<td>L6-A findings; L6-B the traced values</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_outcome_item_classification_finding.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION; L1-C finding classification and qualifier codes</td>
+<td>n/a: no value column</td>
+<td>QL-1 to QL-3 on the antibody table's; the others write the finding classification only</td>
+<td>logic_item_one_finding_classification_and_unit</td>
+<td>L5-C detector_immport_antibody_qualifier_code_outside_dictionary</td>
+<td>L6-A: findings per classification</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_outcome_result.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME; L1-C outcome type codes</td>
+<td>n/a: no value column</td>
+<td>n/a: one outcome per test, its type read from the seed; its sentence is display text with no behavior of its own</td>
+<td>logic_outcome_on_every_delivery, logic_finding_on_every_outcome</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_role_subject.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_ROLE</td>
+<td>n/a: no value column</td>
+<td>KY-1 on the challenge table's; the others are the same behavior</td>
+<td>logic_delivery_patient_is_trial_subject</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery, held by the logic test</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_test.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY</td>
+<td>n/a: no value column</td>
+<td>OF-1 on the challenge table's, OF-2 on the antibody table's; KY-2 for its key</td>
+<td>logic_one_delivery_per_subject_visit_offering, logic_outcome_on_every_delivery</td>
+<td>n/a: no source condition</td>
+<td>L6-A: rows against the landing, per table</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_sdy1520_healthcare_diagnosis_eligibility.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DIAGNOSIS</td>
+<td>n/a: no value column</td>
+<td>DG-1, DG-2 on SDY1520's; SDY823's is the same behavior</td>
+<td>logic_one_diagnosis_per_randomized_episode, logic_no_arm_subject_under_trial_without_diagnosis</td>
+<td>n/a: no source condition</td>
+<td>L6-C</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_sdy1520_healthcare_episode_presenting.sql</td>
+<td>added</td>
+<td>L1-A on HEALTHCARE_EPISODE</td>
+<td>n/a: no value column</td>
+<td>EP-1 (SDY1520), EP-2 (SDY823)</td>
+<td>logic_one_diagnosis_per_randomized_episode</td>
+<td>n/a: no source condition</td>
+<td>L6-C: the challenge subjects with an arm and without</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_sdy1520_healthcare_visit_subject.sql</td>
+<td>added</td>
+<td>L1-A on HEALTHCARE_VISIT</td>
+<td>n/a: no value column</td>
+<td>VN-3, through the trial's subject-visits model</td>
+<td>logic_only_dashboard_visits_present</td>
+<td>L5-C detector_immport_visit_code_outside_dictionary</td>
+<td>n/a: a visit is derived; counted through its deliveries, L6-A</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_sdy823_healthcare_diagnosis_eligibility.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DIAGNOSIS</td>
+<td>n/a: no value column</td>
+<td>DG-1, DG-2 on SDY1520's; SDY823's is the same behavior</td>
+<td>logic_one_diagnosis_per_randomized_episode, logic_no_arm_subject_under_trial_without_diagnosis</td>
+<td>n/a: no source condition</td>
+<td>L6-C</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_sdy823_healthcare_episode_presenting.sql</td>
+<td>added</td>
+<td>L1-A on HEALTHCARE_EPISODE</td>
+<td>n/a: no value column</td>
+<td>EP-1 (SDY1520), EP-2 (SDY823)</td>
+<td>logic_one_diagnosis_per_randomized_episode</td>
+<td>n/a: no source condition</td>
+<td>L6-C: the challenge subjects with an arm and without</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_sdy823_healthcare_visit_subject.sql</td>
+<td>added</td>
+<td>L1-A on HEALTHCARE_VISIT</td>
+<td>n/a: no value column</td>
+<td>VN-3, through the trial's subject-visits model</td>
+<td>logic_only_dashboard_visits_present</td>
+<td>L5-C detector_immport_visit_code_outside_dictionary</td>
+<td>n/a: a visit is derived; counted through its deliveries, L6-A</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_spit_r_asj02_healthcare_delivery_effort_arm.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_EFFORT</td>
+<td>n/a: no value column</td>
+<td>AE-1, AE-2 on the challenge table's; the others are the same behavior</td>
+<td>logic_one_delivery_effort_arm_or_trial, logic_no_arm_subject_under_trial_without_diagnosis</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery; its retraction proven by setup/verification/we2348_merge_retraction_rerun.sh</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_spit_r_asj02_healthcare_delivery_outcome_item_classification_finding.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION; L1-C finding classification and qualifier codes</td>
+<td>n/a: no value column</td>
+<td>QL-1 to QL-3 on the antibody table's; the others write the finding classification only</td>
+<td>logic_item_one_finding_classification_and_unit</td>
+<td>L5-C detector_immport_antibody_qualifier_code_outside_dictionary</td>
+<td>L6-A: findings per classification</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_spit_r_asj02_healthcare_delivery_outcome_item_saliva.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>L2-A: the five ranges, by finding classification</td>
+<td>CR-1, CR-2 on the challenge table's; the others carry the staged value as sent</td>
+<td>logic_item_one_finding_classification_and_unit, logic_finding_on_every_outcome</td>
+<td>L5-A, L5-B, on the antibody and saliva tables</td>
+<td>L6-A findings; L6-B the traced values</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_spit_r_asj02_healthcare_delivery_outcome_result.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_OUTCOME; L1-C outcome type codes</td>
+<td>n/a: no value column</td>
+<td>n/a: one outcome per test, its type read from the seed; its sentence is display text with no behavior of its own</td>
+<td>logic_outcome_on_every_delivery, logic_finding_on_every_outcome</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_spit_r_asj02_healthcare_delivery_role_subject.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY_ROLE</td>
+<td>n/a: no value column</td>
+<td>KY-1 on the challenge table's; the others are the same behavior</td>
+<td>logic_delivery_patient_is_trial_subject</td>
+<td>n/a: no source condition</td>
+<td>n/a: one per delivery, held by the logic test</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_spit_r_asj02_healthcare_delivery_test.sql</td>
+<td>added</td>
+<td>L1-A, L1-B on HEALTHCARE_DELIVERY</td>
+<td>n/a: no value column</td>
+<td>OF-1 on the challenge table's, OF-2 on the antibody table's; KY-2 for its key</td>
+<td>logic_one_delivery_per_subject_visit_offering, logic_outcome_on_every_delivery</td>
+<td>n/a: no source condition</td>
+<td>L6-A: rows against the landing, per table</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/prep/stg_harbor__immport_sdy1520_visit_subject.sql</td>
+<td>added</td>
+<td>n/a: a view</td>
+<td>n/a</td>
+<td>VN-3 on SDY1520's; SDY823's is the same behavior; EP, DG and AE read it</td>
+<td>logic_delivery_patient_is_trial_subject</td>
+<td>n/a</td>
+<td>L6-C, through the episodes</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/immport/prep/stg_harbor__immport_sdy823_visit_subject.sql</td>
+<td>added</td>
+<td>n/a: a view</td>
+<td>n/a</td>
+<td>VN-3 on SDY1520's; SDY823's is the same behavior; EP, DG and AE read it</td>
+<td>logic_delivery_patient_is_trial_subject</td>
+<td>n/a</td>
+<td>L6-C, through the episodes</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/reference/integrator_seed_healthcare_diagnosis_type.sql</td>
+<td>added</td>
+<td>L1-A and L1-C on HEALTHCARE_DIAGNOSIS_TYPE</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/reference/integrator_seed_healthcare_offering.sql</td>
+<td>added</td>
+<td>L1-A and L1-C on HEALTHCARE_OFFERING</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/reference/integrator_seed_outcome_type.sql</td>
+<td>added</td>
+<td>L1-A and L1-C on OUTCOME_TYPE</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/integration/reference/integrator_seed_unit_of_measure.sql</td>
+<td>added</td>
+<td>L1-A and L1-C on UNIT_OF_MEASURE</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/sources.yml</td>
+<td>changed</td>
+<td>n/a: declarations; every source resolves in the build</td>
+<td>n/a: declarations; every source resolves in the build</td>
+<td>n/a: declarations; every source resolves in the build</td>
+<td>n/a: declarations; every source resolves in the build</td>
+<td>n/a: declarations; every source resolves in the build</td>
+<td>n/a: declarations; every source resolves in the build</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/immport/stg_harbor__immport_admech1_r_asj02.sql</td>
+<td>added</td>
+<td>Through its history: version unique, keys and load time not null</td>
+<td>n/a: ephemeral</td>
+<td>n/a: the same gate as VN-4, the marker chosen by the seed</td>
+<td>logic_only_dashboard_visits_present</td>
+<td>L5-A to L5-C read the same landed table</td>
+<td>L6-A: the landing side</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/immport/stg_harbor__immport_cf6_ige_cofar6.sql</td>
+<td>added</td>
+<td>Through its history: version unique, keys and load time not null</td>
+<td>n/a: ephemeral</td>
+<td>VN-2, KY-2, KY-3</td>
+<td>logic_only_dashboard_visits_present</td>
+<td>L5-A to L5-C read the same landed table</td>
+<td>L6-A: the landing side</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/immport/stg_harbor__immport_cf6_ofc_cofar6.sql</td>
+<td>added</td>
+<td>Through its history: version unique, keys and load time not null</td>
+<td>n/a: ephemeral</td>
+<td>VN-1, VN-5</td>
+<td>logic_only_dashboard_visits_present</td>
+<td>L5-A to L5-C read the same landed table</td>
+<td>L6-A: the landing side</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/immport/stg_harbor__immport_spit_r_asj02.sql</td>
+<td>added</td>
+<td>Through its history: version unique, keys and load time not null</td>
+<td>n/a: ephemeral</td>
+<td>VN-4, CM-1, CM-2</td>
+<td>logic_only_dashboard_visits_present</td>
+<td>L5-A to L5-C read the same landed table</td>
+<td>L6-A: the landing side</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/reference/stg_harbor__healthcare_diagnosis_type.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/reference/stg_harbor__healthcare_offering.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/reference/stg_harbor__outcome_type.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/reference/stg_harbor__presenting_problem.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/staging/reference/stg_harbor__unit_of_measure.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/immport/hist_immport_admech1_r_asj02.sql</td>
+<td>added</td>
+<td>Version unique; key, hdiff and load time not null</td>
+<td>n/a</td>
+<td>Through its staging model</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-A, through the deliveries</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/immport/hist_immport_cf6_ige_cofar6.sql</td>
+<td>added</td>
+<td>Version unique; key, hdiff and load time not null</td>
+<td>n/a</td>
+<td>Through its staging model</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-A, through the deliveries</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/immport/hist_immport_cf6_ofc_cofar6.sql</td>
+<td>added</td>
+<td>Version unique; key, hdiff and load time not null</td>
+<td>n/a</td>
+<td>Through its staging model</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-A, through the deliveries</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/immport/hist_immport_spit_r_asj02.sql</td>
+<td>added</td>
+<td>Version unique; key, hdiff and load time not null</td>
+<td>n/a</td>
+<td>Through its staging model</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-A, through the deliveries</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/immport/schema.yml</td>
+<td>changed</td>
+<td>Holds the 12 history tests of the four new histories</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/reference/hist_healthcare_diagnosis_type.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/reference/hist_healthcare_offering.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/reference/hist_outcome_type.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/reference/hist_presenting_problem.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>models/storage/reference/hist_unit_of_measure.sql</td>
+<td>added</td>
+<td>Through its integrator's table</td>
+<td>n/a</td>
+<td>n/a: reference rows, no decision</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/01_columns_list.sql</td>
+<td>added</td>
+<td>n/a: an evidence query on the landing, read by no model</td>
+<td>n/a: as layer 1</td>
+<td>n/a: no logic run in the build</td>
+<td>n/a: as layer 3</td>
+<td>n/a: as layer 3</td>
+<td>n/a: it lists columns; no count reaches a target</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/02_column_stats_in_scope.sql</td>
+<td>added</td>
+<td>n/a: an evidence query, read by no model</td>
+<td>n/a: as layer 1</td>
+<td>n/a: no logic run in the build</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-C: the 19 columns' counts that reach a target, as expected values naming profile 2.1</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/03_grains_subject_matches_minutes_pairs.sql</td>
+<td>added</td>
+<td>n/a: an evidence query, read by no model</td>
+<td>n/a</td>
+<td>n/a: no logic run in the build</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-C: grains (P-1), subject matches (P-5), minutes (P-4)</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/04_acceptance_numbers.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-C and the probes Q-1 to Q-3: the acceptance numbers of P-10</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/05_peanut_success_first_dose_reading.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>Probe Q-1, its source side</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/06_peanut_100ug_without_week52.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: its subject, SUB204630, is a note on the published count, not a count the integration holds</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/07_saliva_bars_trial_definition.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>Probe Q-2, its source side</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/08_body_response_bars.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: the direction bars, superseded for the dashboard by query 09 and 10's readings; the body response is proven by Q-3</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/09_body_response_size.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>Probe Q-3, its source side</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/10_response_split_outcome.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>Probe Q-4, its source side</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/11_column_stats_all_columns.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: the 155 deferred columns' counts reach no target (k2ki84, 6c)</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/12_samples_and_subpopulations.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L5-A and L5-B: the samples behind P-6 and P-7</td>
+<td>n/a: samples, not counts at a grain the integration holds</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/13_render_profile_v2.py</td>
+<td>added</td>
+<td>n/a: renders the profile's text; no warehouse object</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a. Outside the seven layers, its proof is a rerun whose output equals the profile in Pilot</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/14_instance_rows.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-B: the instance rows are the traced values</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/15_render_design.py</td>
+<td>added</td>
+<td>n/a: renders the design's text; no warehouse object</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a. Outside the seven layers, its proof is a rerun whose output equals the design in Pilot</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/16_erd_svg.py</td>
+<td>added</td>
+<td>n/a: draws the design's diagram; no warehouse object</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a. Outside the seven layers, its proof is a rerun whose output equals the diagram in the design</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/17_design_compliance_record.md</td>
+<td>added</td>
+<td>n/a: not code; the design's compliance text, kept beside its renderer</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/18_instance_model_sub204640.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-B: SUB204640's values, traced end to end</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/19_instance_model_sub169221.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-B: SUB169221's values, traced end to end</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/20_rows_at_dashboard_visits.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-A: its counts per table are the landing side of the count parity; L6-C names P-1</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/21_visit_match_challenge_antibody.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-C: the visit counts of P-15</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/22_sdy1520_visit_schedule.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: evidence for D-12; the planned visit is not integrated</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/23_sdy823_visit_schedule.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: evidence for D-12, as query 22</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/24_antibody_units_vs_published.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: compares the source with the published paper, not with a target</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/25_map_rows.json</td>
+<td>added</td>
+<td>n/a: not code; the design's map rows, read by the design's renderer</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/26_subjects_with_no_arm.sql</td>
+<td>added</td>
+<td>n/a: an evidence query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>L6-C: P-14's 75 and 9</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/27_render_guide.py</td>
+<td>added</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/28_codes_sent.sql</td>
+<td>added</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/29_probes_from_integration.sql</td>
+<td>added</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/30_render_post_implementation.py</td>
+<td>added</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/31_unit_test_mutations.py</td>
+<td>added</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/31_unit_test_mutations_result.json</td>
+<td>added</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/32_test_plan_coverage_rows.py</td>
+<td>added</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: evidence or a document's renderer, read by no model; its proof is its own rerun</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/columns_in_scope.csv</td>
+<td>added</td>
+<td>n/a: not code; the 19 columns' list, read by the statistics query</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>seeds/seed_build_expectations.csv</td>
+<td>changed</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: the build guardrail's inputs; proven by verify_build, section 3.1</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>seeds/seed_category.csv</td>
+<td>changed</td>
+<td>L1-C: finding classification and qualifier codes; av_category_type_category_type_code, its list widened</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>logic_item_one_finding_classification_and_unit</td>
+<td>n/a</td>
+<td>L6-A: findings per classification</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>seeds/seed_category_type.csv</td>
+<td>changed</td>
+<td>L1-C: finding classification and qualifier codes; av_category_type_category_type_code, its list widened</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>logic_item_one_finding_classification_and_unit</td>
+<td>n/a</td>
+<td>L6-A: findings per classification</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>seeds/seed_healthcare_diagnosis_type.csv</td>
+<td>added</td>
+<td>L1-C on its codes</td>
+<td>n/a</td>
+<td>n/a: reference rows; read by OF, EP, DG and the item tests</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>seeds/seed_healthcare_offering.csv</td>
+<td>added</td>
+<td>L1-C on its codes</td>
+<td>n/a</td>
+<td>n/a: reference rows; read by OF, EP, DG and the item tests</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>seeds/seed_immport_vocabulary.csv</td>
+<td>changed</td>
+<td>n/a: code lists, no key</td>
+<td>n/a: no value column</td>
+<td>VN-1, VN-2, VN-4, VN-5, CR-1, CR-2, QL-1 to QL-3, with the first batch's unit tests kept</td>
+<td>logic_only_dashboard_visits_present</td>
+<td>L5-C, three detectors, with the first batch's three code detectors kept</td>
+<td>n/a: no count of its own</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>seeds/seed_outcome_type.csv</td>
+<td>added</td>
+<td>L1-C on its codes</td>
+<td>n/a</td>
+<td>n/a: reference rows; read by OF, EP, DG and the item tests</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>seeds/seed_presenting_problem.csv</td>
+<td>added</td>
+<td>L1-C on its codes</td>
+<td>n/a</td>
+<td>n/a: reference rows; read by OF, EP, DG and the item tests</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>seeds/seed_unit_of_measure.csv</td>
+<td>added</td>
+<td>L1-C on its codes</td>
+<td>n/a</td>
+<td>n/a: reference rows; read by OF, EP, DG and the item tests</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: reference rows</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>setup/infrastructure/consolidated/clinical_udm_v1.0.2.ddl</td>
+<td>added</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>setup/infrastructure/delta_20261206_v1.0.1_to_v1.0.2.sql</td>
+<td>added</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: DDL; proven by the structure comparison of section 3.1 and the runbook act of section 5.5</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>setup/runbooks/we-2346/clinical_udm_qa_environment.md</td>
+<td>changed</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>setup/runbooks/we-2348/01_build_baseline_profile_values.sql</td>
+<td>added</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>L6-C reads its rows; section 5.5</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>setup/runbooks/we-2348/02_target_ddl_delta.sh</td>
+<td>added</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: a runbook or its instructions; section 5.5, run as the QA identity on a throwaway copy</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>setup/verification/we2348_merge_retraction_rerun.sh</td>
+<td>added</td>
+<td>n/a: the retraction proof itself, run after the build in dev and QA</td>
+<td>n/a: the retraction proof itself, run after the build in dev and QA</td>
+<td>n/a: the retraction proof itself, run after the build in dev and QA</td>
+<td>n/a: the retraction proof itself, run after the build in dev and QA</td>
+<td>n/a: the retraction proof itself, run after the build in dev and QA</td>
+<td>n/a: the retraction proof itself, run after the build in dev and QA</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_delivery_patient_is_trial_subject.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_finding_on_every_outcome.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_item_one_finding_classification_and_unit.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_no_arm_subject_under_trial_without_diagnosis.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_one_delivery_effort_arm_or_trial.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_one_delivery_per_subject_visit_offering.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_one_diagnosis_per_randomized_episode.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_only_dashboard_visits_present.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+<tr>
+<td>tests/integration/logic_outcome_on_every_delivery.sql</td>
+<td>added</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>It is the layer 4 test of its name</td>
+<td>n/a: a test file</td>
+<td>n/a: a test file</td>
+<td>n/a: no semantic object</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rows: 140, the diff's 140 files, read by <code>git diff --name-status origin/qa...HEAD</code> at 2026-12-06 07:05Z, qa at c04028e, the branch at dc2c8ab, and written by profiling/immport/we2348/32_test_plan_coverage_rows.py, itself one of the 140. No vendored code is in the diff. The build added tests beyond the counts of section 3, each named in its file's row: 12 layer 1 tests on the four new histories, 6 on the source system pointers of three reference tables, and the retraction proof setup/verification/we2348_merge_retraction_rerun.sh; one existing test, av_category_type_category_type_code, lists the design's two new category types. The unit tests were written beside their models, not before them; each was then seen failing under a mutation of its behavior (profiling/immport/we2348/31_unit_test_mutations.py, 2026-12-06 06:49Z).</p>
+<h2>3. Seven-layer proof plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Named artifacts</th>
+<th>Expected result</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Built-ins</td>
+<td>L1-A: unique and not_null on the primary key of each of the 13 new tables, 26 tests. L1-B: relationships on each foreign key, 16 tests, with not_null on 15 of the same columns, 15 tests, the item's unit left out since a finding given as text carries none (D-7; the logic test of layer 4 holds a valued finding to exactly one unit): the delivery to its visit, episode and offering; the delivery role to its delivery and party role; the delivery effort to its delivery and work effort; the diagnosis to its episode and type; the outcome to its delivery and type; the item to its outcome and unit; the item classification to its item and category; the unit to its source system. L1-C: accepted values on the codes of offering (14), outcome type (3), unit (7), diagnosis type (2), finding classification (6) and qualifier (2), 6 tests. Total 63</td>
+<td>Every test passes at severity warn</td>
+<td>Applies: 13 new tables (design section 8, layer 1)</td>
+</tr>
+<tr>
+<td>2 — Expectations</td>
+<td>L2-A, 5 tests of dbt-expectations on ITEM_VALUE, each filtered to its finding classification: peanut protein tolerated in the ten dose steps (P-2's check); collection minutes between 14 and 16 (P-4); stimulated saliva volume between 0 and 41 mL (the profile's range bound); CXCL13 level above 0; antibody level at or above -0.01 (the profile's range bound)</td>
+<td>Every test passes at severity warn; the bounds are the profile's, read from the data, none invented (k2ki82)</td>
+<td>Applies: the profile's range checks</td>
+</tr>
+<tr>
+<td>3 — Unit tests</td>
+<td>The 23 unit tests of section 2, in 9 logic areas</td>
+<td>Each red for its content reason before its behavior is built, then green; severity error</td>
+<td>Applies: the design's derivations (design section 8, layer 3), widened to every behavior a model decides</td>
+</tr>
+<tr>
+<td>4 — Logic assertions</td>
+<td>L4-A, 9 singular tests in tests/integration: logic_one_delivery_per_subject_visit_offering (P-1); logic_outcome_on_every_delivery; logic_finding_on_every_outcome; logic_item_one_finding_classification_and_unit; logic_delivery_patient_is_trial_subject (P-5); logic_one_delivery_effort_arm_or_trial (D-15); logic_one_diagnosis_per_randomized_episode (D-16); logic_no_arm_subject_under_trial_without_diagnosis (P-14); logic_only_dashboard_visits_present (D-1)</td>
+<td>Zero rows each, at severity warn, over a population shown non-empty</td>
+<td>Applies: the invariants the design claims</td>
+</tr>
+<tr>
+<td>5 — Detectors</td>
+<td>L5-A detector_immport_antibody_below_detection (P-6); L5-B detector_immport_saliva_volume_above_range (P-7); L5-C, one detector for each of the three mappings held in the trials' code mapping seed (D-13): detector_immport_visit_code_outside_dictionary, detector_immport_challenge_result_code_outside_dictionary, detector_immport_antibody_qualifier_code_outside_dictionary; each writes one finding per case, with its count, to OCEAN.CONFIG.DATA_FINDING</td>
+<td>For L5-A and L5-B, each detector's finding count equals the landing's count of its condition at the visits integrated, a query pair; dated samples over all visits: 89 and 10, read 2026-12-05 10:30Z and 12:50Z; for L5-C, no finding: every code the source sends, at every visit, is decided in its list, included or excluded</td>
+<td>Applies: two source conditions kept as reported, and three code lists</td>
+</tr>
+<tr>
+<td>6 — Reconciliations</td>
+<td>L6-A detector_sql_jen_immport_healthcare_delivery_count: per source table, the landing's rows at the visits of D-1 against the deliveries from that table, and the findings per classification against the landing's populated values. L6-B detector_sql_jen_immport_outcome_value_trace: SUB204640's and SUB169221's values followed from the landing to their items, unit and classification (extension 6b). L6-C detector_sql_jen_immport_outcome_profile_value: the profile's printed counts at the grains the integration holds, as a third side (extension 6c), loaded by the runbook setup/runbooks/we-2348/01_build_baseline_profile_values.sql, each value naming its profile result</td>
+<td>No finding: each pair agrees. Dated samples for context: deliveries 152, 1,552, 97 and 90, read 2026-12-05 16:01Z</td>
+<td>Applies (design section 8, layer 6)</td>
+</tr>
+<tr>
+<td>7 — Semantic surface</td>
+<td>None</td>
+<td>None</td>
+<td>NA: the branch adds no metric, semantic model or saved query, and the repository holds none that could read the new tables (searched 2026-12-06 04:01Z: no semantic_models, saved_queries or metrics in models). The mart's design proves the semantic surface (design section 9)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.1 Full-build guardrails</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifacts</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The full build through deploy/full_build.sh on dev from empty new tables: capture_baseline before, the transform and detect series, every test, verify_build after, with the expected movements declared in seeds/seed_build_expectations.csv: the 13 new tables up from zero, CATEGORY and CATEGORY_TYPE up by the design's new rows, every other table unchanged</td>
+<td>Every step succeeds; verify_build reports each declared movement met and no other movement; every warning named and explained</td>
+</tr>
+<tr>
+<td>The structure comparison: each committed DDL file, one per data model the branch maintains, compared with the structure the build left in that environment, after every build in dev, QA and production (Ray, 2026-11-01)</td>
+<td>Identical, keys and descriptions included; a difference fails the cycle</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.2 The test groups</h3>
+<p>Each group is written once: its count, the pattern it follows, the pattern's pseudocode once, and one worked example (Standard: Branch Delivery Documents, code in documents). Every test states its severity (k2ki55): warn on layers 1, 2, 4 and 6; error on layer 3.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Count</th>
+<th>Pattern and exemplar</th>
+<th>Pseudocode</th>
+<th>Worked example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1-A</td>
+<td>26</td>
+<td>Layer 1, k2ki81; models/integration/_sources_integration.yml</td>
+<td>for each new table T: unique and not_null on T's id, severity warn</td>
+<td>HEALTHCARE_DELIVERY: unique and not_null on HEALTHCARE_DELIVERY_ID</td>
+</tr>
+<tr>
+<td>L1-B</td>
+<td>31</td>
+<td>Layer 1, k2ki81; as L1-A</td>
+<td>for each foreign key F of T to table P: relationships from F to P's id; and not_null on F, except the item's unit</td>
+<td>HEALTHCARE_DELIVERY.HEALTHCARE_VISIT_ID to HEALTHCARE_VISIT</td>
+</tr>
+<tr>
+<td>L1-C</td>
+<td>6</td>
+<td>Layer 1, k2ki81; as L1-A</td>
+<td>accepted_values on a code column, the values its seed holds</td>
+<td>HEALTHCARE_OFFERING_CODE among the 14 offering codes of D-3</td>
+</tr>
+<tr>
+<td>L2-A</td>
+<td>5</td>
+<td>Layer 2, k2ki82; dbt-expectations, from the vendored copy in vendor/</td>
+<td>ITEM_VALUE between a low and a high bound, or in a set, where the finding classification is C</td>
+<td>Collection minutes: where the classification is COLLECTION_MINUTES, between 14 and 16</td>
+</tr>
+<tr>
+<td>Layer 3</td>
+<td>23</td>
+<td>Layer 3, k2ki83; models/integration/_unit_tests/stg_harbor__immport_subject_dr69_subject_role.yml</td>
+<td>given the path's fixture rows; expect the path's rows</td>
+<td>VN-1: given SUB204640's challenge row at visit 1, expect one visit numbered 01</td>
+</tr>
+<tr>
+<td>L4-A</td>
+<td>9</td>
+<td>Layer 4, k2ki1; tests/integration/logic_one_role_per_subject_per_trial.sql</td>
+<td>select the rows that break the invariant, passing on zero rows; the population counted first and shown non-empty</td>
+<td>logic_one_delivery_per_subject_visit_offering: deliveries grouped by subject, visit and offering, any group over one returned</td>
+</tr>
+<tr>
+<td>L5-A, L5-B</td>
+<td>2</td>
+<td>Layer 5, k2ki2; models/detectors/detector_immport_study_date_missing.sql</td>
+<td>select the rows with the condition; write one finding per case with its count, never one per row</td>
+<td>detector_immport_antibody_below_detection: antibody levels of -0.01 at the visits integrated, one finding per offering with its count</td>
+</tr>
+<tr>
+<td>L5-C</td>
+<td>3</td>
+<td>The include-list pattern, k14ki33; models/detectors/detector_immport_center_code_outside_dictionary.sql</td>
+<td>select the source's codes that its code list never decided; one finding per code with its row count</td>
+<td>detector_immport_challenge_result_code_outside_dictionary: a CHALRESU value other than 1 or 0</td>
+</tr>
+<tr>
+<td>L6-A to L6-C</td>
+<td>3</td>
+<td>Layer 6, k2ki84; models/detectors/detector_sql_jen_immport_participation.sql, and for 6c detector_sql_jen_immport_profile_value.sql</td>
+<td>the source side at current-rows grain; the target side from the integration; for 6c the profile's printed value as a third side; a finding where they differ, with every side's value</td>
+<td>L6-A for the challenge table: the landing's rows at visits 1 and 10 against the deliveries from the challenge table</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Consumer-question probes</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1, did the peanut patch work</td>
+<td>Success at week 52 by arm, from the integrated challenge findings under the first-dose reading (D-11, P-2), against query 05 on the landing</td>
+<td>The two agree, by arm</td>
+</tr>
+<tr>
+<td>Q-2, did the calming shot work</td>
+<td>More boosted saliva at week 24 than at screening, by arm, from the integrated saliva findings divided by their own minutes, against query 07</td>
+<td>The two agree, by arm</td>
+</tr>
+<tr>
+<td>Q-3, did the treatment produce its intended reaction</td>
+<td>Median body response by arm, peanut IgG4 week 52 over visit 01 and CXCL13 week 24 over day 0, from the integrated findings, against query 09</td>
+<td>The two agree, by arm</td>
+</tr>
+<tr>
+<td>Q-4, does the outcome follow the body response</td>
+<td>Each real-treatment group split at its median body response, and each half's outcome, from the integration, against query 10</td>
+<td>The two agree, half by half</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.1 Finance workbook and initial UAT proofs</h3>
+<p>For finance reporting branches, name row/key/value parity checks against the shared report query, totals at the declared grain, Excel types/date/rounding checks and refresh preservation of consumer observations. State consumer-review cases, dispositions and acceptance evidence for the exact workbook revision under K#12 I#27. Technical verification does not imply consumer acceptance. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>5. QA on production-shaped data</h2>
+<h3>5.1 Added and changed tests on QA data</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every test of section 3, groups L1-A to L6-C, and the 23 unit tests of section 2</td>
+<td>The same results as in dev, on the fresh QA clone, run by the QA identity</td>
+</tr>
+<tr>
+<td>The four consumer probes of section 4</td>
+<td>The two sides agree, as in dev</td>
+</tr>
+<tr>
+<td>The runbook setup/runbooks/we-2348/01_build_baseline_profile_values.sql, run by the QA identity (k12ki564, principle 3c)</td>
+<td>Its rows land in QA's CONFIG.BUILD_BASELINE</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.2 Regression against production</h3>
+<p>Regression is proven inside QA, before against after on the same fresh clone (k2ki167, 4.2 and 4.6): capture_baseline after the clone and before any build step, verify_build after the build. Declared movements: the 13 new tables from zero to their rows, CATEGORY and CATEGORY_TYPE up by the design's new rows. Every other captured value unchanged; an undeclared movement fails. A comparison of QA with production is not used as regression proof.</p>
+<h3>5.3 Consumer probes and reconciliations on QA data</h3>
+<p>The four probes of section 4 and the three reconciliations L6-A to L6-C, rerun on QA data; each pair agrees.</p>
+<h3>5.4 Layer 7 in the QA collection</h3>
+<p>NA, as layer 7: no semantic object in the branch or in the repository.</p>
+<h3>5.5 Runbook acts, operational checks and rollback</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Act or check</th>
+<th>Where it runs</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The target DDL's delta, by the pattern Target DDL with a delta (k14ki899): the 13 new tables with their keys, added to the consolidated DDL of setup/infrastructure as its next version, run through a runbook script of setup/runbooks/we-2348 after the exemplar setup/runbooks/we-2297/02_target_ddl.sh</td>
+<td>Dev, before the first build; then a throwaway copy of QA under the QA identity before the qa pull request (k12ki564, principle 3c); then QA</td>
+<td>The 13 tables exist, empty, owned by the environment's own role; the structure comparison of 3.1 passes</td>
+</tr>
+<tr>
+<td>The profile values runbook of L6-C</td>
+<td>The same three places, in the same order</td>
+<td>Its rows are in CONFIG.BUILD_BASELINE under snapshot type profile</td>
+</tr>
+<tr>
+<td>Access: the QA role CLINICAL_UDM_QA_ROLE, read from setup/infrastructure/clinical_udm_qa_role.sql, reads each of the 13 new tables and owns them; the build runs on the warehouse SIGNANT_WH</td>
+<td>QA, after the build (k2ki167, 4.9)</td>
+<td>Every read succeeds under the QA role alone; a read proven only under the development role does not count</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Dev and QA</td>
+<td>The delta is additive (design 6.1): rolling back drops the 13 new tables and deletes the reference rows the design adds to CATEGORY and CATEGORY_TYPE, by their codes; no existing table or row changes, so nothing else is restored. On QA the fresh clone is discarded</td>
+</tr>
+<tr>
+<td>Cleanup</td>
+<td>QA, after the evidence is accepted</td>
+<td>The throwaway copy of QA is dropped; what was removed is written in the QA certification</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Test artifact inventory</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifact classification</th>
+<th>Count</th>
+<th>Sections that make up the count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layer 1 built-in tests</td>
+<td>63</td>
+<td>3: L1-A 26, L1-B 31, L1-C 6</td>
+</tr>
+<tr>
+<td>Layer 2 expectations</td>
+<td>5</td>
+<td>3: L2-A</td>
+</tr>
+<tr>
+<td>Layer 3 unit tests</td>
+<td>23</td>
+<td>1 and 2</td>
+</tr>
+<tr>
+<td>Layer 4 logic assertions</td>
+<td>9</td>
+<td>3: L4-A</td>
+</tr>
+<tr>
+<td>Layer 5 detectors</td>
+<td>5</td>
+<td>3: L5-A, L5-B, L5-C 3</td>
+</tr>
+<tr>
+<td>Layer 6 reconciliations</td>
+<td>3</td>
+<td>3: L6-A, L6-B, L6-C</td>
+</tr>
+<tr>
+<td>Consumer probes</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Full-build guardrails</td>
+<td>2</td>
+<td>3.1</td>
+</tr>
+<tr>
+<td>Runbooks</td>
+<td>2</td>
+<td>5.5: the target DDL's delta, the profile values</td>
+</tr>
+<tr>
+<td>Operational checks, rollback and cleanup</td>
+<td>3</td>
+<td>5.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>7. Origin</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test or proof</th>
+<th>Design decision proved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN-1 to VN-5; L4-A logic_only_dashboard_visits_present</td>
+<td>D-1, D-12</td>
+</tr>
+<tr>
+<td>CM-1, CM-2; L2-A collection minutes</td>
+<td>D-8</td>
+</tr>
+<tr>
+<td>CR-1, CR-2</td>
+<td>D-7</td>
+</tr>
+<tr>
+<td>QL-1 to QL-3; L5-A; L2-A antibody level</td>
+<td>D-9</td>
+</tr>
+<tr>
+<td>AE-1, AE-2; L4-A logic_one_delivery_effort_arm_or_trial</td>
+<td>D-15</td>
+</tr>
+<tr>
+<td>DG-1, DG-2; L4-A logic_one_diagnosis_per_randomized_episode and logic_no_arm_subject_under_trial_without_diagnosis</td>
+<td>D-16</td>
+</tr>
+<tr>
+<td>EP-1, EP-2</td>
+<td>D-2</td>
+</tr>
+<tr>
+<td>OF-1, OF-2; L1-C offering codes</td>
+<td>D-3</td>
+</tr>
+<tr>
+<td>KY-1 to KY-3; L1-A</td>
+<td>D-5, D-19</td>
+</tr>
+<tr>
+<td>L4-A logic_one_delivery_per_subject_visit_offering, logic_outcome_on_every_delivery, logic_finding_on_every_outcome</td>
+<td>D-4, D-6</td>
+</tr>
+<tr>
+<td>L4-A logic_item_one_finding_classification_and_unit; L1-C unit codes; L2-A protein steps</td>
+<td>D-7, D-10, D-14</td>
+</tr>
+<tr>
+<td>L4-A logic_delivery_patient_is_trial_subject</td>
+<td>D-5</td>
+</tr>
+<tr>
+<td>L1-B</td>
+<td>D-4, D-5, D-6, D-15, D-16</td>
+</tr>
+<tr>
+<td>L5-B</td>
+<td>D-1 (kept as reported, P-7)</td>
+</tr>
+<tr>
+<td>L5-C</td>
+<td>D-7, D-9, D-12, D-13</td>
+</tr>
+<tr>
+<td>L6-A to L6-C; probes Q-1 to Q-4</td>
+<td>D-1, D-11</td>
+</tr>
+<tr>
+<td>Full-build guardrails: the structure comparison</td>
+<td>D-13, the objects as named; D-18, the empty date columns present in the built structure</td>
+</tr>
+</tbody>
+</table></div>
+<p>This plan cites the design's decisions and adds none. A test requiring a missing decision returns to the design.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-06 05:09Z by Claude, for v2, after a certification of v1 by a second model that found five gaps, each fixed in v2 on Ray's answer. Brought to v3 at 2026-12-06 05:35Z to follow the design's v10: the three mappings of source codes read from the trials' code mapping seed, and layer 5 gains L5-C, one detector for each of the three mappings; the 23 unit tests and every other count stand.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 950 177): every template section present and filled, 5. QA a parent of filled subsections; unresolved placeholders 0; sections not found 0. Added beside the template: 3.2, the test groups, which the principle on code in documents asks for, and 5.5, the runbook acts, operational checks and rollback, which the QA standard asks the test plan to supply.</p>
+<p><strong>The four authoring passes (k12ki27, C4)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Done</th>
+<th>What it found and fixed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digest pass: every term taught before first use</td>
+<td>Yes</td>
+<td>The group names (L1-A and the rest) were used in 2.1 before section 3 defined them; a sentence in section 2's opening teaches the form before 2.1. Path prefixes (VN, CM, CR, QL, AE, DG, EP, OF, KY) are taught by their logic areas before the path table; PCM in section 2's opening</td>
+</tr>
+<tr>
+<td>Style pass, AI Writing Style Guide (k11ki16)</td>
+<td>Yes</td>
+<td>No em dash in the plan's own text; the 17 in the header and the layer labels are the governed template's</td>
+</tr>
+<tr>
+<td>Resolve-to-code audit</td>
+<td>NA</td>
+<td>Defined for the implementation guide</td>
+</tr>
+<tr>
+<td>Cross-reference pass</td>
+<td>Yes</td>
+<td>Each section cited (2, 2.1, 3, 3.1, 3.2, 4, 5.1, 5.5) resolves; each decision D-1 to D-19 and profile result P-1, P-2, P-4 to P-7, P-10 to P-12, P-14, P-15 cited exists in the design and the profile; the exemplar files of 3.2 and 5.5 exist on the branch, and the pattern Target DDL with a delta in Pilot, read 2026-12-06 05:09Z</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Principles of Standard: Branch Delivery Documents (k12ki27) and the standards it cites</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Passage that meets it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header with the Status cell's version, state and write time; authorship Ray Serrano, edited by Claude</td>
+<td>Header; the write time read from Pilot's update time of the item, not typed</td>
+</tr>
+<tr>
+<td>A snapshot: no dated entries, attribution or corrections in the body</td>
+<td>Body: dates appear only on data samples and on read times</td>
+</tr>
+<tr>
+<td>Every data number carries its read time; no number is an expected value; checks are query pairs</td>
+<td>L5 and L6 samples dated; probes and reconciliations given as two sides agreeing</td>
+</tr>
+<tr>
+<td>Code in documents: like tests written once as a group, with count, pattern, pseudocode once and one worked example</td>
+<td>3.2; the unit tests' pattern and exemplar in section 2's opening</td>
+</tr>
+<tr>
+<td>Executive summary, one row per model with business logic</td>
+<td>Section 1: 8 rows, 9 logic areas, 53 brute-force paths, 23 after collapse. Models are named by the table they write, the guide naming the files under D-13</td>
+</tr>
+<tr>
+<td>Logic areas: dimensions, brute-force count, collapse and reason, a path table with test names</td>
+<td>Section 2</td>
+</tr>
+<tr>
+<td>Fixtures are real source rows, cited by subject; a constructed fixture says so</td>
+<td>Section 2's path table: every path names its subject; KY-3 and QL-3 are constructed, the source having no such row (read 2026-12-06 05:07Z: no above-range flag at visits 01 and 10; the antibody part always populated). CM-2 is a real row: 27 of the 97 saliva collections at the visits read cross an hour, read 2026-12-06 05:07Z</td>
+</tr>
+<tr>
+<td>Coverage: every file of the diff, every layer, artifacts or n/a with reason; a macro through its callers, path by path (k2ki226)</td>
+<td>2.1: 29 rows for the diff's 29 files; no vendored code in the diff. The key macro's paths: KY-1 to KY-3, its unreachable branch named in the KY logic area. The build's files enter after implementation, by the TDD standard's step 4 (k23ki224)</td>
+</tr>
+<tr>
+<td>The seven layers walked in order, NA a verdict</td>
+<td>Section 3; layer 7 NA proven by a repository search</td>
+</tr>
+<tr>
+<td>Severity explicit: data tests warn, unit tests error (k2ki55)</td>
+<td>3.2's opening; each layer's expected result</td>
+</tr>
+<tr>
+<td>Unit tests red before their behavior, then green (k23ki224)</td>
+<td>Layer 3's expected result</td>
+</tr>
+<tr>
+<td>A probe per consumer question</td>
+<td>Section 4: Q-1 to Q-4</td>
+</tr>
+<tr>
+<td>QA from Template: Branch QA Test and Certification (k2ki168); same-QA regression (k2ki167)</td>
+<td>Section 5; 5.2</td>
+</tr>
+<tr>
+<td>The test plan supplies the runbook acts, operational checks and rollback (k2ki167, precondition 5; k12ki27, the test plan's QA section)</td>
+<td>5.5</td>
+</tr>
+<tr>
+<td>A runbook run under the next environment's identity before the qa pull request (k12ki564, 3c)</td>
+<td>5.5: both runbooks, on a throwaway copy of QA under the QA identity</td>
+</tr>
+<tr>
+<td>Inventory counts agree with sections 2 to 6</td>
+<td>Section 6: 63, 5, 23, 9, 5, 3, 4, 2, 2, 3</td>
+</tr>
+<tr>
+<td>Origin: each test to its decision; no decision added</td>
+<td>Section 7; the plan adds none</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Every layer for every table the design adds, tests counted</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4, 5, 6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HEALTHCARE_VISIT</td>
+<td>2</td>
+<td>n/a: no measured value</td>
+<td>5 (VN)</td>
+<td>4: 1; 5: 1, the visit code list; 6: through the delivery count</td>
+</tr>
+<tr>
+<td>HEALTHCARE_EPISODE</td>
+<td>2</td>
+<td>n/a</td>
+<td>2 (EP)</td>
+<td>4: n/a, one per subject proven by EP; 6: through the delivery count</td>
+</tr>
+<tr>
+<td>HEALTHCARE_OFFERING</td>
+<td>3</td>
+<td>n/a</td>
+<td>through OF</td>
+<td>4: n/a, seeded; 6: n/a, seeded</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY</td>
+<td>8</td>
+<td>n/a</td>
+<td>4 (OF-1, OF-2, KY-2, KY-3)</td>
+<td>4: 1; 6: L6-A, L6-C</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_ROLE</td>
+<td>6</td>
+<td>n/a</td>
+<td>1 (KY-1)</td>
+<td>4: 1; 6: through the delivery count</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_EFFORT</td>
+<td>6</td>
+<td>n/a</td>
+<td>2 (AE)</td>
+<td>4: 1; 6: L6-C, P-14</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DIAGNOSIS</td>
+<td>6</td>
+<td>n/a</td>
+<td>2 (DG)</td>
+<td>4: 2; 6: L6-C, P-14</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DIAGNOSIS_TYPE</td>
+<td>3</td>
+<td>n/a</td>
+<td>n/a: seeded</td>
+<td>4, 6: n/a, seeded</td>
+</tr>
+<tr>
+<td>OUTCOME_TYPE</td>
+<td>3</td>
+<td>n/a</td>
+<td>n/a: seeded</td>
+<td>4, 6: n/a, seeded</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME</td>
+<td>6</td>
+<td>n/a</td>
+<td>n/a: one per delivery, no choice</td>
+<td>4: 1; 6: through the delivery count</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM</td>
+<td>5</td>
+<td>5</td>
+<td>4 (CM, CR)</td>
+<td>4: 1; 5: 3, L5-A, L5-B and the challenge result code list; 6: L6-A, L6-B</td>
+</tr>
+<tr>
+<td>HEALTHCARE_DELIVERY_OUTCOME_ITEM_CLASSIFICATION</td>
+<td>8</td>
+<td>n/a</td>
+<td>3 (QL)</td>
+<td>4: 1; 5: 1, the qualifier code lists; 6: through L6-A</td>
+</tr>
+<tr>
+<td>UNIT_OF_MEASURE</td>
+<td>5</td>
+<td>n/a</td>
+<td>n/a: seeded</td>
+<td>4, 6: n/a, seeded</td>
+</tr>
+</tbody>
+</table></div>
+<p>Layer 7 is NA for every table (section 3). Totals: layer 1, 63; layer 2, 5; layer 3, 23; layer 4, 9; layer 5, 5.</p>
+<p><strong>Each decision against its tests</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1, D-12</td>
+<td>VN-1 to VN-5; logic_only_dashboard_visits_present; L6-A; L5-C, the visit code list</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>EP-1, EP-2</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>OF-1, OF-2; L1-C offering codes</td>
+</tr>
+<tr>
+<td>D-4, D-6</td>
+<td>logic_one_delivery_per_subject_visit_offering; logic_outcome_on_every_delivery; logic_finding_on_every_outcome; L1-B</td>
+</tr>
+<tr>
+<td>D-5, D-19</td>
+<td>KY-1 to KY-3; logic_delivery_patient_is_trial_subject; L1-A</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>CR-1, CR-2; L2-A protein steps; L1-B leaves a text finding's unit empty; L5-C, the challenge result code list</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>CM-1, CM-2; L2-A minutes</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>QL-1 to QL-3; L5-A; L2-A antibody level; L5-C, the qualifier code lists</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>L2-A protein steps, which fail if a value is rounded</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>Probes Q-1 to Q-4, which compute the verdicts outside the integration; no data test, the decision being an absence</td>
+</tr>
+<tr>
+<td>D-13, D-18</td>
+<td>The structure comparison of 3.1; the object names at code review (k12ki19); for D-13's code lists, L5-C</td>
+</tr>
+<tr>
+<td>D-14</td>
+<td>L1-C unit codes; logic_item_one_finding_classification_and_unit</td>
+</tr>
+<tr>
+<td>D-15</td>
+<td>AE-1, AE-2; logic_one_delivery_effort_arm_or_trial</td>
+</tr>
+<tr>
+<td>D-16</td>
+<td>DG-1, DG-2; logic_one_diagnosis_per_randomized_episode; logic_no_arm_subject_under_trial_without_diagnosis</td>
+</tr>
+<tr>
+<td>D-17</td>
+<td>NA: an absence, the unused entities</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Not met:</strong> none. Stated conventions, for the reviewer: models named by the table they write until the guide names their files; the build's files added to 2.1 after implementation; KY-3 and QL-3 use constructed fixtures; the rollback of 5.5 is the plan's statement for an additive delta, the design deciding none; the template's own words keep its em dashes and the two struck terms in its compliance heading and instruction sentence.</p>
+<p><strong>Certification:</strong> v1 read by a second model, Claude Fable 5.2, against Template: Test Plan, the Branch Delivery Documents standard, the layered testing methodology, the QA Testing and Certification standard, the TDD standard and the agreed design: not certified, five gaps. v2 read again by the same model after the fixes, with a sixth gap found and fixed in that reading (OF-2 named no subject): certified before implementation. This is the pre-implementation certification, limited to what a reading can check with nothing built; the certification on data follows once the implementation is built and its tests have run. Checked by script: 23 path rows with 23 distinct test names, each naming its subject or said to be constructed; brute-force paths 53; layer 1's per-table counts sum to 63; 29 coverage rows for the diff's 29 files. The conventions under Not met stand for the reviewer's decision. v3, which follows the design's v10, was written by the model that certified v2 and is not yet read by a second reader.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

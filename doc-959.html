@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation guide · The outcome marts and metrics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Implementation guide · The outcome marts and metrics</h1><p class="lead">Building the marts and metrics, step by step.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The outcome marts and metrics: implementation guide. Built from Pilot, our knowledge base, knowledge 130 item 959, as of 2026-12-06 18:14 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Implementation Guide</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Implementation Guide</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2353 — Outcome marts and metrics — branch <code>claude_ws/we-2353-outcome-marts-and-metrics</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2353 Mart Design k130ki956, v2 agreed — profiling: none new: the design's data reality, 2.1, and the outcomes' profile k129ki943 — test plan: WE-2353 Test Plan k130ki958, v1 agreed</td>
+</tr>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td>The branch cut from qa 10bc306; DEV__CLINICAL_UDM__CLAUDE_WS built at that commit; the dbt CLI (Fusion 2.0) on the workstation; for Layer 7 and QA, dbt platform's project Clinical UDM POC and the loader role (Manager task 2353, comment 2281)</td>
+</tr>
+<tr>
+<td><strong>Companions</strong></td>
+<td>none: one part</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1.2 — AGREED</strong> — written 2026-12-06 17:05Z ; agreed by Ray 2026-12-06 12:09 ET (answers 1a2y); G-9 to G-13 from the build agreed 12:40 ET (1y2y); v1.2 corrects its counts and adds G-14, the code review's fixes (k130ki960), on Ray's answer 1y of 13:11 ET</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>The implementer, human or agent, with no access to this session; Ray as reviewer</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Purpose and grounding recap</h2>
+<p>This guide implements WE-2353 Mart Design k130ki956, v2 agreed and does not relitigate its decisions.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Design decision</th>
+<th>Settled rule used by the implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1, D-2, D-17, D-20, D-26</td>
+<td>Five metric tables, one per grain; no metric value stored</td>
+</tr>
+<tr>
+<td>D-3, D-4, D-10, D-11, D-14, D-18, D-19, D-21, D-23</td>
+<td>Fifteen dimension tables (the design's thirteen rows, its three verdict dimensions one table each), each with its unknown member</td>
+</tr>
+<tr>
+<td>D-5, D-7</td>
+<td>day_dim is the time spine; study_day_dim a generated spine -365 to 2000</td>
+</tr>
+<tr>
+<td>D-21, C-3</td>
+<td>The verdicts and their thresholds as written in the design</td>
+</tr>
+<tr>
+<td>D-22, D-24</td>
+<td>The dose ladder and the visit schedule as seeds</td>
+</tr>
+<tr>
+<td>D-25</td>
+<td>Semantic definitions in the latest spec on each model's YAML</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>Labels, descriptions, toplines; one saved query per question</td>
+</tr>
+<tr>
+<td>D-13, D-27</td>
+<td>CONFORMED_DM tables reading INTEGRATION through read markers</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code in this guide is an illustrative pattern: more than pseudocode, less than shipping code. Do not copy it into the repo; implement it against the branch. Development is done when the output is shown correct against real data, per K#12 I#26.</p>
+<h3>Pattern declaration</h3>
+<ul>
+<li>Patterns instantiated: Reference data seed (k14ki900); Read marker (k14ki901); the reference architecture's conformed dimension and day dimension (Integrationals/data-platform-reference-architecture, models/marts/conformed_dm/day_dim.sql, deal_dim.sql); its saved query and Layer 7 verification (models/mart/semantic_revenue_fact.yml, saved_queries; tests/semantic/l7_collected_applied_to_deals_verification.sql)</li>
+<li>Patterns introduced: Metric table with latest-spec semantic YAML, exemplar Integrationals/databp-dbt models/marts/invoice_item_metric.sql and .yml, by Ray's answer 1b of 2026-12-06 11:59 ET (the reference architecture is expanded with it after Monday); its knowledge 14 item is written from this guide's step 7 after the build</li>
+</ul>
+<h2>2. Scope</h2>
+<h3>Deliverables</h3>
+<ol>
+<li>Two seeds: seed_challenge_dose_step, seed_visit_schedule (D-22, D-18).</li>
+<li>Twenty-two read markers in models/integration/_reads, one per integration table the marts read and not yet marked (D-27).</li>
+<li>The marts node in dbt_project.yml, the mart selector, and the mart step of deploy/full_build.sh.</li>
+<li>Fifteen dimension tables and five metric tables in models/marts/conformed_dm, each with its YAML: tests, labels, descriptions, semantic model and metrics.</li>
+<li>The saved queries q01 to q25 (q04 withdrawn), with q16b and q19b: 26, in models/marts/conformed_dm/saved_queries.yml.</li>
+<li>The tests of the test plan at version 2: 61 unit tests, Layers 1, 2, 4 and 6.</li>
+<li>setup/infrastructure/clinical_udm_qa_loader.sql and clinical_udm_dev_rayserrano.sql, already run, committed; setup/runbooks/we-2353/01_semantic_layer_read.sql, the Semantic Layer role's read on CONFORMED_DM.</li>
+<li>Carried from task 2348: the post-implementation guide k129ki952 with its QA certification reference, and the change to profiling/immport/we2348/30_render_post_implementation.py.</li>
+<li>After the merge, on QA: the Layer 7 accuracy tests with their frozen compiled SQL, in a second pull request (G-6).</li>
+</ol>
+<h3>Finance workbook delivery</h3>
+<p>For finance reporting branches, name the repository generation script, shared mart-level report query and parameters, reproducible generation/refresh steps, workbook metadata and sheets, and preservation of consumer observations under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h3>What stays the same</h3>
+<p>Every staging, storage, integration and detector model, every seed already present, the integration DDL and its tests: nothing upstream of CONFORMED_DM changes.</p>
+<h3>Intentionally not done</h3>
+<p>The Hex app, Sisu and the POC site (task 2347's later pieces); the study batch's planned numbers and hierarchies (DD-1, DD-2); the arm type (DD-3); visits beyond the outcomes design's D-1 (DD-5); the reference architecture's expansion with the latest-spec exemplar (after Monday).</p>
+<h3>Identity recipes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Natural code</th>
+<th>Surrogate-key composition</th>
+<th>Minting location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>participation</td>
+<td>the subject's WORK_EFFORT_ROLE</td>
+<td>its WORK_EFFORT_ROLE_ID, carried</td>
+<td>integration</td>
+</tr>
+<tr>
+<td>trial</td>
+<td>SDY1520, SDY823</td>
+<td>the trial's WORK_EFFORT_ID, carried</td>
+<td>integration</td>
+</tr>
+<tr>
+<td>arm</td>
+<td>trial and arm code, as SDY1520 ARM4961; NOT_RANDOMIZED</td>
+<td>md5 of trial code and arm code</td>
+<td>arm_dim</td>
+</tr>
+<tr>
+<td>site</td>
+<td>the site organization</td>
+<td>its PARTY_ID, carried</td>
+<td>integration</td>
+</tr>
+<tr>
+<td>disposition</td>
+<td>end status and reason</td>
+<td>md5 of end status and reason</td>
+<td>disposition_dim</td>
+</tr>
+<tr>
+<td>segment</td>
+<td>the status type</td>
+<td>its STATUS_TYPE_ID, carried</td>
+<td>integration</td>
+</tr>
+<tr>
+<td>visit</td>
+<td>trial and visit code</td>
+<td>md5 of trial code and visit code</td>
+<td>visit_dim</td>
+</tr>
+<tr>
+<td>test</td>
+<td>offering and measure</td>
+<td>md5 of offering code and measure code</td>
+<td>test_dim</td>
+</tr>
+<tr>
+<td>finding member</td>
+<td>finding, qualifier, result text</td>
+<td>md5 of the three</td>
+<td>finding_dim</td>
+</tr>
+<tr>
+<td>verdicts, band, direction</td>
+<td>their codes</td>
+<td>md5 of the code</td>
+<td>their dims</td>
+</tr>
+<tr>
+<td>the unknown member</td>
+<td>none</td>
+<td>'-1'</td>
+<td>every dim (D-14)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Grounded in code and complete consumer set</h2>
+<p>Every edit below names a file and object read from the stated branch.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Touched object</th>
+<th>Exact file</th>
+<th>Consumers found</th>
+<th>Verification command and clock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dbt_project.yml models node</td>
+<td>dbt_project.yml</td>
+<td>every model</td>
+<td>git grep -n 'models:' dbt_project.yml, 17:20Z</td>
+</tr>
+<tr>
+<td>transform selector</td>
+<td>selectors.yml</td>
+<td>deploy/full_build.sh</td>
+<td>git grep -l 'selector' -- deploy selectors.yml, 17:20Z</td>
+</tr>
+<tr>
+<td>the read marker pattern</td>
+<td>models/integration/_reads/work_effort_role_read.sql</td>
+<td>the status integrators</td>
+<td>git grep -l work_effort_role_read -- models, 17:20Z</td>
+</tr>
+<tr>
+<td>seed_healthcare_offering</td>
+<td>seeds/seed_healthcare_offering.csv</td>
+<td>integrator_seed_healthcare_offering and the immport integrators</td>
+<td>git grep -l seed_healthcare_offering -- models, 17:20Z</td>
+</tr>
+<tr>
+<td>deploy/full_build.sh</td>
+<td>deploy/full_build.sh</td>
+<td>the runbooks and QA</td>
+<td>git grep -l full_build -- setup deploy, 17:20Z</td>
+</tr>
+</tbody>
+</table></div>
+<p>The draft SQL below was run read-only against CLINICAL_UDM_QA, 2026-12-06 17:00Z to 17:20Z: the participation spine gives 138 rows (R-1, R-3); the finding spine 2,140; the change 854 rows, 750 peanut and 104 Sjögren's, with the explored folds (IgG4 7.57, 10.97, 1.27; CXCL13 0.45, 1.03) and steps (1.67, 1.84, 0.05); the verdicts 12, 11 and 3 succeeded; the pairs 675 per test, Ara h 2 IgE 0.941.</p>
+<h2>4. Baseline</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Baseline ID</th>
+<th>Behavior or value</th>
+<th>Capture command or query</th>
+<th>Captured result and clock</th>
+<th>Reconciliation condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-1</td>
+<td>Every existing table's row counts</td>
+<td>deploy/full_build.sh's capture_baseline</td>
+<td>captured at the first dev build of this branch</td>
+<td>verify_build: every existing table unchanged</td>
+</tr>
+<tr>
+<td>B-2</td>
+<td>Nothing existing changes behavior</td>
+<td>none further: the branch adds objects only</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Ordered implementation steps</h2>
+<p><strong>Step 1. The two seeds</strong> (k14ki900; exemplar seeds/seed_healthcare_offering.csv).</p>
+<div class="highlight"><pre><span></span><code>-- seeds/seed_challenge_dose_step.csv (D-22; the outcomes profile k129ki943, 2.1.1, range plausibility)
+STEP,PROTEIN_MG
+0,0
+1,1
+2,4
+3,14
+4,44
+5,144
+6,444
+7,1044
+8,2044
+9,5044
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>-- seeds/seed_visit_schedule.csv (D-18, D-24; R-10, R-15): a test-specific row wins over its trial's * row (G-2)
+TRIAL_CODE,OFFERING_CODE,VISIT_CODE,VISIT_ROLE,VISIT_NAME,NOMINAL_STUDY_DAY
+SDY1520,*,01,BASELINE,Visit 01 baseline,0
+SDY1520,*,10,END,Visit 10 week 52,364
+SDY1520,EGG IGE,10,NOT_PLANNED,Visit 10 week 52,364
+SDY1520,MLK IGE,10,NOT_PLANNED,Visit 10 week 52,364
+SDY823,*,1000,BASELINE,Screening,
+SDY823,PLASMA_CXCL13,2000,BASELINE,Week 0,0
+SDY823,*,2000,OTHER,Week 0,0
+SDY823,*,2024,END,Week 24,168
+</code></pre></div>
+<p><strong>Step 2. The read markers</strong> (k14ki901; exemplar models/integration/_reads/work_effort_role_read.sql).</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/integration/_reads/party_role_read.sql (Read marker, k14ki901; exemplar models/integration/_reads/work_effort_role_read.sql)</span>
+<span class="c1">-- INTEGRATION.PARTY_ROLE, read by the marts (WE-2353 design D-27), which must not read it before its writers finish.</span>
+<span class="c1">-- depends_on: {{ ref('&lt;each writer of PARTY_ROLE&gt;') }}</span>
+<span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">source</span><span class="p">(</span><span class="s1">'integration'</span><span class="p">,</span><span class="w"> </span><span class="s1">'PARTY_ROLE'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span>
+</code></pre></div>
+<p>The twenty-two markers, each with its writers read from the integrators' target_table on qa 10bc306 (17:20Z): party_read (3 writers), party_role_read (3 writers), role_type_read (1 writers), organization_read (1 writers), work_effort_read (4 writers), work_effort_association_read (2 writers), work_effort_classification_read (2 writers), work_effort_role_status_read (3 writers), work_effort_role_status_classification_read (1 writers), work_effort_status_read (2 writers), status_type_read (1 writers), category_read (1 writers), category_type_read (1 writers), healthcare_delivery_read (4 writers), healthcare_visit_read (2 writers), healthcare_offering_read (1 writers), healthcare_delivery_role_read (4 writers), healthcare_delivery_outcome_read (4 writers), healthcare_delivery_outcome_item_read (4 writers), healthcare_delivery_outcome_item_classification_read (4 writers), unit_of_measure_read (1 writers), outcome_type_read (1 writers). The writer list is generated, not typed: <code>git grep -l '"target_table": "&lt;TABLE&gt;"' -- models/integration</code>.</p>
+<p><strong>Step 3. The project, the selector and the build script.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># dbt_project.yml, under models: clinical_udm: (exemplar: the reference architecture's marts node, conformed_dm overridden to table by D-13)</span>
+<span class="w">    </span><span class="nt">marts</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">conformed_dm</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">+materialized</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">table</span>
+<span class="w">        </span><span class="nt">+schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CONFORMED_DM</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1"># selectors.yml (exemplar: the reference architecture's mart selector)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mart</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">"The</span><span class="nv"> </span><span class="s">marts</span><span class="nv"> </span><span class="s">family:</span><span class="nv"> </span><span class="s">CONFORMED_DM,</span><span class="nv"> </span><span class="s">after</span><span class="nv"> </span><span class="s">transform</span><span class="nv"> </span><span class="s">and</span><span class="nv"> </span><span class="s">before</span><span class="nv"> </span><span class="s">detect</span><span class="nv"> </span><span class="s">(WE-2353</span><span class="nv"> </span><span class="s">design</span><span class="nv"> </span><span class="s">D-13)."</span>
+<span class="w">    </span><span class="nt">definition</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">union</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'marts+'</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">exclude</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'detectors'</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1"># deploy/full_build.sh, full mode (exemplar: the reference architecture's deploy/full_build.sh, line 80)</span>
+<span class="w">  </span>run<span class="w"> </span><span class="s2">"</span><span class="nv">$DBT</span><span class="s2">"</span><span class="w"> </span>run<span class="w"> </span>--selector<span class="w"> </span>transform
+<span class="w">  </span>run<span class="w"> </span><span class="s2">"</span><span class="nv">$DBT</span><span class="s2">"</span><span class="w"> </span>run<span class="w"> </span>--selector<span class="w"> </span>mart
+<span class="w">  </span>run<span class="w"> </span><span class="s2">"</span><span class="nv">$DBT</span><span class="s2">"</span><span class="w"> </span>run<span class="w"> </span>--selector<span class="w"> </span>detect
+</code></pre></div>
+<p><strong>Step 4. The dimensions</strong> (exemplar for the first instance: the reference architecture's models/marts/conformed_dm/deal_dim.sql and day_dim.sql).</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/marts/conformed_dm/trial_dim.sql (D-11, D-14; exemplar: the reference architecture's models/marts/conformed_dm/deal_dim.sql)</span>
+<span class="c1">-- One row per trial; named by accession until the study batch (DD-1).</span>
+<span class="k">with</span><span class="w"> </span><span class="n">trial</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">trial_id</span><span class="p">,</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">trial_code</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_name</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">trial_name</span><span class="p">,</span>
+<span class="w">           </span><span class="k">max</span><span class="p">(</span><span class="n">iff</span><span class="p">(</span><span class="n">st</span><span class="p">.</span><span class="n">status_type_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'RELEASED'</span><span class="p">,</span><span class="w"> </span><span class="n">ws</span><span class="p">.</span><span class="n">from_date</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">))</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">latest_release_date</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">w</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_classification_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">wc</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">wc</span><span class="p">.</span><span class="n">work_effort_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_id</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'category_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wc</span><span class="p">.</span><span class="n">category_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CLINICAL_TRIAL'</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_status_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">ws</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">ws</span><span class="p">.</span><span class="n">work_effort_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_id</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'status_type_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">status_type_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ws</span><span class="p">.</span><span class="n">status_type_id</span>
+<span class="w">    </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span>
+<span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">trial_id</span><span class="p">,</span><span class="w"> </span><span class="n">trial_code</span><span class="p">,</span><span class="w"> </span><span class="n">trial_name</span><span class="p">,</span>
+<span class="w">       </span><span class="n">decode</span><span class="p">(</span><span class="n">trial_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'SDY1520'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Peanut allergy'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SDY823'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Sjögren''s syndrome'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">condition</span><span class="p">,</span><span class="w"> </span><span class="n">latest_release_date</span>
+<span class="k">from</span><span class="w"> </span><span class="n">trial</span>
+<span class="k">union</span><span class="w"> </span><span class="k">all</span>
+<span class="k">select</span><span class="w"> </span><span class="s1">'-1'</span><span class="p">,</span><span class="w"> </span><span class="s1">'UNKNOWN'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Trial not known'</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span>
+</code></pre></div>
+<p>The other twelve, each the same shape, its source and its members:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Source</th>
+<th>Members</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>arm_dim</td>
+<td>arm efforts (classification TRIAL_ARM) rolled up by trial and arm code, the site part dropped</td>
+<td>5 arms, Not randomized per trial, unknown</td>
+</tr>
+<tr>
+<td>site_dim</td>
+<td>Clinical Trial Site party roles, ORGANIZATION</td>
+<td>5 sites, '-1' Site not known</td>
+</tr>
+<tr>
+<td>disposition_dim</td>
+<td>end STATUS_TYPE and its reason CATEGORY; outcome Completed or Did not complete; exit_timing</td>
+<td>7 combinations on dev, a dated sample; '-1' No end status</td>
+</tr>
+<tr>
+<td>segment_dim</td>
+<td>segment STATUS_TYPE; stage Screening, Treatment, Follow-up</td>
+<td>5 segments, unknown</td>
+</tr>
+<tr>
+<td>study_day_dim</td>
+<td>generator -365 to 2000, as day_dim's spine</td>
+<td>2,366 days</td>
+</tr>
+<tr>
+<td>day_dim</td>
+<td>the reference architecture's day_dim.sql, copied; time spine</td>
+<td>2020-01-01 to 2035-12-31</td>
+</tr>
+<tr>
+<td>visit_dim</td>
+<td>seed_visit_schedule, distinct trial and visit</td>
+<td>5 visits, unknown</td>
+</tr>
+<tr>
+<td>test_dim</td>
+<td>seed_healthcare_offering by offering and finding classification, the saliva flow added (G-3), visits from seed_visit_schedule, protein and antibody from the offering code, improvement direction (G-4)</td>
+<td>16 tests, unknown</td>
+</tr>
+<tr>
+<td>finding_dim</td>
+<td>the findings' classification, qualifier and result text</td>
+<td>distinct combinations, unknown</td>
+</tr>
+<tr>
+<td>challenge_verdict_dim, body_response_dim, benefit_dim</td>
+<td>literal members of D-21</td>
+<td>5, 4 and 4 members</td>
+</tr>
+<tr>
+<td>baseline_band_dim</td>
+<td>quartiles 1 to 4 under halves</td>
+<td>4, '-1' Not tested at baseline</td>
+</tr>
+<tr>
+<td>change_direction_dim</td>
+<td>literal members of D-20</td>
+<td>Improved, Worsened, Unchanged, Not measured</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Step 5. The participation spine</strong> (ephemeral, G-5): the participation CTE of step 6 as its own model, models/marts/conformed_dm/subject_trial_metric_spine.sql, with trial_id, arm_id, site_id, disposition_id and as_of_date joined.</p>
+<p><strong>Step 6. outcome_finding_metric.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/marts/conformed_dm/outcome_finding_metric.sql (D-17; exemplar: databp-dbt models/marts/usage_report_metric.sql)</span>
+<span class="k">with</span><span class="w"> </span><span class="n">finding</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">healthcare_delivery_outcome_item_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">finding_id</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_delivery_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">delivery_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">wr</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">party_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">subject_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">split_part</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">healthcare_visit_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">visit_code</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">healthcare_offering_code</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">offering_code</span><span class="p">,</span>
+<span class="w">       </span><span class="k">max</span><span class="p">(</span><span class="n">iff</span><span class="p">(</span><span class="n">ct</span><span class="p">.</span><span class="n">category_type_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'FINDING_CLASSIFICATION'</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_code</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">))</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">finding_code</span><span class="p">,</span>
+<span class="w">       </span><span class="k">max</span><span class="p">(</span><span class="n">iff</span><span class="p">(</span><span class="n">ct</span><span class="p">.</span><span class="n">category_type_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'FINDING_QUALIFIER'</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_code</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">))</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">qualifier_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">i</span><span class="p">.</span><span class="n">item_value</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">result_value</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">item_text</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">result_text</span>
+<span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'healthcare_delivery_outcome_item_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">i</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'healthcare_delivery_outcome_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">dout</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">dout</span><span class="p">.</span><span class="n">healthcare_delivery_outcome_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">healthcare_delivery_outcome_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'healthcare_delivery_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_delivery_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dout</span><span class="p">.</span><span class="n">healthcare_delivery_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'healthcare_visit_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">healthcare_visit_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_visit_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'healthcare_offering_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">healthcare_offering_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_offering_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'healthcare_delivery_role_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">healthcare_delivery_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">healthcare_delivery_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'party_role_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">pr</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">party_role_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">party_role_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'party_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">party_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">party_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_role_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">wr</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">wr</span><span class="p">.</span><span class="n">party_role_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">party_role_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'healthcare_delivery_outcome_item_classification_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">ic</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">ic</span><span class="p">.</span><span class="n">healthcare_delivery_outcome_item_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">healthcare_delivery_outcome_item_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'category_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ic</span><span class="p">.</span><span class="n">category_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'category_type_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">ct</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">ct</span><span class="p">.</span><span class="n">category_type_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_type_id</span>
+<span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">all</span>
+<span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">finding_id</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">delivery_id</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">trial_id</span><span class="p">,</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">arm_id</span><span class="p">,</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">site_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">md5</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'|'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">visit_code</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">visit_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">md5</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'|'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">finding_code</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">test_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">md5</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">finding_code</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'|'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">coalesce</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">qualifier_code</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'|'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">coalesce</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">result_text</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">))</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">finding_dim_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">f</span><span class="p">.</span><span class="n">result_value</span><span class="p">,</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">as_of_date</span>
+<span class="k">from</span><span class="w"> </span><span class="n">finding</span><span class="w"> </span><span class="n">f</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'subject_trial_metric_spine'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">participation_id</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'trial_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">trial_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">trial_id</span>
+</code></pre></div>
+<p>G-5 explains the spine: subject_trial_metric reads the change table for its verdicts, and the change and finding tables need the participation's keys, so the participation's keys live in one ephemeral model, subject_trial_metric_spine (the participation CTE above with trial, arm, site and as-of), read by all four tables.</p>
+<p><strong>Step 7. subject_test_change_metric.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/marts/conformed_dm/subject_test_change_metric.sql (D-20, D-22, D-23, D-24; exemplar: databp-dbt models/marts/subscriber_product_month_metric.sql)</span>
+<span class="c1">-- One row per randomized participation and test of its trial with an END visit (G-2). Values in the test's unit; the</span>
+<span class="c1">-- challenge in mg, the ladder's unit (G-1); the saliva flow is volume over minutes (G-3).</span>
+<span class="k">with</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'subject_trial_metric_spine'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">F</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">finding_code</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">result_text</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">visit_code</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">offering_code</span>
+<span class="w">      </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'outcome_finding_metric'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'finding_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="n">finding_dim_id</span><span class="p">)</span>
+<span class="w">      </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'visit_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="n">visit_id</span><span class="p">)</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'test_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="n">test_id</span><span class="p">)),</span>
+<span class="n">schedule</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'seed_visit_schedule'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">ladder</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">step</span><span class="p">,</span><span class="w"> </span><span class="n">protein_mg</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'seed_challenge_dose_step'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">measure</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="w">  </span><span class="c1">-- one value per subject, test and visit; the saliva flow derived from volume over minutes</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">visit_code</span><span class="p">,</span><span class="w"> </span><span class="n">offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">finding_code</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">measure_code</span><span class="p">,</span>
+<span class="w">           </span><span class="n">iff</span><span class="p">(</span><span class="n">finding_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PEANUT_PROTEIN_TOLERATED'</span><span class="p">,</span><span class="w"> </span><span class="n">result_value</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="n">result_value</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">value</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">F</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">result_value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">finding_code</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'STIMULATED_SALIVA_VOLUME'</span><span class="p">,</span><span class="w"> </span><span class="s1">'COLLECTION_MINUTES'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">union</span><span class="w"> </span><span class="k">all</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">visit_code</span><span class="p">,</span><span class="w"> </span><span class="n">offering_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'STIMULATED_SALIVA_FLOW'</span><span class="p">,</span>
+<span class="w">           </span><span class="k">max</span><span class="p">(</span><span class="n">iff</span><span class="p">(</span><span class="n">finding_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'STIMULATED_SALIVA_VOLUME'</span><span class="p">,</span><span class="w"> </span><span class="n">result_value</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">nullif</span><span class="p">(</span><span class="k">max</span><span class="p">(</span><span class="n">iff</span><span class="p">(</span><span class="n">finding_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'COLLECTION_MINUTES'</span><span class="p">,</span><span class="w"> </span><span class="n">result_value</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">)),</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">F</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">finding_code</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'STIMULATED_SALIVA_VOLUME'</span><span class="p">,</span><span class="w"> </span><span class="s1">'COLLECTION_MINUTES'</span><span class="p">)</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span>
+<span class="p">),</span>
+<span class="n">test</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="w">  </span><span class="c1">-- the tests of each trial: offering and measure, with their baseline and end visits</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="k">distinct</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">measure_code</span><span class="p">,</span>
+<span class="w">           </span><span class="k">coalesce</span><span class="p">(</span><span class="n">bo</span><span class="p">.</span><span class="n">visit_code</span><span class="p">,</span><span class="w"> </span><span class="n">ba</span><span class="p">.</span><span class="n">visit_code</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">baseline_visit</span><span class="p">,</span><span class="w"> </span><span class="k">coalesce</span><span class="p">(</span><span class="n">eo</span><span class="p">.</span><span class="n">visit_code</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">.</span><span class="n">visit_code</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">end_visit</span><span class="p">,</span>
+<span class="w">           </span><span class="k">coalesce</span><span class="p">(</span><span class="n">eo</span><span class="p">.</span><span class="n">visit_role</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">.</span><span class="n">visit_role</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">end_role</span><span class="p">,</span><span class="w"> </span><span class="k">coalesce</span><span class="p">(</span><span class="n">eo</span><span class="p">.</span><span class="n">nominal_study_day</span><span class="p">,</span><span class="w"> </span><span class="n">ea</span><span class="p">.</span><span class="n">nominal_study_day</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">end_day</span><span class="p">,</span>
+<span class="w">           </span><span class="n">iff</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">measure_code</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'PEANUT_PROTEIN_TOLERATED'</span><span class="p">,</span><span class="s1">'STIMULATED_SALIVA_FLOW'</span><span class="p">)</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="k">like</span><span class="w"> </span><span class="s1">'%IGG4'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">better</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">measure</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">pp</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">participation_id</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">schedule</span><span class="w"> </span><span class="n">bo</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">bo</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">bo</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">bo</span><span class="p">.</span><span class="n">visit_role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'BASELINE'</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">schedule</span><span class="w"> </span><span class="n">ba</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">ba</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">ba</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">ba</span><span class="p">.</span><span class="n">visit_role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'BASELINE'</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">schedule</span><span class="w"> </span><span class="n">eo</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">eo</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">eo</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">eo</span><span class="p">.</span><span class="n">visit_role</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'END'</span><span class="p">,</span><span class="s1">'NOT_PLANNED'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">schedule</span><span class="w"> </span><span class="n">ea</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">ea</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">ea</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'*'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">ea</span><span class="p">.</span><span class="n">visit_role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'END'</span>
+<span class="p">),</span>
+<span class="n">change</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="p">,</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">arm_code</span><span class="p">,</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">end_status</span><span class="p">,</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">exit_study_day</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">measure_code</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">better</span><span class="p">,</span>
+<span class="w">           </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">baseline_value</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">end_value</span><span class="p">,</span>
+<span class="w">           </span><span class="n">iff</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">fold_change</span><span class="p">,</span>
+<span class="w">           </span><span class="n">iff</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">percent_change</span><span class="p">,</span>
+<span class="w">           </span><span class="n">iff</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">measure_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PEANUT_PROTEIN_TOLERATED'</span><span class="p">,</span><span class="w"> </span><span class="n">le</span><span class="p">.</span><span class="n">step</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lb</span><span class="p">.</span><span class="n">step</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">dose_steps_gained</span><span class="p">,</span>
+<span class="w">           </span><span class="n">iff</span><span class="p">(</span><span class="n">pp</span><span class="p">.</span><span class="n">end_status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'WITHDRAWN'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">exit_study_day</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">end_day</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">is_expected</span><span class="p">,</span>
+<span class="w">           </span><span class="n">iff</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">is_present</span><span class="p">,</span>
+<span class="w">           </span><span class="k">case</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'NOT_MEASURED'</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'UNCHANGED'</span>
+<span class="w">                </span><span class="k">when</span><span class="w"> </span><span class="n">sign</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">better</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'IMPROVED'</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'WORSENED'</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">change_direction</span><span class="p">,</span>
+<span class="w">           </span><span class="n">iff</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="n">least</span><span class="p">(</span><span class="n">floor</span><span class="p">(</span><span class="n">percent_rank</span><span class="p">()</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="p">(</span><span class="n">partition</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">measure_code</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">))</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">baseline_quartile</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">P</span><span class="w"> </span><span class="n">pp</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">test</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">end_role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'END'</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">measure</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">measure_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">measure_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">visit_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">baseline_visit</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">measure</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">measure_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">measure_code</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">visit_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">end_visit</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">ladder</span><span class="w"> </span><span class="n">lb</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">lb</span><span class="p">.</span><span class="n">protein_mg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">ladder</span><span class="w"> </span><span class="n">le</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">le</span><span class="p">.</span><span class="n">protein_mg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">value</span><span class="p">)</span>
+<span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">arm_code</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">'NOT_RANDOMIZED'</span>
+<span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">md5</span><span class="p">(</span><span class="n">offering_code</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'|'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">measure_code</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">test_id</span><span class="p">,</span><span class="w"> </span><span class="n">trial_id</span><span class="p">,</span><span class="w"> </span><span class="n">arm_id</span><span class="p">,</span><span class="w"> </span><span class="n">site_id</span><span class="p">,</span><span class="w"> </span><span class="n">disposition_id</span><span class="p">,</span>
+<span class="w">       </span><span class="k">coalesce</span><span class="p">(</span><span class="n">md5</span><span class="p">(</span><span class="n">baseline_quartile</span><span class="p">::</span><span class="nb">varchar</span><span class="p">),</span><span class="w"> </span><span class="s1">'-1'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">baseline_band_id</span><span class="p">,</span><span class="w"> </span><span class="n">md5</span><span class="p">(</span><span class="n">change_direction</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">change_direction_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">baseline_value</span><span class="p">,</span><span class="w"> </span><span class="n">end_value</span><span class="p">,</span><span class="w"> </span><span class="n">fold_change</span><span class="p">,</span><span class="w"> </span><span class="n">percent_change</span><span class="p">,</span><span class="w"> </span><span class="n">dose_steps_gained</span><span class="p">,</span><span class="w"> </span><span class="n">is_expected</span><span class="p">,</span><span class="w"> </span><span class="n">is_present</span><span class="p">,</span><span class="w"> </span><span class="n">as_of_date</span>
+<span class="k">from</span><span class="w"> </span><span class="n">change</span>
+</code></pre></div>
+<p>The CTE body is the one run read-only on QA (section 3); in the model, the spine supplies trial_id, arm_id, site_id and disposition_id beside trial_code and arm_code.</p>
+<p><strong>Step 8. subject_trial_metric.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/marts/conformed_dm/subject_trial_metric.sql (D-1, D-3, D-4, D-6, D-10, D-21; exemplar: databp-dbt models/marts/invoice_item_metric.sql)</span>
+<span class="c1">-- One row per subject's participation in a trial. The verdicts come from subject_test_change_metric (D-21, C-3: thresholds</span>
+<span class="c1">-- IgG4 at least twice baseline, CXCL13 at most 0.7, two dose steps, saliva flow up 25 percent).</span>
+<span class="k">with</span><span class="w"> </span><span class="n">participation</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">with</span>
+<span class="n">role_subject</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">wr</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">wr</span><span class="p">.</span><span class="n">work_effort_id</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">party_code</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_role_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">wr</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'party_role_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">pr</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">party_role_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wr</span><span class="p">.</span><span class="n">party_role_id</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'role_type_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">rt</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">rt</span><span class="p">.</span><span class="n">role_type_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">role_type_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">rt</span><span class="p">.</span><span class="n">role_type_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CLINICAL_TRIAL_SUBJECT'</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'party_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">party_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">party_id</span>
+<span class="p">),</span>
+<span class="n">effort</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_id</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_code</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_code</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">effort_class</span><span class="p">,</span>
+<span class="w">           </span><span class="k">coalesce</span><span class="p">(</span><span class="n">parent</span><span class="p">.</span><span class="n">work_effort_id</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_id</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">trial_effort_id</span><span class="p">,</span>
+<span class="w">           </span><span class="k">coalesce</span><span class="p">(</span><span class="n">parent</span><span class="p">.</span><span class="n">work_effort_code</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_code</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">trial_code_full</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">w</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_classification_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">wc</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">wc</span><span class="p">.</span><span class="n">work_effort_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_id</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'category_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wc</span><span class="p">.</span><span class="n">category_id</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_association_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">to_work_effort_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">work_effort_id</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">parent</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">parent</span><span class="p">.</span><span class="n">work_effort_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">from_work_effort_id</span>
+<span class="p">),</span>
+<span class="n">site_of_effort</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">wr</span><span class="p">.</span><span class="n">work_effort_id</span><span class="p">,</span><span class="w"> </span><span class="k">min</span><span class="p">(</span><span class="n">pr</span><span class="p">.</span><span class="n">party_id</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">site_party_id</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_role_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">wr</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'party_role_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">pr</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">party_role_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wr</span><span class="p">.</span><span class="n">party_role_id</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'role_type_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">rt</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">rt</span><span class="p">.</span><span class="n">role_type_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">role_type_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">rt</span><span class="p">.</span><span class="n">role_type_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CLINICAL_TRIAL_SITE'</span>
+<span class="w">    </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">),</span>
+<span class="n">status</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">status_type_code</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">from_relative_day</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">thru_relative_day</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_code</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">reason_code</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_role_status_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">s</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'status_type_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">status_type_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">status_type_id</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'work_effort_role_status_classification_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">work_effort_role_status_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">work_effort_role_status_id</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'category_read'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">category_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="n">category_id</span>
+<span class="p">),</span>
+<span class="n">end_status</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">work_effort_role_id</span><span class="p">,</span><span class="w"> </span><span class="n">status_type_code</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">end_status</span><span class="p">,</span><span class="w"> </span><span class="n">reason_code</span><span class="p">,</span><span class="w"> </span><span class="n">from_relative_day</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">exit_study_day</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">status_type_code</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'COMPLETED'</span><span class="p">,</span><span class="w"> </span><span class="s1">'WITHDRAWN'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SCREENING_FAILED'</span><span class="p">)</span>
+<span class="w">    </span><span class="n">qualify</span><span class="w"> </span><span class="n">row_number</span><span class="p">()</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="p">(</span><span class="n">partition</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">work_effort_role_id</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">from_relative_day</span><span class="w"> </span><span class="k">desc</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">),</span>
+<span class="n">screening</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">work_effort_role_id</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="k">min</span><span class="p">(</span><span class="n">from_relative_day</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">screening_days</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">status_type_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SCREENING_AND_BASELINE'</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">),</span>
+<span class="n">exit_segment</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">status_type_code</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">exit_segment</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">end_status</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">work_effort_role_id</span>
+<span class="w">     </span><span class="k">and</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">status_type_code</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'COMPLETED'</span><span class="p">,</span><span class="w"> </span><span class="s1">'WITHDRAWN'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SCREENING_FAILED'</span><span class="p">)</span>
+<span class="w">     </span><span class="k">and</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">exit_study_day</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">from_relative_day</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">exit_study_day</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">thru_relative_day</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">thru_relative_day</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="w">    </span><span class="n">qualify</span><span class="w"> </span><span class="n">row_number</span><span class="p">()</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="p">(</span><span class="n">partition</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">from_relative_day</span><span class="w"> </span><span class="k">desc</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">rs</span><span class="p">.</span><span class="n">party_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">subject_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">split_part</span><span class="p">(</span><span class="n">ef</span><span class="p">.</span><span class="n">trial_code_full</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">trial_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">iff</span><span class="p">(</span><span class="n">ef</span><span class="p">.</span><span class="n">effort_class</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'TRIAL_ARM'</span><span class="p">,</span><span class="w"> </span><span class="n">split_part</span><span class="p">(</span><span class="n">ef</span><span class="p">.</span><span class="n">work_effort_code</span><span class="p">,</span><span class="w"> </span><span class="s1">'|'</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s1">'NOT_RANDOMIZED'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">arm_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">iff</span><span class="p">(</span><span class="n">ef</span><span class="p">.</span><span class="n">effort_class</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'TRIAL_ARM'</span><span class="p">,</span><span class="w"> </span><span class="n">so</span><span class="p">.</span><span class="n">site_party_id</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">site_party_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">es</span><span class="p">.</span><span class="n">end_status</span><span class="p">,</span><span class="w"> </span><span class="n">es</span><span class="p">.</span><span class="n">reason_code</span><span class="p">,</span><span class="w"> </span><span class="n">es</span><span class="p">.</span><span class="n">exit_study_day</span><span class="p">,</span>
+<span class="w">       </span><span class="n">iff</span><span class="p">(</span><span class="n">ef</span><span class="p">.</span><span class="n">effort_class</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'TRIAL_ARM'</span><span class="p">,</span><span class="w"> </span><span class="n">sc</span><span class="p">.</span><span class="n">screening_days</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">screening_days</span><span class="p">,</span>
+<span class="w">       </span><span class="n">xs</span><span class="p">.</span><span class="n">exit_segment</span>
+<span class="k">from</span><span class="w"> </span><span class="n">role_subject</span><span class="w"> </span><span class="n">rs</span>
+<span class="k">join</span><span class="w"> </span><span class="n">effort</span><span class="w"> </span><span class="n">ef</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">ef</span><span class="p">.</span><span class="n">work_effort_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">work_effort_id</span>
+<span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">site_of_effort</span><span class="w"> </span><span class="n">so</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">so</span><span class="p">.</span><span class="n">work_effort_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">work_effort_id</span>
+<span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">end_status</span><span class="w"> </span><span class="n">es</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">es</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">participation_id</span>
+<span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">screening</span><span class="w"> </span><span class="n">sc</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">sc</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">participation_id</span>
+<span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">exit_segment</span><span class="w"> </span><span class="n">xs</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">xs</span><span class="p">.</span><span class="n">work_effort_role_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">participation_id</span>
+<span class="p">),</span>
+<span class="n">change</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'subject_test_change_metric'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="p">),</span>
+<span class="n">reaction_at_end</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="n">iff</span><span class="p">(</span><span class="n">result_text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Allergic reaction'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">reacted</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'outcome_finding_metric'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'finding_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="n">finding_dim_id</span><span class="p">)</span>
+<span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'visit_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="n">visit_id</span><span class="p">)</span>
+<span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">finding_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ALLERGIC_REACTION_IN_CHALLENGE'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">visit_role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'END'</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">),</span>
+<span class="n">verdict</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="p">,</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">'SDY1520'</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">arm_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'NOT_RANDOMIZED'</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'NOT_APPLICABLE'</span>
+<span class="w">           </span><span class="k">when</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">end_value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'NOT_TESTED_AT_END'</span>
+<span class="w">           </span><span class="k">when</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reacted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">end_value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">5044</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'SUCCEEDED_FULL_DOSE'</span>
+<span class="w">           </span><span class="k">when</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">end_value</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">greatest</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">baseline_value</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'SUCCEEDED_TENFOLD'</span>
+<span class="w">           </span><span class="k">else</span><span class="w"> </span><span class="s1">'NOT_SUCCEEDED'</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">challenge_verdict</span><span class="p">,</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">arm_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'NOT_RANDOMIZED'</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'NOT_APPLICABLE'</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="k">g</span><span class="p">.</span><span class="n">fold_change</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'NOT_MEASURED'</span>
+<span class="w">           </span><span class="k">when</span><span class="w"> </span><span class="p">(</span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SDY1520'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="k">g</span><span class="p">.</span><span class="n">fold_change</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="p">(</span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SDY823'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="k">g</span><span class="p">.</span><span class="n">fold_change</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'RESPONDED'</span>
+<span class="w">           </span><span class="k">else</span><span class="w"> </span><span class="s1">'NOT_RESPONDED'</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">body_response</span><span class="p">,</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">arm_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'NOT_RANDOMIZED'</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'NOT_APPLICABLE'</span>
+<span class="w">           </span><span class="k">when</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SDY1520'</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dose_steps_gained</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'NOT_MEASURED'</span>
+<span class="w">                </span><span class="k">when</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dose_steps_gained</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'BENEFITED'</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'NOT_BENEFITED'</span><span class="w"> </span><span class="k">end</span>
+<span class="w">           </span><span class="k">else</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">percent_change</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'NOT_MEASURED'</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">percent_change</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">25</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'BENEFITED'</span>
+<span class="w">                </span><span class="k">else</span><span class="w"> </span><span class="s1">'NOT_BENEFITED'</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">benefit</span>
+<span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">participation</span><span class="w"> </span><span class="n">pp</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">measure_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PEANUT_PROTEIN_TOLERATED'</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">reaction_at_end</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="k">g</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">g</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="k">g</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'PEA IGG4'</span><span class="p">,</span><span class="w"> </span><span class="s1">'PLASMA_CXCL13'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">measure_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'STIMULATED_SALIVA_FLOW'</span>
+<span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">subject_code</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">trial_id</span><span class="p">,</span><span class="w"> </span><span class="n">md5</span><span class="p">(</span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'|'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">arm_code</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">arm_id</span><span class="p">,</span>
+<span class="w">       </span><span class="k">coalesce</span><span class="p">(</span><span class="n">pp</span><span class="p">.</span><span class="n">site_party_id</span><span class="p">,</span><span class="w"> </span><span class="s1">'-1'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">site_id</span><span class="p">,</span>
+<span class="w">       </span><span class="k">coalesce</span><span class="p">(</span><span class="n">md5</span><span class="p">(</span><span class="n">pp</span><span class="p">.</span><span class="n">end_status</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'|'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">coalesce</span><span class="p">(</span><span class="n">pp</span><span class="p">.</span><span class="n">reason_code</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)),</span><span class="w"> </span><span class="s1">'-1'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">disposition_id</span><span class="p">,</span>
+<span class="w">       </span><span class="k">coalesce</span><span class="p">(</span><span class="n">sg</span><span class="p">.</span><span class="n">segment_id</span><span class="p">,</span><span class="w"> </span><span class="s1">'-1'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">exit_segment_id</span><span class="p">,</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">exit_study_day</span><span class="p">,</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">screening_days</span><span class="p">,</span>
+<span class="w">       </span><span class="n">md5</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">challenge_verdict</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">challenge_verdict_id</span><span class="p">,</span><span class="w"> </span><span class="n">md5</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">body_response</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">body_response_id</span><span class="p">,</span><span class="w"> </span><span class="n">md5</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">benefit</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">benefit_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">t</span><span class="p">.</span><span class="n">latest_release_date</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">as_of_date</span>
+<span class="k">from</span><span class="w"> </span><span class="n">participation</span><span class="w"> </span><span class="n">pp</span>
+<span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'trial_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">trial_code</span>
+<span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'segment_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">sg</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">sg</span><span class="p">.</span><span class="n">segment_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">exit_segment</span>
+<span class="k">join</span><span class="w"> </span><span class="n">verdict</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pp</span><span class="p">.</span><span class="n">participation_id</span>
+</code></pre></div>
+<p>The participation CTE reads the integration through the read markers: the role of type CLINICAL_TRIAL_SUBJECT, its effort and the effort's parent trial, the site role on the same arm effort, the end status (the latest of Completed, Withdrawn, Screening Failed) with its reason, minus the Screening and Baseline status's start day, and the segment whose span holds the exit day.</p>
+<p><strong>Step 9. subject_segment_metric.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/marts/conformed_dm/subject_segment_metric.sql (D-2): the participation's statuses other than its end status,</span>
+<span class="c1">-- one row each, keyed by WORK_EFFORT_ROLE_STATUS_ID, with the spine's keys, segment_id = STATUS_TYPE_ID,</span>
+<span class="c1">-- start_study_day = FROM_RELATIVE_DAY, days_in_segment = THRU_RELATIVE_DAY - FROM_RELATIVE_DAY (empty while open).</span>
+</code></pre></div>
+<p><strong>Step 10. test_subject_pair_metric.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- models/marts/conformed_dm/test_subject_pair_metric.sql (D-26; exemplar: databp-dbt models/marts/subscriber_product_month_metric.sql)</span>
+<span class="c1">-- One row per antibody test and pair of a baseline reactor with a baseline non-reactor, both tested at baseline, the</span>
+<span class="c1">-- screening failures among the non-reactors; pair_score 1 when the reactor ranks higher, 0.5 on a tie, 0 below.</span>
+<span class="c1">-- (spine and findings as in subject_test_change_metric)</span>
+<span class="k">with</span><span class="w"> </span><span class="n">F</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">finding_code</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">result_text</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">visit_code</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">test_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">tid</span>
+<span class="w">      </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'outcome_finding_metric'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'finding_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="n">finding_dim_id</span><span class="p">)</span>
+<span class="w">      </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'visit_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="n">visit_id</span><span class="p">)</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'test_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="n">test_id</span><span class="p">)),</span>
+<span class="n">baseline_reaction</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="n">iff</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">result_text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Allergic reaction'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">reacted</span>
+<span class="w">  </span><span class="k">from</span><span class="w"> </span><span class="n">F</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">visit_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'01'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">finding_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ALLERGIC_REACTION_IN_CHALLENGE'</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+<span class="n">baseline_test</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">result_value</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">F</span><span class="w"> </span><span class="n">f</span>
+<span class="w">  </span><span class="k">where</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">visit_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'01'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">finding_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ANTIBODY_LEVEL'</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">result_value</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">),</span>
+<span class="n">pair</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">offering_code</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">reactor_participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">non_reactor_participation_id</span><span class="p">,</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">result_value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">result_value</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">result_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">result_value</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">5</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">end</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">pair_score</span>
+<span class="w">  </span><span class="k">from</span><span class="w"> </span><span class="n">baseline_test</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">baseline_reaction</span><span class="w"> </span><span class="n">rr</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">rr</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">rr</span><span class="p">.</span><span class="n">reacted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">  </span><span class="k">join</span><span class="w"> </span><span class="n">baseline_test</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">offering_code</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">baseline_reaction</span><span class="w"> </span><span class="n">nr</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">nr</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">participation_id</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="n">nr</span><span class="p">.</span><span class="n">reacted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">md5</span><span class="p">(</span><span class="n">offering_code</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'|ANTIBODY_LEVEL'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">test_id</span><span class="p">,</span><span class="w"> </span><span class="n">reactor_participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">non_reactor_participation_id</span><span class="p">,</span><span class="w"> </span><span class="n">pair_score</span><span class="p">,</span>
+<span class="w">       </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="n">latest_release_date</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="err">{{</span><span class="w"> </span><span class="k">ref</span><span class="p">(</span><span class="s1">'trial_dim'</span><span class="p">)</span><span class="w"> </span><span class="err">}}</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">trial_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SDY1520'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">as_of_date</span>
+<span class="k">from</span><span class="w"> </span><span class="n">pair</span>
+</code></pre></div>
+<p><strong>Step 11. Semantic YAML for every table</strong> (D-25).</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># models/marts/conformed_dm/subject_trial_metric.yml (D-12, D-25; exemplar: databp-dbt models/marts/invoice_item_metric.yml)</span>
+<span class="nt">models</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subject_trial_metric</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">      </span><span class="no">One row per subject's part in one clinical trial, from screening to the end. Use it to count subjects at each</span>
+<span class="w">      </span><span class="no">step and to read each subject's verdicts. Values are as of the trial's latest release; no subject has a date.</span>
+<span class="w">    </span><span class="nt">semantic_model</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">agg_time_dimension</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">as_of_date</span>
+<span class="w">    </span><span class="nt">columns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">participation_id</span>
+<span class="w">        </span><span class="nt">entity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">primary</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">participation</span><span class="p p-Indicator">}</span>
+<span class="w">        </span><span class="nt">data_tests</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">not_null</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">unique</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arm_id</span>
+<span class="w">        </span><span class="nt">entity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">foreign</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">arm</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">challenge_verdict_id</span>
+<span class="w">        </span><span class="nt">entity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">foreign</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">challenge_verdict</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">as_of_date</span>
+<span class="w">        </span><span class="nt">granularity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">day</span>
+<span class="w">        </span><span class="nt">dimension</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">time</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">as_of_date</span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">metrics</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subjects_randomized</span>
+<span class="w">        </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Subjects randomized</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">          </span><span class="no">How many subjects were assigned to a real arm. Topline: of every subject screened, how many went on to</span>
+<span class="w">          </span><span class="no">treatment. Pair it with subjects_screened. Excludes screening failures.</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">simple</span>
+<span class="w">        </span><span class="nt">agg</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">count_distinct</span>
+<span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">participation_id</span>
+<span class="w">        </span><span class="nt">filter</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">Dimension('arm__is_randomized')</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">true"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">success_rate</span>
+<span class="w">        </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Peanut patch success rate</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">          </span><span class="no">The share of randomized peanut patch subjects whose week 52 challenge met the trial's success: no reaction at</span>
+<span class="w">          </span><span class="no">5,044 mg, or ten times the protein tolerated at baseline. Every randomized subject counts; a missing week 52</span>
+<span class="w">          </span><span class="no">counts as not succeeded. Topline: how many patch subjects met the trial's success, against placebo.</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ratio</span>
+<span class="w">        </span><span class="nt">numerator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subjects_succeeded</span>
+<span class="w">        </span><span class="nt">denominator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subjects_randomized_peanut</span>
+</code></pre></div>
+<p>Each other metric of the design's 1.4 is written the same way: a simple metric (count_distinct, sum, median, average) with its filter on a dimension, or a ratio over two published counts; its description carries the definition, the topline of 4.5, its exclusions and its pairing. Each dimension's YAML declares its entity as primary and its columns as categorical dimensions with labels. later_withdrawal_rate's numerator filters on the end status Withdrawn and the exit study day past the trial's end visit day, written per trial in the filter (G-7).</p>
+<p><strong>Step 12. The saved queries.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># models/marts/conformed_dm/saved_queries.yml (D-12; exemplar: the reference architecture's models/mart/semantic_revenue_fact.yml, saved_queries)</span>
+<span class="nt">saved_queries</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">q13_patch_success</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">"Did</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">peanut</span><span class="nv"> </span><span class="s">patch</span><span class="nv"> </span><span class="s">work?</span><span class="nv"> </span><span class="s">The</span><span class="nv"> </span><span class="s">trial's</span><span class="nv"> </span><span class="s">success</span><span class="nv"> </span><span class="s">by</span><span class="nv"> </span><span class="s">arm,</span><span class="nv"> </span><span class="s">week</span><span class="nv"> </span><span class="s">52</span><span class="nv"> </span><span class="s">against</span><span class="nv"> </span><span class="s">baseline</span><span class="nv"> </span><span class="s">(design</span><span class="nv"> </span><span class="s">Q-13)."</span>
+<span class="w">    </span><span class="nt">query_params</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">metrics</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">success_rate</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">subjects_succeeded</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">subjects_randomized</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">group_by</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"Dimension('arm__arm_name')"</span>
+<span class="w">      </span><span class="nt">where</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">Dimension('trial__trial_code')</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">'SDY1520'"</span>
+</code></pre></div>
+<p>The other twenty-three, one per question of the design's 1.2, each named as its probe (q01_disposition and so on) with the metrics and groupings the design's answer names (G-8).</p>
+<p><strong>Step 13. Carried from task 2348.</strong> Commit the change to profiling/immport/we2348/30_render_post_implementation.py; re-render the post-implementation guide k129ki952 with its QA certification reference, k129ki954, certified 2026-12-06.</p>
+<p><strong>Step 14. The Semantic Layer's read.</strong> setup/runbooks/we-2353/01_semantic_layer_read.sql, run as the loader after the first build in each environment:</p>
+<div class="highlight"><pre><span></span><code><span class="k">GRANT</span><span class="w"> </span><span class="k">USAGE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">.</span><span class="n">CONFORMED_DM</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">DATABP_SL_RL</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="n">TABLES</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">.</span><span class="n">CONFORMED_DM</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">DATABP_SL_RL</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">FUTURE</span><span class="w"> </span><span class="n">TABLES</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">.</span><span class="n">CONFORMED_DM</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">DATABP_SL_RL</span><span class="p">;</span>
+</code></pre></div>
+<p>Each step states the exact file, object, pattern citation, design or profiling citation, literal first-pass code, expected movement, and any required target rebuild.</p>
+<h2>6. Tests</h2>
+<h3>Existing-test dispositions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Layer</th>
+<th>Disposition: keep, rewrite, or delete</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every existing test</td>
+<td>1 to 6</td>
+<td>keep</td>
+<td>Nothing upstream changes</td>
+</tr>
+</tbody>
+</table></div>
+<h3>New and changed tests</h3>
+<p>Written as groups (k12ki27, code in documents), each with its count, pattern and one example.</p>
+<p><strong>Layer 3, 61 unit tests (52 of the plan's version 1; P7b, P28b, P53 to P59 added, G-9, G-13, G-14)</strong> (k2ki83; exemplar models/integration/_unit_tests/*.yml in clinical-udm), in models/marts/conformed_dm/_unit_tests/, one per path P1 to P52 of the test plan, given rows mocked per input, severity error, each run red before its logic and green after (k23ki224). Example:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">unit_tests</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ut_subject_trial_verdict_p05_tenfold</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">"P5:</span><span class="nv"> </span><span class="s">a</span><span class="nv"> </span><span class="s">reaction</span><span class="nv"> </span><span class="s">at</span><span class="nv"> </span><span class="s">week</span><span class="nv"> </span><span class="s">52</span><span class="nv"> </span><span class="s">with</span><span class="nv"> </span><span class="s">ten</span><span class="nv"> </span><span class="s">times</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">baseline</span><span class="nv"> </span><span class="s">protein</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">Succeeded</span><span class="nv"> </span><span class="s">tenfold</span><span class="nv"> </span><span class="s">(D-21)."</span>
+<span class="w">    </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subject_trial_metric</span>
+<span class="w">    </span><span class="nt">given</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ref('subject_trial_metric_spine')</span>
+<span class="w">        </span><span class="nt">rows</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">participation_id</span><span class="p">:</span><span class="w"> </span><span class="s">'p1'</span><span class="p p-Indicator">,</span><span class="nt"> trial_code</span><span class="p">:</span><span class="w"> </span><span class="s">'SDY1520'</span><span class="p p-Indicator">,</span><span class="nt"> arm_code</span><span class="p">:</span><span class="w"> </span><span class="s">'ARM4961'</span><span class="p p-Indicator">,</span><span class="nt"> trial_id</span><span class="p">:</span><span class="w"> </span><span class="s">'t1'</span><span class="p p-Indicator">,</span><span class="nt"> exit_study_day</span><span class="p">:</span><span class="w"> </span><span class="nv">795</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ref('subject_test_change_metric')</span>
+<span class="w">        </span><span class="nt">rows</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">participation_id</span><span class="p">:</span><span class="w"> </span><span class="s">'p1'</span><span class="p p-Indicator">,</span><span class="nt"> measure_code</span><span class="p">:</span><span class="w"> </span><span class="s">'PEANUT_PROTEIN_TOLERATED'</span><span class="p p-Indicator">,</span><span class="nt"> baseline_value</span><span class="p">:</span><span class="w"> </span><span class="nv">14</span><span class="p p-Indicator">,</span><span class="nt"> end_value</span><span class="p">:</span><span class="w"> </span><span class="nv">144</span><span class="p p-Indicator">,</span><span class="nt"> dose_steps_gained</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ref('outcome_finding_metric')</span>
+<span class="w">        </span><span class="nt">rows</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
+<span class="w">    </span><span class="nt">expect</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">rows</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">participation_id</span><span class="p">:</span><span class="w"> </span><span class="s">'p1'</span><span class="p p-Indicator">,</span><span class="nt"> challenge_verdict_id</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">md5('SUCCEEDED_TENFOLD')</span><span class="nv"> </span><span class="s">}}"</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<p><strong>Layer 1, 18 groups</strong>: uq_, nn_ on each table's key; fk_ on every key to its dimension; av_ on verdict, band, direction and stage codes; severity warn.</p>
+<p><strong>Layer 2, 4 bound groups</strong> (dbt_expectations): dose_steps_gained between -9 and 9; fold_change above 0; pair_score in (0, 0.5, 1); is_expected and is_present in (0, 1); severity warn.</p>
+<p><strong>Layer 4, 4 assertions</strong> (k2ki1) in tests/marts/: one subject_trial_metric row per subject role; finding rows equal integration's items; change rows equal randomized participations times their trial's tests with an END visit; pairs equal reactors times non-reactors per test. Severity warn.</p>
+<p><strong>Layer 6, 3 reconciliations</strong> (k2ki84; exemplar models/detectors/detector_sql_jen_immport_healthcare_delivery_count.sql): success counts by arm against the landing's challenge table; IgG4 and CXCL13 fold medians and end-visit completeness against the landing; Ara h 2 IgE's power against an independent count of concordant pairs on the landing.</p>
+<p><strong>Layer 7, 57 accuracy tests</strong> (k2ki96; exemplar the reference architecture's tests/semantic/l7_collected_applied_to_deals_verification.sql), one per metric, frozen compiled SQL against a derivation from the definition, written on QA after the merge (G-6); the 24 saved queries run live there.</p>
+<h2>7. Build sequence and verification</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Literal command</th>
+<th>Expected result</th>
+<th>Baseline reconciliation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>dbt seed --select seed_challenge_dose_step seed_visit_schedule</code></td>
+<td>10 and 8 rows</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>dbt test --select "test_type:unit,path:models/marts"</code> before each logic step</td>
+<td>each new path red, then green</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>deploy/full_build.sh</code></td>
+<td>every step green; tests pass with no warning</td>
+<td>verify_build: the twenty CONFORMED_DM tables join the baselined set (G-14), 76 tables, each existing table unchanged</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>setup/runbooks/we-2353/01_semantic_layer_read.sql</code> as the loader, in dev for checking</td>
+<td>grants listed</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Verification queries</h3>
+<p>Run against the dev build: count per table against the design's populations (138 participations, 296 segment stays, 2,140 findings, 854 changes, 7,425 pairs, read as dated samples); success by arm 12, 11 and 3 of 25; Ara h 2 IgE's power 0.941; the Layer 4 assertions and Layer 6 reconciliations pass.</p>
+<h2>8. Decisions recorded in this guide</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Weed-level choice</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G-1</td>
+<td>The change table states the challenge in mg, the ladder's unit; findings keep grams as sent</td>
+<td>The ladder and the instance model read in mg</td>
+</tr>
+<tr>
+<td>G-2</td>
+<td>seed_visit_schedule's test-specific rows win over the trial's * row; egg and milk IgE have no END visit, so they enter no change row and feed only findings and pairs</td>
+<td>R-10: 85 at baseline, 1 at week 52; a completeness of 1 in 72 would misreport a test never planned</td>
+</tr>
+<tr>
+<td>G-3</td>
+<td>test_dim carries a derived test, stimulated saliva flow in mL per minute, volume over collection minutes</td>
+<td>The instance model's saliva row; design D-19's measured quantity</td>
+</tr>
+<tr>
+<td>G-4</td>
+<td>Improvement direction: higher is better for protein tolerated, every IgG4 and saliva flow; lower for every IgE and CXCL13</td>
+<td>The treatments' aim in the outcomes design (Q-15)</td>
+</tr>
+<tr>
+<td>G-5</td>
+<td>RULED by Ray 2026-12-06 12:09 ET (1a), a recorded deviation from the design, which does not name this model: an ephemeral subject_trial_metric_spine carries the participation's keys to all four tables, so subject_trial_metric can read the change table for its verdicts without a cycle</td>
+<td>dbt forbids cycles; one spine, one derivation site</td>
+</tr>
+<tr>
+<td>G-6</td>
+<td>Layer 7's accuracy tests are written on QA after the merge, their route 1 frozen from dbt platform's compile, in a second pull request</td>
+<td>The POC exception, 2026-12-06 10:37 ET: the Semantic Layer exists only there</td>
+</tr>
+<tr>
+<td>G-7</td>
+<td>later_withdrawal_rate's filter names each trial's end visit day</td>
+<td>The design's population for Q-18, two trials</td>
+</tr>
+<tr>
+<td>G-8</td>
+<td>The saved queries keep the design's probe names, q01 to q25, not the battery prefix l7_ of k2ki96</td>
+<td>D-12 names them; they are the consumer questions Sisu reads</td>
+</tr>
+<tr>
+<td>G-9</td>
+<td>Found in the build, accepted by Ray 2026-12-06 12:40 ET (2y): an end result below detection, sent as -0.01, gives no fold or percent change; path P28b</td>
+<td>Layer 2's bound caught negative folds on six Ara h results in the dev build</td>
+</tr>
+<tr>
+<td>G-10</td>
+<td>Found in the build, accepted (2y): metrics beyond the design's 45, the denominators of three rates and the success and benefit rates by baseline band on the change table, with q16b</td>
+<td>A rate by band needs its count and denominator at the change grain (Q-16, Q-20, Q-21)</td>
+</tr>
+<tr>
+<td>G-11</td>
+<td>Found in the build, accepted (2y): the change table carries no verdict keys; its band metrics reach the verdicts through the participation (MetricFlow's entity path)</td>
+<td>Stamping verdicts on change rows would split the verdict logic in two; the validator passes the join</td>
+</tr>
+<tr>
+<td>G-12</td>
+<td>Found in the build, accepted (2y): day_dim's spine starts 2010-01-01, not the reference's 2020-01-01</td>
+<td>SDY823's as-of date is 2018-09-21</td>
+</tr>
+<tr>
+<td>G-13</td>
+<td>Ray 2026-12-06 12:40 ET (1y): Q-19's reaction rate by baseline band. subject_trial_metric carries the baseline challenge result; a result at its test's baseline visit carries its band among every subject tested there; reaction_rate_by_band and q19b; paths P53 to P55</td>
+<td>The change table holds randomized subjects only, all of whom reacted; the screening failures are the non-reactors</td>
+</tr>
+<tr>
+<td>G-14</td>
+<td>The code review's fixes (k130ki960, F-1 to F-6; Ray, 2026-12-06 13:11 ET, 1y): Layer 1 on every key of the finer tables; test_dim reads the unit and the outcome type through their read markers; the unit tests proven by mutation (profiling/immport/we2353/01_unit_test_mutations.py), with P7b and P56 to P59 added and P37, P47 sharpened; the finding's value compared on the data in Layer 4; the twenty mart tables in macros/verification/baseline_tables.sql with their first-load expectations</td>
+<td>The code review standard (k12ki19); the baseline capture standard (k12ki34)</td>
+</tr>
+<tr>
+<td>G-15</td>
+<td>As built, beyond the first-pass text: each seed carries the LOAD_TS_UTC column every seed of the project carries; selectors.yml also gains mart_modified and the mart step of pipeline, as the reference architecture's; test_dim keeps offering_code, measure_code and trial_code, and segment_dim segment_code, which the metric tables join on; 17 tests in test_dim, the saliva flow among them</td>
+<td>The seed pattern (k14ki900); the reference architecture's selectors.yml</td>
+</tr>
+</tbody>
+</table></div>
+<p>No shared macro changes; selectors.yml and full_build.sh gain an entry each, read by the build alone.</p>
+<h2>9. Rollback</h2>
+<p>Additive: drop CONFORMED_DM and the two seeds' tables, and revert the branch; in QA, the rollback clone taken before the build.</p>
+<h2>10. What this guide does not cover</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Exclusion</th>
+<th>Canonical home</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Hex app, Sisu, the site</td>
+<td>Task 2347's later pieces</td>
+</tr>
+<tr>
+<td>The reference architecture's latest-spec exemplar</td>
+<td>After Monday, Ray's 1b</td>
+</tr>
+<tr>
+<td>QA's cycle</td>
+<td>The QA certification, from k2ki168, before the pull request</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-06 17:05Z by Claude, for v1.</p>
+<p><strong>Standards read for this guide (UTC, 2026-12-06)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Item</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Implementation Guide template</td>
+<td>k12ki176</td>
+<td>16:57Z</td>
+</tr>
+<tr>
+<td>Branch Delivery Documents, the guide's sections, code in documents, exemplars</td>
+<td>k12ki27</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>Read marker; reference data seed</td>
+<td>k14ki901, k14ki900</td>
+<td>listed 17:00Z, applied as in the outcomes branch</td>
+</tr>
+<tr>
+<td>Testing items cited</td>
+<td>k2ki83, k2ki1, k2ki84, k2ki96, k23ki224</td>
+<td>16:33Z to 16:50Z</td>
+</tr>
+<tr>
+<td>Reference architecture exemplars</td>
+<td>day_dim.sql, deal_dim.sql, workshop_attendance_fact.sql, semantic_revenue_fact.yml, tests/semantic</td>
+<td>17:05Z</td>
+</tr>
+<tr>
+<td>DataBP exemplars</td>
+<td>databp-dbt models/marts</td>
+<td>16:20Z and 17:05Z</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Principles, each with its passage</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Passage</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header, Prerequisites, Companions</td>
+<td>Header</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Grounding recap and the implementer preamble verbatim</td>
+<td>Section 1</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Pattern declaration; every citation resolves to code</td>
+<td>Section 1: k14ki900, k14ki901, the named exemplar files; the metric table pattern introduced, its code in steps 6 to 10</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Scope, unchanged, excluded; identity recipes</td>
+<td>Section 2</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Grounded in code with consumers and commands</td>
+<td>Section 3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>Section 4</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Steps per object with file, pattern, exemplar, citation and literal code; first instance in full, others as deltas</td>
+<td>Section 5</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Code in documents: groups with count, pattern, one example</td>
+<td>Section 6</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Build sequence and verification</td>
+<td>Section 7</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Weed-level decisions listed; shared macro or object with over five consumers as its own line</td>
+<td>Section 8: no shared macro changes</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Rollback; not covered</td>
+<td>Sections 9, 10</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>The guide adds no model, column or metric absent from the design</td>
+<td>G-5 adds one ephemeral model</td>
+<td>Met: a deviation Ray ruled, 1a, 2026-12-06 12:09 ET</td>
+</tr>
+<tr>
+<td>Object Naming (k12ki147)</td>
+<td>Every new file named in steps 1 to 14</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried:</strong> D-1 to D-27 of the design; G-1 to G-8 of this guide, agreed 2026-12-06 12:09 ET; G-9 to G-13, found in the build, agreed 12:40 ET; G-14 and G-15, from the code review, 13:11 ET.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

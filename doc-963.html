@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design document · This site · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Design document · This site</h1><p class="lead">The site, the dashboard and Sisu&#x27;s page.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">This site: design document. Built from Pilot, our knowledge base, knowledge 131 item 963, as of 2026-12-07 00:25 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Design Document</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 3 — Design Document</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2307 — Signant POC site — branch <code>claude_ws/we-2307-signant-poc-site</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Profiling: none: the site reads no source data; it reads the saved queries of the dbt Semantic Layer built by task 2353 — related records: the outcome marts design k130ki956 and its test plan k130ki958; the enrollment panel and agent knowledge (knowledge 128); the interview prep k122ki870 (Sisu's name, feel and face); the branding kit k122ki874; Standard: Demo Site Branding k17ki810; Standard: Interpreting results for their audiences k17ki944; the DataBP reference architecture: Morgan's design k111ki817, its implementation guide k111ki818 and test plan k111ki819, the site environments design k111ki824, the site's QA certification k111ki827, the project setup k111ki802 and the build tutorial k111ki463, steps 24 and 25</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v4 — DRAFT</strong> — written 2026-12-07 00:05Z <em>(agreement pending)</em></td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, who decides; Edward Martini of Signant Health, the consumer, in Monday's walkthrough (2026-12-07 10:00 ET); the session that builds the site</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>0. Target ERD</h2>
+<p>NA: the site stores no data. It builds pages from Pilot items, embeds the Hex app and calls Sisu's function; the tables it shows are the outcome marts' (k130ki956, section 0).</p>
+<h2>1. Purpose</h2>
+<p>Ed Martini, Signant's VP of Technology and Head of AI, opens one site in Monday's walkthrough (2026-12-07 10:00 ET) and finds the whole proof of concept there: the dashboard answering the trials' questions, Sisu answering his own, and the business, the platform, the build and each branch document behind them. The site copies the DataBP site's layout and pages in Signant's look, with Signant's data and documents (Ray, 2026-12-06 16:10 ET). It is written for Ray, who decides, and for the session that builds it.</p>
+<h2>2. Consumer questions</h2>
+<h3>2.1 Questions from consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked by</th>
+<th>Asked at</th>
+<th>Origin</th>
+<th>Question in the asker's words</th>
+<th>Goal the answer enables</th>
+<th>Answer</th>
+<th>Decision(s)</th>
+<th>Test probe</th>
+<th>State and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Ray Serrano</td>
+<td>2026-12-06 16:10 ET</td>
+<td>This session</td>
+<td>"follow the same layout as databp, with the same pages, etc." ... "with signant branding and of course the signant data and documents"</td>
+<td>One familiar site holding every part of the proof of concept, built by a pattern already proven</td>
+<td>Eight pages and the branch documents, the reference's layout in Signant's look</td>
+<td>D-1, D-2, D-3</td>
+<td>Probe Q-1, section 8</td>
+<td>Answered in design</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>Ray Serrano</td>
+<td>2026-12-06 14:40 ET</td>
+<td>This session</td>
+<td>"you'll be in charge of the hex and agentic work that consumes the semantic layer"</td>
+<td>Ed reads the trials' answers on a dashboard and asks his own questions in conversation, from one semantic layer</td>
+<td>The home page embeds the Hex app; Ask Sisu calls Sisu's function; both read the outcome marts' 26 saved queries</td>
+<td>D-9, D-10</td>
+<td>Probe Q-2, section 8</td>
+<td>Answered in design</td>
+</tr>
+<tr>
+<td>Q-3</td>
+<td>Ray Serrano</td>
+<td>2026-12-06 15:41 ET</td>
+<td>This session</td>
+<td>"how did we do it for databp, I think the dev site for databp was a claude artifact", then answer 1b: "a dev site in its own repository, as the reference had"</td>
+<td>Every change is seen working before it reaches the site Ed reads</td>
+<td>A dev site and a QA site, each served from its own repository, each calling its own Sisu</td>
+<td>D-4, D-5</td>
+<td>Probe Q-3, section 8</td>
+<td>Answered in design</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 Questions to consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes and clock</th>
+<th>State or answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-1</td>
+<td>Ray Serrano</td>
+<td>Claude, 2026-12-06 16:15 ET</td>
+<td>Which Hex workspace holds the app: the Integrationals workspace, whose Team trial was to end about 2026-12-02, or another</td>
+<td>D-9</td>
+<td>None: the app waits</td>
+<td>The dashboard on the home page</td>
+<td>Answered: a new workspace, Integrationals Signant, under [email address], since the free plan gives no dbt integration (Ray, 2026-12-06 18:25 and 18:32 ET, answer 1a)</td>
+</tr>
+<tr>
+<td>C-2</td>
+<td>Ray Serrano</td>
+<td>Claude, 2026-12-06 16:15 ET</td>
+<td>Who runs ImmPort, before the site names its source on a public page (Treatment outcomes' open list, item 10)</td>
+<td>D-7</td>
+<td>The pages name ImmPort without naming who runs it</td>
+<td>One line on the Business page and in each page's closing line</td>
+<td>Open</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 Questions to source owners</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes and clock</th>
+<th>State or answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>None: the site reads no source system</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Concept</h2>
+<p>The site is a set of static pages served by GitHub Pages. Four are written by hand: the home page, the Business, the Platform and Ask Sisu. The rest are built by a script from Pilot items: the build log, next steps, the dbt guide, the Documents page and one page per branch document. The home page embeds the Hex app, a dashboard of four tabs that Hex's own agent builds over the saved queries of the dbt Semantic Layer. Ask Sisu sends a reader's question to Sisu's function, which answers from the same saved queries. Every page, tab and answer speaks plain words: no code, SQL or database detail reaches a reader; those live in the repositories. A change is built and checked on the dev site first, then reaches the QA site, the one Ed reads, through a pull request Ray merges.</p>
+<h2>4. Data reality</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Measured fact</th>
+<th>Design consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference site, Integrationals/databp-demo at 1b8c951, read 2026-12-06 21:11Z</td>
+<td>Four hand-written pages (index, business, openflow, ask), four built from Pilot items (build log, documents, next steps, dbt implementation) and one page per branch document; tools: build.py, check.sh, publish.sh, brand.css, header, footer, the agent's face, environments.json, two unit test files</td>
+<td>Copied as the site's frame; only the look, the words, the items and the addresses change (D-1, D-2)</td>
+</tr>
+<tr>
+<td>The reference's builder, read the same time</td>
+<td>Reads Pilot copies kept outside the repository, masks private details before publishing, and takes the environment as its one parameter, refusing to build without one</td>
+<td>Kept (D-6)</td>
+</tr>
+<tr>
+<td>Integrationals/signant-poc, read 2026-12-06 21:08Z</td>
+<td>Public; main and qa at f26c64a, the README; the branch cut; the ruleset "protect qa and main" active; the machine user with write</td>
+<td>The site's source repository (D-3)</td>
+</tr>
+<tr>
+<td>The outcome marts on qa, read 2026-12-06 21:13Z</td>
+<td>26 saved queries, q01_disposition to q25_completeness with q16b and q19b, q04 withdrawn</td>
+<td>The Hex app's cells and Sisu's answers read these (D-9, D-10)</td>
+</tr>
+<tr>
+<td>The connection Snowflake Signant, tested 2026-12-06 23:45Z and 23:46Z through the Hex command line</td>
+<td>Randomized subjects by trial: 75 and 52; q13_patch_success by name: 12, 11 and 3 of 25</td>
+<td>Both query forms of D-9 work in Hex; the figures match the outcome marts' answers</td>
+</tr>
+<tr>
+<td>dbt platform, from task 2353's comment of 2026-12-06 15:37Z</td>
+<td>Serraneo's dbt platform, project Clinical UDM POC, environment Production on branch qa, building CLINICAL_UDM_QA</td>
+<td>The Semantic Layer the site's two consumers read</td>
+</tr>
+<tr>
+<td>The branding kit, k122ki874, read 2026-11-25</td>
+<td>Mint #B6F9F6, near-black #1A1A1A, cyan #23B8D6; Figtree Bold headings, Source Sans Pro body, Roboto buttons; pill buttons, white cards</td>
+<td>The site's look (D-1)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Decisions</h2>
+<p>Decision ids are D-1, D-2, D-3, numbered in order within the document.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Rationale</th>
+<th>Supporting evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1</td>
+<td>The site copies the reference site's frame, pages and tools, in Signant's look from the branding kit (k122ki874) under Standard: Demo Site Branding (k17ki810): no Signant logo or wordmark, the builder named, every page closing with a line that it is not Signant's site and that its data is public, de-identified trial data</td>
+<td>One proven pattern; the audience's own look</td>
+<td>Ray, 2026-12-06 16:10 ET; the reference read at 1b8c951</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>The pages, in the header's order: Home, with the dashboard; The Business, clinical trials and Signant, from the interview prep (k122ki870) and the Clinical Trial Map; The Platform, from ImmPort's landed trials through the Clinical UDM to the Semantic Layer; Ask Sisu; Build Log; Documents; Next Steps; and the dbt guide, opened from the Build Log and Documents</td>
+<td>The reference's pages, each given its Signant subject</td>
+<td>Ray, 2026-12-06 16:10 ET</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>Three public repositories: Integrationals/signant-poc, the source, with qa and main; Integrationals/signant-poc-dev and Integrationals/signant-poc-qa, the served pages, each with its CNAME file and an empty .nojekyll, at dev.signant-poc.integrationals.com and qa.signant-poc.integrationals.com</td>
+<td>Each environment needs an address of its own so Sisu's function can tell its pages apart</td>
+<td>Ray, 2026-12-06 15:23 and 15:45 ET, answers 2a and 1a; the reference's site environments design (k111ki824, D-2)</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td>Two environments, dev and QA; no production site. tools/environments.json holds each environment's Sisu address; the builder and the publisher take the environment and refuse to run without one</td>
+<td>The QA site is the one Ed reads</td>
+<td>Ray, 2026-12-06 15:23 and 15:41 ET; k111ki824, D-4, D-5</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>Dev runs every act QA runs, first: publish to signant-poc-dev, the checks against the served dev pages, dev's Sisu called from the dev site, all before any pull request into qa</td>
+<td>Standard: One qa Pull Request per Branch (k12ki564), points 2 and 3</td>
+<td>Ray, 2026-12-06 15:43 ET, answer 1b; k111ki824, D-9</td>
+</tr>
+<tr>
+<td>D-6</td>
+<td>The generated pages are built from Pilot items read through the Pilot connector into a folder outside the repository; no Pilot text is committed; private details are masked before publishing: the Snowflake locator, the dbt host, mail addresses, ids, the Hex app's address</td>
+<td>Pilot holds the original; a public page shows no private detail</td>
+<td>The reference's build.py and its masks</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>The Documents page lists, by effort and in delivery order, every agreed document of the integration layer (knowledge 121), treatment outcomes (knowledge 129) and the outcome marts (knowledge 130), and this branch's own, without the two first-batch trial profiles</td>
+<td>Each branch document behind the proof, readable by Ed; the two profiles run to about 900,000 characters each</td>
+<td>Ray, 2026-12-06 16:12 ET, answer 2b</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>Three new items of this knowledge feed the generated pages: the build log, next steps and the dbt guide, each written from the work's records</td>
+<td>The reference built the same pages from items of its own</td>
+<td>Ray, 2026-12-06 16:12 ET, answer 1a</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>The Hex app: a Hex project in the workspace Integrationals Signant, on the connection Snowflake Signant (CLINICAL_UDM_QA, SIGNANT_WH, role DATABP_SL_RL, dbt's Semantic Layer switched on for Production, environment [id]). Its SQL cells, written and checked by Claude, read the Semantic Layer two ways: saved queries by name, and fixed wide queries carrying many dimensions; the app's pickers filter the returned results and never change a query. The app built by Hex's own agent from one scoped prompt through the Hex command line (token "Hex Signant Token"), framed 960 by 1400 pixels; published and shared publicly by Ray; embedded on the home page with the wrapper at full width</td>
+<td>The reference's route, proven: DataBP Reconciliation queries the Semantic Layer once and filters the results with its Month picker, Hex's documented pattern, since inputs cannot reach a Semantic Layer query; Hex's agent is the specialist for the app</td>
+<td>k111ki463, steps 24 and 25; k111ki802, Hex; Hextor's reading of DataBP Reconciliation and of Hex's documentation (thread 01a24d64, 2026-12-06 17:10 ET); Ray, 2026-12-06 17:11 ET, answers 1y and 3y; the connection test of section 4</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>One app of four tabs, in order of importance: Did it work? (q13_patch_success, q14_saliva_change, q15_body_reaction, q16_response_and_benefit, q16b_success_by_igg4_band, q22_response_against_benefit); Running the trial (q01 to q11, q25_completeness); Who responds? (q17_full_dose to q21_sjogrens_responders, q23_test_power, q24_antibody_change); Explore, where a reader cuts the trials by any dimension through pickers over the wide queries</td>
+<td>The verdict first; the deep slicing over the many dimensions the outcome marts added, in a tab of its own</td>
+<td>Ray, 2026-12-06 16:58 ET, answer 1a (one app, tabs in importance order); Ray, 2026-12-06 17:11 ET, answer 2y (the Explore tab)</td>
+</tr>
+<tr>
+<td>D-13</td>
+<td>Every consumer surface speaks plain words: no code, SQL, saved query name or database detail on a page, a tab or an answer. The data's names become the everyday names of Standard: Interpreting results for their audiences (k17ki944), each defined where it first appears: the stronger and lighter peanut patch, the dummy, the tolerance antibody, the calming shot, the gathering signal. No surface says positive or negative for a test result; each becomes its plain meaning, such as "Allergic reaction"</td>
+<td>Hiding the database and the SQL is the semantic layer's purpose; they live in the repositories, where Ed is invited</td>
+<td>Ray, 2026-12-06 16:41 and 16:42 ET; k17ki944</td>
+</tr>
+<tr>
+<td>D-14</td>
+<td>Every tab opens on its finding in plain words, and every figure on it opens down to its detail. The tab's pickers, among them who is counted, site, arm and body response, filter wide person-level queries read once through the Semantic Layer; a click on a bar opens the people behind it, each by person code with arm, site and results (the data holds no names); the figures recompute from the filtered rows. With no picker set, every figure equals its saved query, which stays as the check</td>
+<td>A static app is a picture: the reader must be able to ask the next question on the governed numbers, which is what the walkthrough shows Ed</td>
+<td>Ray, 2026-12-06 19:22 to 19:23 ET; the person-level queries read 2026-12-07 00:25Z reproduce the saved queries: success 12, 11 and 3 of 25; tolerance antibody 10.97, 7.57 and 1.27 times; gathering signal 0.45 and 1.03 times; saliva improved 17 of 28 and 9 of 17</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>Ask Sisu is the reference's Ask page with Sisu's persona and look from the interview prep (k122ki870): the face and its states, with no evidence chips under an answer; it calls Sisu's function for its environment. Sisu's function and code belong to the semantic session; this site supplies the two addresses its function must answer</td>
+<td>One task carries the site and Hex; Sisu's code stays apart, as Morgan's did; the reference's chips under each answer were noise</td>
+<td>Ray, 2026-12-06 15:38 ET; Ray, 2026-12-06 18:57 ET, answer 2y</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>tools/check.sh runs against the pages where they are served, through Playwright, never as file pages</td>
+<td>From a file page the agent refuses the call</td>
+<td>k111ki824, D-6</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Domain specification</h2>
+<h3>6.1 source-to-target map</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Source table</th>
+<th>Source column</th>
+<th>UDM table</th>
+<th>UDM column</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>NA: the site maps no source column; it reads saved queries and Pilot items (D-6, D-9, D-10)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Completion check: every profiling Integrate row has a destination; every Defer and Reject is named as absent; every written target column traces to a source column or stated derivation.</p>
+<h3>6.2 Dictionary</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Business meaning</th>
+<th>source-to-target mapping</th>
+<th>Mapping state</th>
+<th>Decision</th>
+<th>Verified example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Environment</td>
+<td>Dev or QA: a site address of its own, its served pages in their own repository, and its own Sisu</td>
+<td>None</td>
+<td>PROPOSED; verified when the dev site is published</td>
+<td>D-3, D-4</td>
+<td>In the reference: dev.databp.integrationals.com, served from databp-demo-dev, calling dev's Morgan (k111ki827, read 2026-12-06 about 20:41Z)</td>
+</tr>
+<tr>
+<td>Generated page</td>
+<td>A page the builder writes from a Pilot item, masked, never edited by hand</td>
+<td>None</td>
+<td>PROPOSED; verified when the first page is built</td>
+<td>D-6, D-8</td>
+<td>In the reference: build-log.html, built from k111ki820 by tools/build.py (databp-demo at 1b8c951, read 2026-12-06 21:11Z)</td>
+</tr>
+<tr>
+<td>Saved query</td>
+<td>A question of the outcome marts' design, answered by name through the Semantic Layer</td>
+<td>None</td>
+<td>Not mapped</td>
+<td>D-9, D-10</td>
+<td>q13_patch_success on qa</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.3 Domain content</h3>
+<p>How a change moves: 1. it is written into its Pilot item first, when it is words; 2. the builder builds the branch with the environment dev and the publisher copies the pages to signant-poc-dev; the checks run against dev.signant-poc.integrationals.com, and dev's Sisu answers on Ask Sisu; 3. the pull request into qa, written from Template: Pull Request (k12ki334), merged by Ray; 4. the qa branch is built with the environment qa and published to signant-poc-qa, keeping its CNAME file and .nojekyll; the checks run against the QA address, and Ray reads the change there. The Hex app is not built by the site: a new publish of the app shows on both sites with no page change, since the embed points at the app's latest published version (k111ki463, step 25).</p>
+<h3>6.4 Instance models</h3>
+<p>NA: the site holds no rows.</p>
+<h3>6.5 Worked examples</h3>
+<p>Rosa asks for a new sentence on the Business page. Tom, the builder, writes it into the page on his branch, builds the site for dev and publishes it to the dev site, where Rosa reads it and asks the dev agent a question. Tom opens a pull request; Rosa merges it; Tom builds the site for QA and publishes it to the QA site. Lee, the reader, sees the sentence on the QA site the next time he opens it, and never saw it before Rosa had.</p>
+<div class="highlight"><pre><span></span><code>flowchart LR
+  B[Tom's branch] --&gt;|build for dev, publish| D[dev site and dev agent]
+  D --&gt;|Rosa reads, pull request merged| Q[qa branch]
+  Q --&gt;|build for QA, publish| S[QA site and QA agent]
+  S --&gt; L[Lee reads it]
+</code></pre></div>
+<h2>7. Deferred decisions</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Deferred decision</th>
+<th>Reason</th>
+<th>Unblocking condition</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DD-1</td>
+<td>A production site</td>
+<td>Ray: one QA site, no production</td>
+<td>Ed or Signant asks for something beyond the walkthrough</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-2</td>
+<td>Each site's Sisu function deployed</td>
+<td>Built by the semantic session</td>
+<td>Sisu's design, in that session's task</td>
+<td>Ray</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. Testing plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Required proof or artifact</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: built-in dbt tests</td>
+<td>NA</td>
+<td>NA: no dbt model changes</td>
+</tr>
+<tr>
+<td>2: dbt-expectations</td>
+<td>NA</td>
+<td>NA: no dbt model changes</td>
+</tr>
+<tr>
+<td>3: PCM unit tests</td>
+<td>Unit tests of the two environment parameters, as the reference's: the builder writes each environment's Sisu address and refuses none; the publisher publishes to each environment's repository and refuses none</td>
+<td>Applies: both scripts choose by environment, the site's only logic</td>
+</tr>
+<tr>
+<td>4: logic assertions</td>
+<td>A check that Ask Sisu's address and data-env equal the environment built for, and that every page carries the builder's name and the closing line</td>
+<td>Applies: a page built for one environment must never call another's Sisu, and the branding standard's terms hold on every page</td>
+</tr>
+<tr>
+<td>5: detectors</td>
+<td>NA</td>
+<td>NA: no dbt model changes</td>
+</tr>
+<tr>
+<td>6: reconciliation</td>
+<td>NA</td>
+<td>NA: no dbt model changes; the figures' agreement with the saved queries is layer 7's</td>
+</tr>
+<tr>
+<td>7: semantic surface</td>
+<td>Each figure on the Hex app equals the same saved query read through the Semantic Layer; Ask Sisu, asked "Did the peanut patch work?", the outcome marts' question 13 (k130ki956), answers with q13_patch_success's figures in plain words, no query or code shown</td>
+<td>Applies: the dashboard and Sisu are the site's semantic surface</td>
+</tr>
+<tr>
+<td>Full-build guardrails, not a methodology layer</td>
+<td>build.py --check; check.sh on the served pages of each environment; a live read in the browser after every publish and every embed change</td>
+<td>Applies to every change</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Consumer-question probes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Each header entry opened on the dev site, then on the QA site</td>
+<td>Eight pages and the Documents page's entries, every page in Signant's look with the builder named and the closing line</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>The home page read with the app loaded; Ask Sisu asked "Did the peanut patch work?"</td>
+<td>The dashboard's four tabs open in order, their figures equal the saved queries, and the Explore tab's pickers change its figures; Sisu's answer gives q13_patch_success's figures; no page shows code or SQL</td>
+</tr>
+<tr>
+<td>Q-3</td>
+<td>A change published to dev, then merged and published to QA</td>
+<td>Dev shows it first; QA only after the merge</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Checks from the profile</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Check</th>
+<th>Layer</th>
+<th>Planned artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None: no profile</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Handoff boundary</h2>
+<p>The implementation guide decides how: the files copied from the reference and each change to them, the Signant look in brand.css, the pages' words, the builder's items and masks, the two publish targets, the Hex project, its cells and the handoff prompt, and the checks. This design decides what and why. Sisu's function is the semantic session's; the site's guide covers only the page that calls it.</p>
+<h3>Finance workbook and initial UAT</h3>
+<p>For finance reporting branches, state the workbook's consumer, scope, business questions, expected behavior, preliminary-review conditions and final acceptance criteria under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-06 23:55Z by Claude for v3, from the standards read in the steps stamped below; checked again 2026-12-07 00:05Z for v4, whose one change touches no principle row.</p>
+<p><strong>Delta map, v2 to v3</strong> (the disclosed exception for navigation between versions, Standard: Branch Delivery Documents): section 3, the plain-words sentence; 2.2, C-1 answered; section 4, the connection test row; D-9 rewritten; D-12 and D-13 added; section 8, layer 7 and probe Q-2. <strong>v3 to v4:</strong> D-10, the evidence chips removed; D-14 added.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 963 175, run 23:54:40Z): every template section present and filled; 0 placeholders left; 0 sections missing.</p>
+<p><strong>Standards read for v3, 2026-12-06 (UTC, each stamped by the clock in the step that read it)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Item</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Branch Delivery Documents</td>
+<td>k12ki27</td>
+<td>23:53:48Z</td>
+</tr>
+<tr>
+<td>AI Writing Style Guide</td>
+<td>k11ki16</td>
+<td>23:53:51Z</td>
+</tr>
+<tr>
+<td>Interpreting results for their audiences</td>
+<td>k17ki944</td>
+<td>23:53:53Z</td>
+</tr>
+<tr>
+<td>Demo Site Branding</td>
+<td>k17ki810</td>
+<td>23:53:55Z</td>
+</tr>
+<tr>
+<td>Template: Design Document</td>
+<td>k12ki175</td>
+<td>23:53:56Z</td>
+</tr>
+<tr>
+<td>Object Naming</td>
+<td>k12ki147</td>
+<td>23:53:58Z</td>
+</tr>
+<tr>
+<td>Standards read before each delivery act</td>
+<td>k12ki289</td>
+<td>23:54:00Z</td>
+</tr>
+<tr>
+<td>UDM Expansion, the founding method</td>
+<td>k20ki103</td>
+<td>23:54:16Z</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Principles, each with its passage</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle, in the standard's own words</th>
+<th>Passage</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k12ki27: "section 0, the target ERD ... of every table the design creates or changes"</td>
+<td>Section 0: no table created or changed</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td>k12ki27: "Purpose: what this design decides and for whom."</td>
+<td>Section 1</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "Each question carries an id (Q-n), who asked, when, its origin"</td>
+<td>2.1: Q-1 to Q-3, each quoting Ray</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "questions to the consumer, which the branch needs the consumer to decide"</td>
+<td>2.2: C-1 answered with its answer and time; C-2 open with its interim</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "Concept: the business idea in plain terms, before any modeling."</td>
+<td>Section 3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "the profile results that constrain the decisions, cited by result id (P-n)"</td>
+<td>Section 4: no profile exists; each fact carries its read time</td>
+<td>Not applicable, facts dated instead</td>
+</tr>
+<tr>
+<td>k12ki27: "Decisions unsupported by data reality do not appear."</td>
+<td>D-9 and D-12 rest on section 4's saved queries and connection test; D-13 on k17ki944</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "Decisions: numbered, each with its rationale and its supporting evidence."</td>
+<td>Section 5: D-1 to D-14</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "Every data number in any delivery document carries the time it was read."</td>
+<td>Section 4's rows, each with its read time</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "Version and state live in the header's Status cell and nowhere else"</td>
+<td>The header's Status; the delta map above is the standard's disclosed exception</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "Deferred decisions: what was consciously not decided, and what unblocks each."</td>
+<td>Section 7: DD-1, DD-2</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "the seven-layer testing methodology (knowledge 2) walked layer by layer"</td>
+<td>Section 8: layers 3, 4 and 7 apply; probes Q-1 to Q-3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "Handoff boundary: what the implementation guide covers"</td>
+<td>Section 9</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki27: "every citation of a section, row or step inside the document ... is resolved"</td>
+<td>D-1 to D-14, Q-1 to Q-3, C-1, C-2, DD-1, DD-2, sections 4 and 8 each resolve</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k11ki16: "Do not use em dashes anywhere, and do not use the double hyphen as its stand-in"</td>
+<td>The design's own text, checked; the header's dashes are the template's</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k11ki16: "Do not write in fragments unless the fragment is a direct quote from a source."</td>
+<td>v3's new text: section 3, D-9, D-12, D-13, section 4's row, layer 7, probe Q-2</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k17ki944: "Every technical term is defined before it is used"</td>
+<td>D-13: each everyday name defined where it first appears</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k17ki944: "No consumer surface says positive or negative for a result"</td>
+<td>D-13</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k17ki810: "No logo or wordmark"; "The builder named"; "A closing line on every page says the site is not theirs"</td>
+<td>D-1</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>k12ki147: "Binding on every object and file a branch creates"</td>
+<td>The branch creates no Snowflake object; D-9 reuses DataBP's Semantic Layer user and role, whose names rule 7 would not give a Signant identity</td>
+<td>Not applicable, noted</td>
+</tr>
+<tr>
+<td>k20ki103: "Expansion to a new domain is therefore a language derivation first"</td>
+<td>No UDM expansion: the site reads the semantic layer only</td>
+<td>Not applicable</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried, each with its proof:</strong> D-1 to D-3, probe Q-1; D-4 and D-5, probe Q-3 and layer 3; D-6 to D-8, the guardrails' build.py --check; D-9, D-10, D-12, D-13 and D-14, probe Q-2 and layer 7; D-11, the guardrails' check.sh.</p>
+<p>Verdict: compliant; C-2 open, not blocking agreement.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

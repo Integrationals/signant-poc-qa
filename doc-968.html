@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test plan · This site · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Test plan · This site</h1><p class="lead">The site&#x27;s checks.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">This site: test plan. Built from Pilot, our knowledge base, knowledge 131 item 968, as of 2026-12-06 21:29 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Test Plan</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Test Plan</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2307 — Signant POC site — branch <code>claude_ws/we-2307-signant-poc-site</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2307 Design k131ki963, v2 agreed 2026-12-06 16:25 ET — implementation guide: written after this plan's agreement, an item of knowledge 131 — QA standard: K#2 I#167</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1 — AGREED 2026-12-06 (Ray, 16:29 ET, answer 1y)</strong> — written 2026-12-06 21:29Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano as reviewer; the implementer; the QA tester</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Executive summary</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Logic areas</th>
+<th>Brute-force paths</th>
+<th>Unique paths after collapse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tools/build.py, the environment it builds for</td>
+<td>LA-1 environment choice</td>
+<td>5</td>
+<td>4</td>
+</tr>
+<tr>
+<td>tools/publish.sh, the environment it publishes to</td>
+<td>LA-2 environment choice</td>
+<td>5</td>
+<td>4</td>
+</tr>
+<tr>
+<td>tools/check.sh, the page's own Sisu and the branding terms</td>
+<td>LA-3 what every served page must carry</td>
+<td>4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Logic areas</h2>
+<h3>LA-1 Environment choice (tools/build.py)</h3>
+<p>Dimension: the environment named to the builder: dev, qa, prod, none, or another name. Brute force 5. Collapse to 4: prod is not an environment of this site (design D-4), so it takes the path of any other name. Design D-4, D-6.</p>
+<h3>LA-2 Environment choice (tools/publish.sh)</h3>
+<p>Dimension: the environment named to the publisher: dev, qa, prod, none, or another name. Brute force 5. Collapse to 4, as LA-1: prod takes the path of any other name. Design D-3, D-4, D-5.</p>
+<h3>LA-3 What every served page must carry (tools/check.sh)</h3>
+<p>Dimensions: Ask Sisu's address and data-env against the checked environment (its own, or another's); every page's builder line and closing line (present, or missing). Brute force 4, kept whole: each path is its own check. Design D-1, D-10, D-11. These are layer 4 checks, each seen failing once on a page built to fail, not unit tests.</p>
+<p>Each logic area states its dimensions, brute-force count, collapse and reason, then provides this table:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Scenario</th>
+<th>Expected result</th>
+<th>Unit-test name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Builder given dev</td>
+<td>Ask Sisu carries dev's Sisu address and data-env dev</td>
+<td>test_build_dev_writes_dev_address</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Builder given qa</td>
+<td>Ask Sisu carries QA's Sisu address and data-env qa</td>
+<td>test_build_qa_writes_qa_address</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Builder given no environment</td>
+<td>The build stops with a message naming dev and qa, and writes nothing</td>
+<td>test_build_no_environment_refused</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Builder given prod or another name</td>
+<td>The build stops with the same message, and writes nothing</td>
+<td>test_build_unknown_environment_refused</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Publisher given dev</td>
+<td>Its dry run names Integrationals/signant-poc-dev and a dev build</td>
+<td>test_publish_dev_targets_dev</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Publisher given qa</td>
+<td>Its dry run names Integrationals/signant-poc-qa and a qa build</td>
+<td>test_publish_qa_targets_qa</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Publisher given no environment</td>
+<td>It stops before building</td>
+<td>test_publish_no_environment_refused</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Publisher given prod or another name</td>
+<td>It stops before building</td>
+<td>test_publish_unknown_environment_refused</td>
+</tr>
+<tr>
+<td>9</td>
+<td>The served Ask Sisu names the checked environment's Sisu</td>
+<td>The check passes</td>
+<td>check sisu_matches_environment, on a page built for that environment</td>
+</tr>
+<tr>
+<td>10</td>
+<td>The served Ask Sisu names another environment's Sisu</td>
+<td>The check fails</td>
+<td>check sisu_matches_environment, on a page built for another, seen failing</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Every served page carries the builder's line and the closing line</td>
+<td>The check passes</td>
+<td>check branding_terms_on_every_page</td>
+</tr>
+<tr>
+<td>12</td>
+<td>A page without the closing line</td>
+<td>The check fails</td>
+<td>check branding_terms_on_every_page, on a page built without it, seen failing</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.1 Coverage by changed file, all seven layers</h3>
+<p>Every code file the branch changes or adds, from <code>git diff --name-only</code> against its base at a stated clock, one row per file: every layer filled with its named artifacts, or "n/a: reason" (COVERAGE: EVERY FILE, EVERY LAYER, K#2 I#226). The row count equals the diff's; existing tests on a changed file are kept and named beside the new.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+<th>1 Built-ins</th>
+<th>2 Expectations</th>
+<th>3 Unit tests</th>
+<th>4 Logic assertions</th>
+<th>5 Detectors</th>
+<th>6 Reconciliations</th>
+<th>7 Semantic surface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tools/build.py</td>
+<td>New, from the reference's</td>
+<td>n/a: no dbt model</td>
+<td>n/a: no dbt model</td>
+<td>LA-1, tests 1 to 4</td>
+<td>check sisu_matches_environment</td>
+<td>n/a: the site runs no detectors</td>
+<td>n/a: the served pages are compared with their build as a guardrail</td>
+<td>The Documents page's entries and the built pages</td>
+</tr>
+<tr>
+<td>tools/publish.sh</td>
+<td>New, from the reference's</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>LA-2, tests 5 to 8</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: guardrail</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>tools/check.sh</td>
+<td>New, from the reference's</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: a test runner</td>
+<td>LA-3's four checks</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>tools/tests/test_build_environment.py, tools/tests/test_publish_environment.py, tools/tests/<strong>init</strong>.py</td>
+<td>New</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>The tests themselves</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>tools/environments.json</td>
+<td>New: dev's and QA's Sisu addresses</td>
+<td>n/a: a settings file</td>
+<td>n/a</td>
+<td>Read by LA-1's tests</td>
+<td>Read by check sisu_matches_environment</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>tools/brand.css, tools/header.html, tools/footer.html, tools/sisu_face.svg</td>
+<td>New: Signant's look</td>
+<td>n/a: no logic</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>check branding_terms_on_every_page</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>index.html, business.html, platform.html, ask.html</td>
+<td>New: the four hand-written pages</td>
+<td>n/a: no logic</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>LA-3's checks</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>index.html: the Hex app's figures; ask.html: Sisu's answer</td>
+</tr>
+<tr>
+<td>build-log.html, documents.html, next-steps.html, dbt-implementation.html and one doc page per branch document</td>
+<td>New: built from Pilot</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: built from Pilot</td>
+<td>LA-3's checks</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>README.md, .gitignore, .nojekyll</td>
+<td>README existing; the others new</td>
+<td>n/a: repository files</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table></div>
+<p>Planned files, before code, 2026-12-06 21:27Z, against qa at f26c64a; after implementation this table is brought current against git diff --name-only origin/qa...HEAD (k23ki224, step 4).</p>
+<h2>3. Seven-layer proof plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Named artifacts</th>
+<th>Expected result</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Built-ins</td>
+<td>None</td>
+<td>None</td>
+<td>NA: no dbt model or table changes</td>
+</tr>
+<tr>
+<td>2 — Expectations</td>
+<td>None</td>
+<td>None</td>
+<td>NA: no dbt model or table changes</td>
+</tr>
+<tr>
+<td>3 — Unit tests</td>
+<td>The eight tests of LA-1 and LA-2, written before the code and seen failing first</td>
+<td>All pass</td>
+<td>Applies: both scripts choose by environment, the site's only logic</td>
+</tr>
+<tr>
+<td>4 — Logic assertions</td>
+<td>LA-3's checks: sisu_matches_environment, Ask Sisu's data-url and data-env as served equal the checked environment's; branding_terms_on_every_page, every served page carries the builder's line and the closing line</td>
+<td>Each passes on its own environment's pages and is seen failing once on a page built to fail</td>
+<td>Applies: no page may call another environment's Sisu, and the branding standard's terms hold on every page</td>
+</tr>
+<tr>
+<td>5 — Detectors</td>
+<td>None</td>
+<td>None</td>
+<td>NA: the site runs no detectors</td>
+</tr>
+<tr>
+<td>6 — Reconciliations</td>
+<td>None</td>
+<td>None</td>
+<td>NA: no dbt model changes (design section 8); the served pages against their build are a guardrail, 3.1</td>
+</tr>
+<tr>
+<td>7 — Semantic surface</td>
+<td>The Hex app's figures: for each card, the figure the app shows equals the same saved query run through the Semantic Layer from the Hex project's cell, at the same moment; Sisu: asked "Did the peanut patch work?" on the dev site and on the QA site, it answers from q13_patch_success, with that query shown under the answer, from its own environment's function</td>
+<td>Every figure equal; each answer from its own function</td>
+<td>Applies: the dashboard and Sisu are the site's semantic surface; the site defines no metric, so the methodology's per-metric battery belongs to the outcome marts (k130ki958)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.1 Full-build guardrails</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifacts</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>python3 tools/build.py --check; tools/publish.sh --env dev, then sh tools/check.sh on https://dev.signant-poc.integrationals.com, every page rendered through Playwright; every page served on the dev site equal to the dev build, byte for byte; the same on the QA site after the merge; the last dev run on a clean checkout of the exact commit the pull request carries; a live read in the browser after every publish and every embed change</td>
+<td>Every page matches its build; every check passes; the live read shows the dashboard and Sisu answering</td>
+</tr>
+<tr>
+<td>The structure comparison: each committed DDL file, one per data model the branch maintains, compared with the structure the build left in that environment, after every build in dev, QA and production (Ray, 2026-11-01)</td>
+<td>Identical, keys and descriptions included; a difference fails the cycle</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Consumer-question probes</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Each header entry opened on the dev site, then on the QA site</td>
+<td>Eight pages and the Documents page's entries, every page in Signant's look with the builder named and the closing line</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>The home page read with the Hex app loaded; Ask Sisu asked "Did the peanut patch work?"</td>
+<td>Every figure equals its saved query; Sisu's answer cites q13_patch_success</td>
+</tr>
+<tr>
+<td>Q-3</td>
+<td>A change published to dev, then merged and published to QA</td>
+<td>Dev shows it first; QA only after the merge</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.1 Finance workbook and initial UAT proofs</h3>
+<p>For finance reporting branches, name row/key/value parity checks against the shared report query, totals at the declared grain, Excel types/date/rounding checks and refresh preservation of consumer observations. State consumer-review cases, dispositions and acceptance evidence for the exact workbook revision under K#12 I#27. Technical verification does not imply consumer acceptance. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>5. QA on production-shaped data</h2>
+<h3>5.1 Added and changed tests on QA data</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every test of section 3 and check.sh against the QA site, after the merge into qa and the QA publish</td>
+<td>All pass on qa.signant-poc.integrationals.com</td>
+</tr>
+</tbody>
+</table></div>
+<p>The QA cycle, for the QA standard's precondition 5 (k2ki167):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Intended movements</td>
+<td>The QA site's pages replaced by the qa build; nothing else changes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The QA run</td>
+<td>tools/publish.sh --env qa from a clean checkout of qa, then check.sh on the QA address</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Runbook acts</td>
+<td>Pages with its custom domain on signant-poc-qa, by Ray; QA's Sisu function deployed by the semantic session and its address in tools/environments.json</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rollback</td>
+<td>Publish the previous qa commit's build; signant-poc-qa keeps every publish in its history</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Consumer access</td>
+<td>The site is public; the Hex app is published and shared publicly by Ray</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.2 Regression against production</h3>
+<p>NA: no production site exists (design D-4, DD-1). The QA site is compared with the qa build it was published from, page by page, before Ray reads it.</p>
+<h3>5.3 Consumer probes and reconciliations on QA data</h3>
+<p>Q-1 to Q-3 run on the QA site; every page served there equals the qa build.</p>
+<h3>5.4 Layer 7 in the QA collection</h3>
+<p>The Hex app's figures checked against their saved queries as section 3 states, the app reading dbt platform's Production environment over CLINICAL_UDM_QA; Ask Sisu on the QA site answers from QA's Sisu function, seen in that function's own log, before Ray's reading. The protected semantic set: none, since the site defines no metric; the outcome marts' QA certification (k130ki961) owns the metrics.</p>
+<h2>6. Test artifact inventory</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifact classification</th>
+<th>Count</th>
+<th>Sections that make up the count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit tests, layer 3</td>
+<td>8</td>
+<td>2: LA-1 and LA-2</td>
+</tr>
+<tr>
+<td>Logic assertions, layer 4</td>
+<td>4</td>
+<td>2 and 3: LA-3</td>
+</tr>
+<tr>
+<td>Semantic surface, layer 7</td>
+<td>3</td>
+<td>3: the Hex app's figures, Sisu on dev, Sisu on QA</td>
+</tr>
+<tr>
+<td>Consumer probes</td>
+<td>3</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<h2>7. Origin</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test or proof</th>
+<th>Design decision proved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test_build_* (four)</td>
+<td>D-4, D-6</td>
+</tr>
+<tr>
+<td>test_publish_* (four)</td>
+<td>D-3, D-4, D-5</td>
+</tr>
+<tr>
+<td>check sisu_matches_environment</td>
+<td>D-4, D-10, D-11</td>
+</tr>
+<tr>
+<td>check branding_terms_on_every_page</td>
+<td>D-1, D-11</td>
+</tr>
+<tr>
+<td>The Hex app's figures against their saved queries; probe Q-2</td>
+<td>D-9</td>
+</tr>
+<tr>
+<td>Sisu's answer on each environment; probe Q-2</td>
+<td>D-10</td>
+</tr>
+<tr>
+<td>Probe Q-1, every page and the Documents page's entries</td>
+<td>D-1, D-2, D-6, D-7, D-8</td>
+</tr>
+<tr>
+<td>Probe Q-3 and the dev run before the pull request</td>
+<td>D-5</td>
+</tr>
+</tbody>
+</table></div>
+<p>This plan cites the design's decisions and adds none. A test requiring a missing decision returns to the design.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-06 21:28Z by Claude, for v1.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 968 177, 21:28Z): every template section present and filled; 0 placeholders left; 0 sections missing.</p>
+<p><strong>Standards read for this plan, 2026-12-06 (UTC)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Item</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test Plan template</td>
+<td>k12ki177</td>
+<td>21:25:57Z, stamped</td>
+</tr>
+<tr>
+<td>Test-Driven Development for data models</td>
+<td>k23ki224</td>
+<td>21:25:57Z, stamped</td>
+</tr>
+<tr>
+<td>Branch Delivery Documents, the test plan's required sections</td>
+<td>k12ki27</td>
+<td>21:26:21Z, stamped</td>
+</tr>
+<tr>
+<td>The reference's site test plan</td>
+<td>k111ki825</td>
+<td>21:26:05Z, stamped</td>
+</tr>
+<tr>
+<td>The testing methodology, knowledge 2, with every file, every layer (k2ki226), PCM (k2ki83), Layer 7 (k2ki96) and QA (k2ki167)</td>
+<td>knowledge 2</td>
+<td>about 19:40Z, at boarding</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Principles, in the standard's own words, each with its passage</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Passage</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Executive summary: one table, one row per model with business logic, with its logic areas, its brute-force path count and its unique path count after collapse."</td>
+<td>Section 1: three scripts, LA-1 to LA-3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>"Each opens with the dimensions and the brute-force count, states the collapse and its reason, and carries a path table"</td>
+<td>Section 2: LA-1 to LA-3, paths 1 to 12, each with its test or check</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>"Every changed file is assessed across all seven layers, with reasoned non-applicability"</td>
+<td>2.1: planned files, brought current after code</td>
+<td>Met as planned</td>
+</tr>
+<tr>
+<td>"The seven layers of the testing methodology (K#2), walked in order, each with its artifacts named or NA with a one-line reason"</td>
+<td>Section 3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>"layer 7 the semantic battery (one saved query and one two-route verification per metric ...) where the branch ships metrics"</td>
+<td>Section 3, layer 7: the site ships no metric; its figures and Sisu's answer are checked against the saved queries</td>
+<td>Met, no metric shipped</td>
+</tr>
+<tr>
+<td>"The full build's guardrails follow the layers in their own section."</td>
+<td>3.1</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>"one runnable probe per consumer question of the design, cited by Q-n"</td>
+<td>Section 4: Q-1 to Q-3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>"The branch test plan supplies the branch-specific test inventory, expected movements, protected semantic set, consumer probes, runbook acts, operational checks, and rollback."</td>
+<td>Section 5: 5.1's QA cycle, 5.3, 5.4</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>"Test artifact inventory: one table, one row per type, with the count; the counts agree with sections 3 to 6."</td>
+<td>Section 6: 8, 4, 3, 3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>"Origin: the design's decisions each test proves, cited by D-n."</td>
+<td>Section 7: D-1 to D-11, each proved</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>"Layer 3 unit tests are then written and run before the behavior they prove" (k23ki224: "Write and run the relevant unit tests before implementing that behavior.")</td>
+<td>Section 3, layer 3: written before the code and seen failing first</td>
+<td>Met as planned</td>
+</tr>
+<tr>
+<td>"The plan cites the design's ids and adds no decision of its own"</td>
+<td>Sections 2 to 7 cite D-1 to D-11 only</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried:</strong> none of its own; D-1 to D-11 of the design, each proved in section 7.</p>
+<p>Verdict: compliant.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

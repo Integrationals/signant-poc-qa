@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation guide · The Clinical UDM integration layer · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Implementation guide · The Clinical UDM integration layer</h1><p class="lead">Building the integration layer, step by step.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The Clinical UDM integration layer: implementation guide. Built from Pilot, our knowledge base, knowledge 121 item 867, as of 2026-12-04 20:25 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Implementation Guide</h3>
+<p><em>Branch Delivery Document</em>, <strong>Level 4: Implementation Guide</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2297 (project WE-2296, Signant Clinical UDM): Clinical UDM skeleton, branch <code>claude_ws/we-2297-clinical-udm-skeleton</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2297 Design (k121ki865, v1.3 agreed); profiles: the Sjögren's trial (k121ki888) and the peanut patch trial (k121ki889); test plan: WE-2297 Test Plan (k121ki866, v1 agreed)</td>
+</tr>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td>The design and test plan agreed</td>
+</tr>
+<tr>
+<td><strong>Companions</strong></td>
+<td>none</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1.4, AGREED 2026-12-01 17:13 ET (Ray, answer 1y); dev-testing correction 2026-12-04 11:26 ET (Ray, answer 1a): the prep views of the shared logic paragraph; dev-testing correction 2026-12-04 13:55 ET (Ray, answer 1a): step 12, the profile reconciliation of extension 6c; written 2026-12-04T18:59Z</strong>, written 2026-12-01 05:52Z to 22:14Z; design D-15 and D-16 carried in (the trial's start and release dates; no simulated subject dates)</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano (architect and decider); Claude (editor and implementer)</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude, 2026-11-24</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal: Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Purpose and grounding recap</h2>
+<p>This guide implements WE-2297 Design (k121ki865, v1.3 AGREED) and does not relitigate its decisions. It covers exactly the design's handoff boundary (section 9): the table changes, the reference data as seeds, staging and history for the first batch's twelve landed tables, one integrator per target table per trial, and the tests of the agreed test plan (k121ki866). Each step gives its name, its file, the decision it serves, its pattern and one example per pattern in pseudocode; the code is written and tested in dbt against SOURCE_LAND.IMMPORT, never copied from here (k12ki27, code in documents). Names this guide borrows: D-1 to D-14 are the design's decisions, recapped below; P-n are the profiles' checks (the Sjögren's profile k121ki888, the peanut patch profile k121ki889); R6-1 to R6-6 are the test plan's six reconciliation pairs, each comparing a source count with a target count (its section 3.2); G-1 to G-11 are this guide's own choices (section 8).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Design decision</th>
+<th>Settled rule used by the implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1, D-6</td>
+<td>The peanut patch trial's lab site (CF6_LB6_COFAR6.LABSITE) is the subject's enrolling center, read once per subject</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>The Sjögren's trial's center is not known: its arm efforts carry no site role</td>
+</tr>
+<tr>
+<td>D-3, D-4</td>
+<td>First batch only: 23 source columns feeding the enrollment and disposition panel</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>Disposition is a status of the subject's work effort role: completed, withdrawn or screening failed, with the reason as a classification of the status</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>The trial is one WORK_EFFORT per trial, classified clinical trial, a child category of project</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>An arm is planned work in the trial's breakdown; ImmPort's Unknown arm (ARM4964) is a named omission, never an effort</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>Each peanut patch protocol segment is a status of the subject's role; the segment at exit is derived, not loaded</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>One PARTY (person) and one PARTY_ROLE clinical trial subject per subject, keyed by ImmPort's namespace and accession; the trials' own subject keys resolve to it</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>Exactly one WORK_EFFORT_ROLE per subject per trial: on the arm effort, or on the trial effort classified screened, not randomized</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>A status ends when the next starts; the last ends at the end of participation (k14ki40)</td>
+</tr>
+<tr>
+<td>D-13</td>
+<td>WORK_EFFORT_ROLE_STATUS gains FROM_RELATIVE_DAY, THRU_RELATIVE_DAY and RELATIVE_TO_STATUS_ID; FROM_DATE becomes nullable; reference statuses: treatment started (Sjögren's), segment B (randomized) or A (screening failure)</td>
+</tr>
+<tr>
+<td>D-14</td>
+<td>One arm effort per arm per center, identity from natural values only, so efforts, site roles and subject roles load in parallel; a randomized subject with no lab site lands on its arm's effort for a center not known</td>
+</tr>
+<tr>
+<td>D-15</td>
+<td>The panel is dated "as of" each trial's latest ImmPort release; time within a trial is in study days; no subject gets a calendar date</td>
+</tr>
+<tr>
+<td>D-16</td>
+<td>The trial's start and latest release are WORK_EFFORT_STATUS rows of the trial effort, from ImmPort's study table; the breakdown's FROM_DATE is the trial's start</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code in this guide is an illustrative pattern: more than pseudocode, less than shipping code. Do not copy it into the repo; implement it against the branch. Development is done when the output is shown correct against real data, per K#12 I#26.</p>
+<h3>Pattern declaration</h3>
+<ul>
+<li>Patterns instantiated: Source Staging (k14ki37); History Capture (k14ki38); History-fed Integrator (k14ki39); Status entity (k14ki32), with its variation 6, relative time; Transition-log Episode Derivation (k14ki40); Classification (k14ki893); Include-list vocabulary (k14ki33) and Vocabulary Gate (k14ki41) for the trials' coded values.</li>
+<li>Patterns introduced, written to knowledge 14 and approved by Ray 2026-12-01 08:49 ET (k12ki27, code in documents): Target DDL with a delta (k14ki899, step 1); Reference data seed (k14ki900, step 2); Read marker (k14ki901, step 10, G-7).</li>
+</ul>
+<h2>2. Scope</h2>
+<h3>Deliverables</h3>
+<ol>
+<li>The target's DDL in clinical-udm: the reference data model's tables the first batch writes, plus the delta of D-13 and the two classification tables (step 1); version 1.0.1 adds three columns to CONFIG.BUILD_BASELINE for the profile values (step 12).</li>
+<li>A dbt project in clinical-udm, aligned with the reference architecture's layout, with the macros the patterns above call (step 0).</li>
+<li>Seeds for the reference data of design section 6.3, the ruled source codes with the Unknown arm among them, and the build expectations (steps 2, 11); the profile values of extension 6c and the loader's file row counts as rows of CONFIG.BUILD_BASELINE, written by runbook scripts (steps 12, 13; G-12, G-13).</li>
+<li>Sources, twelve staging models and twelve history models, ImmPort's two study tables among them (steps 3 to 5).</li>
+<li>Thirty-three integrators: the two trial status integrators of D-16 (step 6), the 25 ImmPort integrators the test plan names (its section 2.1, built in steps 6 to 10) and six seed integrators for the reference tables (step 2).</li>
+<li>The tests of the test plan: 22 unit tests, 12 logic assertions, 8 detectors, 7 reconciliation detectors and the profile reconciliation of extension 6c (step 12), the tests of the coverage table's gap cells (step 13), the built-ins and expectations (section 6).</li>
+<li>A runbook folder, setup/runbooks/we-2297/, with the build series of section 7.</li>
+</ol>
+<h3>Finance workbook delivery</h3>
+<p>For finance reporting branches, name the repository generation script, shared mart-level report query and parameters, reproducible generation/refresh steps, workbook metadata and sheets, and preservation of consumer observations under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h3>What stays the same</h3>
+<p>SOURCE_LAND and its IMMPORT schema, their loaders and roles (setup/infrastructure/source_land/), and the profiling code (profiling/) are read, never changed. No landed table is altered.</p>
+<h3>Intentionally not done</h3>
+<ul>
+<li>The trial's name and dates, the arm's description and type values, the analysis population flags and the visit plan: second batch (D-4) or later increments (D-3).</li>
+<li>The segment at exit (CF6_WDF_COFAR6.PROTSEG): derived, not loaded (D-9).</li>
+<li>The Sjögren's trial's two named institutions (DD-8).</li>
+<li>Any calendar date for a subject: the sources carry none (D-13); FROM_DATE and THRU_DATE stay empty on these statuses.</li>
+</ul>
+<h3>Identity recipes</h3>
+<p>Codes follow the reference architecture's form, segments joined by <code>|</code>, built by <code>get_business_key_source</code>; each id is <code>generate_surrogate_key</code> over the code and, for roles and statuses, the type code. Every recipe uses natural values only (D-14).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Natural code</th>
+<th>Surrogate-key composition</th>
+<th>Minting location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trial (WORK_EFFORT)</td>
+<td><code>IMMPORT|SDY1520</code></td>
+<td>key(work_effort_code)</td>
+<td>staging of ARM_OR_COHORT, per release</td>
+</tr>
+<tr>
+<td>Arm at a center (WORK_EFFORT)</td>
+<td><code>IMMPORT|ARM4963|DC</code>; center not known: <code>IMMPORT|ARM4963|NOT_KNOWN</code> (G-2)</td>
+<td>key(work_effort_code)</td>
+<td>the arm effort integrator, from arm accession and the subject's lab site</td>
+</tr>
+<tr>
+<td>Breakdown (WORK_EFFORT_ASSOCIATION)</td>
+<td>trial code, arm effort code</td>
+<td>key(from code, to code, 'BREAKDOWN')</td>
+<td>the association integrator</td>
+</tr>
+<tr>
+<td>Subject (PARTY, PERSON)</td>
+<td><code>IMMPORT|SUBJECT|SUB204620</code></td>
+<td>key(party_code)</td>
+<td>staging of SUBJECT; the trial forms rebuild the same code from their ACCESSION or SUB_ORG_ACCESSION (D-10)</td>
+</tr>
+<tr>
+<td>Subject role (PARTY_ROLE)</td>
+<td>party code</td>
+<td>key(party_code, 'CLINICAL_TRIAL_SUBJECT')</td>
+<td>the party role integrator</td>
+</tr>
+<tr>
+<td>Center (PARTY, ORGANIZATION)</td>
+<td><code>SDY1520|SITE|DC</code>, the trial's namespace (D-14)</td>
+<td>key(party_code)</td>
+<td>staging of CF6_LB6_COFAR6</td>
+</tr>
+<tr>
+<td>Site role (PARTY_ROLE)</td>
+<td>center code</td>
+<td>key(party_code, 'CLINICAL_TRIAL_SITE')</td>
+<td>the site role integrator</td>
+</tr>
+<tr>
+<td>Participation (WORK_EFFORT_ROLE)</td>
+<td>effort code, party code</td>
+<td>key(work_effort_code, party_code, role type code)</td>
+<td>each role integrator, computing the effort code itself</td>
+</tr>
+<tr>
+<td>Status (WORK_EFFORT_ROLE_STATUS)</td>
+<td>role's codes, status type code</td>
+<td>key(work_effort_code, party_code, role type code, status type code)</td>
+<td>each status integrator</td>
+</tr>
+<tr>
+<td>Reference pointer (RELATIVE_TO_STATUS_ID)</td>
+<td>the same recipe with the reference status type</td>
+<td>computed, never looked up</td>
+<td>each status integrator</td>
+</tr>
+<tr>
+<td>Category (CATEGORY)</td>
+<td>category code, category type code</td>
+<td>key(category code, category type code) (k14ki893, convention 2)</td>
+<td>the category seed integrator</td>
+</tr>
+<tr>
+<td>Classifications</td>
+<td>the classified row's id, category id</td>
+<td>key(classified id, category id)</td>
+<td>each classification integrator</td>
+</tr>
+<tr>
+<td>Source system (SOURCE_SYSTEM)</td>
+<td><code>IMMPORT</code> for every row from the landed tables, the trials' own forms included, since they land through ImmPort's releases; <code>INT</code> for seeded reference data</td>
+<td>key(source system code)</td>
+<td>the source system seed integrator</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Grounded in code and complete consumer set</h2>
+<p>Every edit below names a file and object read from the stated branch. The branch adds every dbt object it touches: at f533187 it holds 27 files under profiling/ and setup/, none of them a model, macro, seed, test or dbt_project.yml, so no consumer of any touched object exists yet.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Touched object</th>
+<th>Exact file</th>
+<th>Consumers found</th>
+<th>Verification command and clock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The dbt project and its macros</td>
+<td>dbt_project.yml, packages.yml, macros/ (new)</td>
+<td>None: no dbt object on the branch</td>
+<td><code>git ls-tree -r --name-only f533187 \| grep -cE '^(models\|macros\|seeds\|tests\|dbt_project.yml)'</code> returned 0, 2026-12-01 05:53Z</td>
+</tr>
+<tr>
+<td>The target tables and the D-13 delta</td>
+<td>setup/infrastructure/ (new DDL files)</td>
+<td>None: no model reads them yet</td>
+<td>the same command, same clock</td>
+</tr>
+<tr>
+<td>Landed tables, read only</td>
+<td>SOURCE_LAND.IMMPORT, the twelve tables of step 3</td>
+<td>The profiling code (profiling/immport/), unchanged</td>
+<td>design section 4, read 2026-11-28 to 2026-11-30</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Baseline</h2>
+<p>The first load writes into empty tables, so every movement is an addition from zero (design section 8, full-build guardrails; test plan section 3.1).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Baseline ID</th>
+<th>Behavior or value</th>
+<th>Capture command or query</th>
+<th>Captured result and clock</th>
+<th>Reconciliation condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BL-1</td>
+<td>Row count of every table the branch writes and every history table: zero</td>
+<td><code>dbt run-operation capture_baseline</code>, after the DDL and the empty history run (section 7, orders 3 and 5)</td>
+<td>Not yet captured: taken at the first build in dev, its clock written here</td>
+<td><code>verify_build</code> reports each table as an increase from zero, as <code>seed_build_expectations</code> declares, and no decrease</td>
+</tr>
+<tr>
+<td>BL-2</td>
+<td>Structure of each target table</td>
+<td>the structure comparison of test plan section 3.1</td>
+<td>Not yet captured</td>
+<td>identical to the committed DDL, keys and descriptions included</td>
+</tr>
+<tr>
+<td>BL-3</td>
+<td>Bounds B-1 to B-4 for the relative days (test plan, layer 2)</td>
+<td>read from the first build's statuses, per trial: minimum and maximum of FROM_RELATIVE_DAY and THRU_RELATIVE_DAY</td>
+<td>Not yet captured: set from the first build's actual data, never invented</td>
+<td>the bounds tests pass on every later build</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Ordered implementation steps</h2>
+<p>Each step names its files, the decision it serves, its pattern and its exemplar. The repository has no dbt object yet, so the first file of each classification is a first instance in this repository, aligned with the reference architecture's file of the same classification, which the step names by its path in Integrationals/data-platform-reference-architecture at d514d7c (k12ki27, principle 6), and becomes the exemplar of every later file of its classification. Each step shows one example per pattern in pseudocode; the rest of the step's files follow it, written and run in dbt against the landed data. Unit tests for a step's logic are written and run first, failing, before its code (k23ki224; section 6).</p>
+<p><strong>Step 0. The dbt project.</strong> Files: dbt_project.yml, packages.yml (dbt_utils, dbt_expectations), macros/ with current_from_history, save_history, get_business_key_source, generate_schema_name, the merge_into materialization, capture_baseline, verify_build and truncate_for_rebuild. Serves the handoff boundary as a whole. Exemplar: first instances; reference: the reference architecture's dbt_project.yml, packages.yml and its files of the same names, macros/pipeline/ (current_from_history, save_history, get_business_key_source, generate_schema_name), macros/materializations/merge_into.sql and macros/verification/ (capture_baseline, verify_build, truncate_for_rebuild). Expected movement: none; <code>dbt deps</code> and <code>dbt parse</code> succeed.</p>
+<p><strong>Step 1. The target DDL and the D-13 delta.</strong> Files: setup/infrastructure/consolidated/clinical_udm_v1.0.0.ddl (the reference data model's tables the first batch writes: PARTY, PERSON, ORGANIZATION, PARTY_ROLE, ROLE_TYPE, WORK_EFFORT, WORK_EFFORT_CLASSIFICATION, WORK_EFFORT_ASSOCIATION, RELATIONSHIP_TYPE, WORK_EFFORT_ROLE, WORK_EFFORT_ROLE_STATUS, STATUS_TYPE, CATEGORY_TYPE, CATEGORY, SOURCE_SYSTEM, WORK_EFFORT_STATUS for the trial's dates (D-16), the two new tables, and DATA_FINDING, the findings table the detectors write (G-10)) and setup/infrastructure/delta_v1.0.0_clinical_relative_time.sql, recording the change against the reference model. Serves D-13, D-11, D-5. Pattern: Target DDL with a delta (k14ki899); Status entity, variation 6 (k14ki32); Classification (k14ki893). Exemplar: first instance; reference: setup/infrastructure/consolidated/harbor_v1.0.3.ddl and setup/infrastructure/delta_20260423_v1.0.2_to_v1.0.3.sql. Pseudocode of the delta:</p>
+<div class="highlight"><pre><span></span><code>ALTER WORK_EFFORT_ROLE_STATUS:
+  FROM_DATE            -&gt; nullable
+  + FROM_RELATIVE_DAY  NUMBER
+  + THRU_RELATIVE_DAY  NUMBER
+  + RELATIVE_TO_STATUS_ID VARCHAR(32), FK to WORK_EFFORT_ROLE_STATUS
+CREATE WORK_EFFORT_ROLE_CLASSIFICATION
+  shaped as WORK_EFFORT_CLASSIFICATION, FK WORK_EFFORT_ROLE_ID instead of WORK_EFFORT_ID
+CREATE WORK_EFFORT_ROLE_STATUS_CLASSIFICATION
+  the same shape, FK WORK_EFFORT_ROLE_STATUS_ID
+</code></pre></div>
+<p>The consolidated DDL carries the result, so a fresh environment is built from it alone. Expected movement: the tables exist and hold no row. WORK_EFFORT_ASSOCIATION.FROM_DATE stays NOT NULL: D-16 fills it with the trial's start.</p>
+<p><strong>Step 2. Reference data as seeds.</strong> Files: seeds/seed_source_system.csv, seed_role_type.csv, seed_relationship_type.csv, seed_category_type.csv, seed_category.csv, seed_status_type.csv, seed_immport_vocabulary.csv, for each reference seed, its staging model, its history model and its seed integrator (models/staging/reference/, models/storage/reference/, models/integration/reference/integrator_seed_role_type.sql and its five siblings), the same path as a landed source (k14ki900). The vocabulary seed holds every coded value the trials send that the build rules on, one row each with VOCABULARY (arm, center, withdrawal reason, screen-failure reason, segment), SOURCE_VALUE, HOUSE_CODE, RULING and PROVENANCE (the design decision that rules it), and NAME for a center, from the trial dictionary's SITE list: the Unknown arm, ruled EXCLUDED (D-8), the five center codes, the eight withdrawal codes, the five screen-failure codes, the four segments. Serves design section 6.3; D-5, D-7, D-8, D-9, D-11, D-13, D-14. Pattern: Reference data seed (k14ki900); Include-list vocabulary (k14ki33) for the ruled source codes, the Unknown arm among them with the value EXCLUDED; Classification convention 4 (k14ki893: each value loaded whole with its category type). Exemplar: first instances; reference: the role type chain, seeds/seed_role_type.csv, models/staging/stg_harbor__role_type.sql, models/storage/reference/hist_role_type.sql, models/integration/reference/integrator_seed_role_type.sql; for the code seed, seeds/seed_item_level_stage_vocabulary.csv. One example row per seed shape:</p>
+<div class="highlight"><pre><span></span><code>seed_role_type:      CLINICAL_TRIAL_SUBJECT, Clinical Trial Subject
+seed_category_type:  WITHDRAWAL_REASON, parent WORK_EFFORT_ROLE_STATUS_CLASSIFICATION, Withdrawal Reason
+seed_category:       CLINICAL_TRIAL, type WORK_EFFORT_CLASSIFICATION, parent PROJECT
+seed_status_type:    RANDOMIZATION_AND_MAINTENANCE, Randomization and Maintenance
+seed_immport_vocabulary:   ARM, ARM4964, ruling EXCLUDED, provenance "D-8: Unknown, screened, never an arm"
+</code></pre></div>
+<p>PROJECT is seeded as the parent of CLINICAL_TRIAL, since no project category exists in this repository. The arm type category type is seeded with no values (G-6). Expected movement: each reference table gains its seeded rows.</p>
+<p><strong>Step 3. Sources.</strong> File: models/sources.yml, source immport over SOURCE_LAND.IMMPORT, twelve tables: STUDY_DR58, STUDY_DR69 (D-16: ACTUAL_START_DATE and LATEST_DATA_RELEASE_DATE only), ARM_OR_COHORT_DR58, ARM_OR_COHORT_DR69, SUBJECT_DR58, SUBJECT_DR69, ARM_2_SUBJECT_DR58, ARM_2_SUBJECT_DR69, TERM_R_ASJ02, CF6_WDF_COFAR6, CF6_ENROLL_COFAR6, CF6_LB6_COFAR6. Exemplar: first instance; reference: models/sources.yml.</p>
+<p><strong>Step 4. Staging, one model per landed table.</strong> Files: models/staging/immport/stg_harbor__immport_<div class="tw"><table>.sql, twelve. Serves D-4, D-5, D-9, D-10, D-14 and the map's identity rows. Pattern: Source Staging (k14ki37); Vocabulary Gate (k14ki41) for coded values. Exemplar: stg_harbor__immport_subject_dr69.sql, first instance; reference: models/staging/hubspot/stg_harbor__hubspot_deal_stage.sql, and for the normalize macros macros/pipeline/normalize_hubspot_deal_stage.sql. Each staging model is ephemeral and reads one declared source. It selects only the first batch's columns of its table (the 23 of D-4, D-5, D-6 and D-9, with the subject keys that join them), renames, casts and decodes them, mints the codes of section 2, and stamps load_ts_utc with the run timestamp. It mints two hashes: the hkey, which says which real-world thing the row describes, and the hdiff, over the columns whose change means the row changed, never load_ts_utc (k14ki37). It emits one row per hkey per run, since history appends every version a batch carries (k14ki38). It never filters a business row. Decoding goes through one normalize macro per code list (macros/pipeline/normalize_immport_withdrawal_reason.sql and its siblings), which returns NULL for a code outside the ruled list (k14ki41); the macro and seed_immport_vocabulary of step 2 hold the same mapping, and the coverage detectors of section 6 read the seed, so a disagreement or a new code is a finding (k14ki33). Example, the withdrawal form:</p>
+<div class="highlight"><pre><span></span><code>source:  immport.CF6_WDF_COFAR6
+select   party_code       = get_business_key_source(ACCESSION, 'IMMPORT', '|', 'SUBJECT')
+         end_day          = number(WDFDT)
+         end_status_code  = normalize_immport_withdrawal_status(WDFREAS)   -- 6 COMPLETED, 3 SCREENING_FAILED, 1 2 4 5 7 8 WITHDRAWN
+         reason_code      = normalize_immport_withdrawal_reason(WDFREAS)   -- null for 3 and 6
+         screen_fail_code = normalize_immport_screen_failure_reason(WDFSFAIL)
+         hkey  = key(party_code)
+         hdiff = key(party_code, WDFREAS, WDFSFAIL, WDFDT)
+         load_ts_utc = the run timestamp
+</code></pre></div>
+<p>The other nine follow it: CF6_ENROLL_COFAR6 decodes PROTSEG to the visit schedule's segment codes and keeps STARTDT as a start day, hkey over subject and segment; CF6_LB6_COFAR6 reduces to one row per subject and lab site (P-14) and mints the center code <code>SDY1520|SITE|&lt;LABSITE&gt;</code>; TERM_R_ASJ02 renames TERM_COMPLET to withdrew early, values kept as sent, and resolves SUB_ORG_ACCESSION to the subject's party code (D-10); the ImmPort tables create the trial, arm and subject codes of section 2.</p>
+<p><strong>Step 5. History, one model per staging model.</strong> Files: models/storage/immport/hist_immport_<div class="tw"><table>.sql, twelve. Pattern: History Capture (k14ki38). Exemplar: hist_immport_subject_dr69.sql, first instance; reference: models/storage/hubspot/hist_hubspot_deal_stage.sql. Each is one call:</p>
+<div class="highlight"><pre><span></span><code>save_history(input = stg_harbor__immport_&lt;table&gt;, key = &lt;table&gt;_hkey, diff = &lt;table&gt;_hdiff)
+</code></pre></div>
+<p>Expected movement: none at the empty run (section 7, order 5); one version per source row at the first build.</p>
+<p><strong>Step 6. The trial and its arm efforts, per release.</strong> Files, for DR58 and for DR69: integrator_immport_arm_or_cohort_<release>_work_effort_trial, _work_effort_arm, _work_effort_classification, _work_effort_association, under models/integration/immport/. Serves D-7, D-8, D-14. Pattern: History-fed Integrator (k14ki39). Exemplar: integrator_immport_arm_or_cohort_dr69_work_effort_arm.sql, first instance; reference: models/integration/hubspot/integrator_hubspot_workshops_work_effort.sql, and for the classification and the breakdown integrator_hubspot_workshops_work_effort_classification.sql and integrator_hubspot_workshops_work_effort_association.sql in the same folder; the other seven copy the first instance of their classification. The arm effort is the one with logic (unit tests b1 to b3):</p>
+<div class="highlight"><pre><span></span><code>arms    = current rows of hist ARM_OR_COHORT, less the arms the vocabulary seed rules EXCLUDED
+centers = per arm, the distinct centers of its assigned subjects:
+            ARM_2_SUBJECT joined to the subject's lab site (DR69);
+            a subject with no lab site gives NOT_KNOWN;
+            DR58 gives NOT_KNOWN for every arm (D-2)
+write one WORK_EFFORT per (arm, center):
+  WORK_EFFORT_CODE = IMMPORT|&lt;arm accession&gt;|&lt;center or NOT_KNOWN&gt;
+  WORK_EFFORT_NAME = the arm's NAME, as sent                   (D-8)
+merge_into WORK_EFFORT on WORK_EFFORT_ID, diff on hdiff
+</code></pre></div>
+<p>Every integrator of steps 6 to 10 follows the same three conventions (k14ki39, k14ki893 convention 3): its audit stamps come from the history's load_ts_utc, never the clock, so a rebuild changes nothing; it emits exactly the target's DDL columns, SOURCE_SYSTEM_ID included; and its merge carries a retraction scoped to its own rows (its source system, its trial's codes, its own category or status types), so a row the source stops sending, or the Unknown arm if it were ever loaded, is retracted and nothing another integrator wrote is touched. The scope is computed from the integrator's own histories through its own key recipes, never from the target tables: a history keeps every key it ever landed, so the scope still covers a row the source has stopped sending, and it does not depend on the order in which integrators retract (reference for the retraction: <code>models/integration/hubspot/integrator_hubspot_deal_deleted_status.sql</code>; scopes: <code>macros/pipeline/immport_retraction_scope.sql</code>).</p>
+<div class="highlight"><pre><span></span><code>retraction scope of an integrator (pseudocode, once):
+  owned ids = key recipe of the integrator, applied to every code its histories ever held
+              (the release's trial and arms, at every center ever landed or NOT_KNOWN; its subjects; its status types)
+  scope     = tgt.&lt;unique key&gt; in owned ids        -- tables named as &lt;&lt;ref:...&gt;&gt; tokens, declared with depends_on
+example, the peanut patch segment loader:
+  tgt.WORK_EFFORT_ROLE_STATUS_ID in key(effort code, subject code, 'CLINICAL_TRIAL_SUBJECT', segment status)
+    over the release's effort codes x its subjects x the four segment statuses
+</code></pre></div>
+<p>Before the first run with retraction, each scope is checked to hold exactly its integrator's emission (it would delete nothing) and the scopes are checked to partition each target table. The retraction is then proved with planted rows: one inside a scope, which the next run deletes, and one outside, which it keeps.</p>
+<p>The trial integrator emits one row per distinct STUDY_ACCESSION, named by its accession until the study table enters the map (G-3). The classification integrator classifies the trial CLINICAL_TRIAL and each arm effort TRIAL_ARM. The integrator of WORK_EFFORT_ASSOCIATION writes one BREAKDOWN row from the trial effort to each arm effort, computing both codes itself; its FROM_DATE is the trial's start from the study table's history (D-16). A fifth integrator per release, integrator_immport_study_<release>_work_effort_status_trial, writes the trial's dates as WORK_EFFORT_STATUS rows of the trial effort: started from ACTUAL_START_DATE and released from LATEST_DATA_RELEASE_DATE (D-16), the released date being the panel's "as of" date (D-15); exemplar: the step 10 status integrator, by the Status entity pattern (k14ki32). Expected movement: 2 trials, the arm efforts R6-1 counts, one classification per effort, one breakdown per arm effort, two dated statuses per trial (R6-7).</p>
+<p><strong>Step 7. The subjects, per release.</strong> Files, for DR58 and DR69: integrator_immport_subject_<release>_party, _person, _party_role. Serves D-10. Pattern: History-fed Integrator (k14ki39). Exemplar: first instances; reference: models/integration/hubspot/integrator_hubspot_party.sql, integrator_hubspot_person.sql and integrator_hubspot_party_role.sql. Each reads its SUBJECT history and writes one row per subject; the party role is the party's key plus CLINICAL_TRIAL_SUBJECT. A subject in both releases would merge to one party, by the recipe. Expected movement: 52 and 86 subjects (R6-2).</p>
+<p><strong>Step 8. The centers.</strong> Files: integrator_immport_cf6_lb6_cofar6_party_center, _organization, _party_role_site, _work_effort_role_site. Serves D-1, D-14. Pattern: History-fed Integrator (k14ki39). Exemplar: the step 7 party and party role; first instance for the organization; reference: models/integration/hubspot/integrator_hubspot_organization.sql. One party, organization and site role per center code, the organization's name from the trial dictionary's SITE list, carried on the vocabulary seed's center rows; the site work effort role is the site role on each arm effort of its center, the arm effort code computed from the arm and the center as in step 6, never looked up. Expected movement: 5 centers, one site role on each arm effort with a known center.</p>
+<p><strong>Step 9. Where each subject's work effort role lands.</strong> Files: integrator_immport_arm_2_subject_dr58_work_effort_role_subject, integrator_immport_arm_2_subject_dr69_work_effort_role_subject, integrator_immport_arm_2_subject_dr69_work_effort_role_classification. Serves D-8, D-11, D-14. Pattern: History-fed Integrator (k14ki39); Classification (k14ki893). Exemplar: first instance; reference: models/integration/hubspot/integrator_hubspot_deal_work_effort_role.sql, and for the role classification the step 6 classification integrator. The DR69 role (unit tests b4 to b6):</p>
+<div class="highlight"><pre><span></span><code>for each subject of SUBJECT_DR69:
+  arm  = the subject's ARM_2_SUBJECT row, if its arm is not ruled EXCLUDED
+  site = the subject's lab site, if any
+  effort code = arm and site  -&gt; IMMPORT|&lt;arm&gt;|&lt;site&gt;
+                arm, no site  -&gt; IMMPORT|&lt;arm&gt;|NOT_KNOWN
+                no arm        -&gt; IMMPORT|&lt;study accession&gt;     (the trial)
+  write one WORK_EFFORT_ROLE: key(effort code, party code, CLINICAL_TRIAL_SUBJECT)
+</code></pre></div>
+<p>The classification integrator classifies each role on a trial effort SCREENED_NOT_RANDOMIZED. The DR58 role has one path (b7): every subject on its arm's NOT_KNOWN effort. Expected movement: one role per subject per trial (R6-3).</p>
+<p><strong>Shared logic: the prep views (correction from dev testing, Ray 2026-12-04 11:26 ET, answer 1a).</strong> The arm-at-a-center efforts of step 6 and the landing of each subject's role of step 9 are computed once per release, in four views under models/integration/immport/prep/: stg_harbor__immport_arm_or_cohort_dr58_arm_effort and stg_harbor__immport_arm_or_cohort_dr69_arm_effort (one row per arm per center, the Unknown arm left out as seed_immport_vocabulary marks it EXCLUDED, the center NOT_KNOWN where no lab site is known and for every Sjögren's arm), and stg_harbor__immport_subject_dr58_subject_role and stg_harbor__immport_subject_dr69_subject_role (one row per subject: the arm effort's code, or the trial's code for a subject with no arm, with is_randomized). The arm, breakdown and classification integrators of step 6, the site role integrator of step 8, the role integrators of step 9 and the status integrators of step 10 read them, so every effort and role code is computed in one place and never looked up (D-14). Unit tests b1 to b3 run on stg_harbor__immport_arm_or_cohort_dr69_arm_effort, b4 to b6 on stg_harbor__immport_subject_dr69_subject_role and b7 on stg_harbor__immport_subject_dr58_subject_role, under the test plan's names. Their names follow no form of the Object Naming standard (k12ki147); that is a finding for code review.</p>
+<p><strong>Step 10. The statuses of participation.</strong> Files: integrator_immport_cf6_enroll_cofar6_work_effort_role_status_segment, integrator_immport_cf6_wdf_cofar6_work_effort_role_status_end, integrator_immport_cf6_wdf_cofar6_work_effort_role_status_classification, integrator_immport_term_r_asj02_work_effort_role_status_participation. Serves D-5, D-9, D-12, D-13. Pattern: Status entity with relative time (k14ki32, variation 6) through Transition-log Episode Derivation (k14ki40); Classification (k14ki893). Exemplar: the segment integrator, first instance; reference: models/integration/hubspot/integrator_hubspot_workshops_work_effort_role_status.sql for the role status, integrator_hubspot_deal_work_effort_status.sql in the same folder for the episode derivation, and models/integration/_reads/work_effort_role_read.sql for the read marker; the other three copy it. Relative time (variation 6) has no reference file: the reference architecture is expanded with one first (k12ki27, principle 6; task "Enable reference architecture"). Each status integrator reads the work effort role through a read marker, models/integration/_reads/work_effort_role_read.sql, as its foreign-key guard (G-7; Read marker pattern, k14ki901). The segment status (unit tests a1 to a3, d1 to d3):</p>
+<div class="highlight"><pre><span></span><code>segments = current rows of hist CF6_ENROLL_COFAR6, per subject ordered by start day,
+           then segment letter, so a same-day A and B close A on B's start (zero-length);
+           the next start is taken (LEAD) before any filter runs   (k14ki40)
+role     = the subject's role key, computed as in step 9 from arm and site
+reference type = RANDOMIZATION_AND_MAINTENANCE if the subject has an arm,
+                 else SCREENING_AND_BASELINE                      (D-13)
+write per segment:
+  FROM_RELATIVE_DAY = start day
+  THRU_RELATIVE_DAY = next segment's start day, else the withdrawal form's end day   (D-12)
+  RELATIVE_TO_STATUS_ID = null if this segment is the reference type,
+                          else key(role's codes, reference type)   -- computed, not looked up
+  FROM_DATE, THRU_DATE = null
+</code></pre></div>
+<p>The end status emits one row per subject from CF6_WDF_COFAR6 at FROM_RELATIVE_DAY end day, typed by the staged end status code, pointing to the same reference; its classification integrator writes the withdrawal reason on a withdrawn status and the screen-failure reason on a screening failed status. The Sjögren's integrator emits two rows per subject from TERM_R_ASJ02: TREATMENT_STARTED from day 0 to the last day, the reference itself, and COMPLETED or WITHDRAWN (No or Yes) from the last day, pointing to it; the withdrawal reason stays a named absence. Expected movement: R6-5 counts every status per subject.</p>
+<p><strong>Step 11. Baseline and expectations.</strong> Files: seeds/seed_build_expectations.csv; macros/verification/capture_baseline.sql and verify_build.sql, each table of steps 1 and 5 added to the baselined set in the change that creates it (k12ki34). Exemplar: the step 0 macros. One expectation row per table, direction an increase from zero, no count, reason the first load of the first batch (D-4).</p>
+<p><strong>Step 12. The profile reconciliation, extension 6c (test plan section 3.4).</strong> Files: setup/infrastructure/consolidated/clinical_udm_v1.0.1.ddl and setup/infrastructure/delta_20261204_v1.0.0_to_v1.0.1.sql, which add METRIC_VALUE_TEXT, METRIC_VALUE_DATE and PROFILE_REFERENCE to CONFIG.BUILD_BASELINE; setup/runbooks/we-2297/03_build_baseline_profile_values.sql, which writes the 37 profile values as snapshot type <code>profile</code>; the source <code>config</code> in models/sources.yml, declaring build_baseline; models/detectors/detector_sql_jen_immport_profile_value.sql. Serves D-5, D-8 to D-11 and D-16, through the profiles' counts behind them (Ray, 2026-12-04 13:55 ET, answer 1a; the build baseline table in place of a seed, and the names, 14:33 to 14:39 ET, answers 2b, 4y, 5b, 6a and 1b). Pattern: Layer 6 reconciliation, extension 6c (k2ki84), the reconciliation detector with the profile as a third side; Target DDL with a delta (k14ki899) for the three columns; Baseline Capture and Build Verification (k12ki34) for the table, the name/value table the reference architecture keeps in Ocean's CONFIG schema to validate builds. The capture and verify macros each delete only their own snapshot type, so the profile rows outlive every build. Exemplar: models/detectors/detector_sql_jen_immport_subject_role.sql for the detector; the reference architecture's setup/infrastructure/ocean/config.sql for a CONFIG table filled by a repository script (its dashboard parameter rows), and its ocean_config source in models/sources.yml; reference: models/detectors/detector_sql_jen_work_effort_count.sql. Each value goes in the column of its type: the 33 counts in METRIC_VALUE, the four trial dates in METRIC_VALUE_DATE; METRIC_VALUE_TEXT stays empty for this set.</p>
+<div class="highlight"><pre><span></span><code>profile rows, one per trial and grain (two examples):
+  TABLE_NAME       METRIC_NAME                               value   PROFILE_REFERENCE
+  IMMPORT|SDY1520  SEGMENT_ENTERED~CROSSOVER                 22      k121ki889 section [IP address]
+  IMMPORT|SDY823   END~Baminercept Experimental~WITHDRAWN     5      k121ki888 section [IP address]
+detector:
+  profile = source('config', 'build_baseline'), snapshot type profile, this database;
+            the value is the text, the date or the count, whichever is set
+  source  = per trial and grain, from immport_current over each history, as R6-1 to R6-7 read them
+  target  = per trial and grain, from clinical_target_reads
+  finding = full outer join on trial and grain; one finding where profile, source and target are not all equal,
+            DETAIL holding the three values with the profile reference
+</code></pre></div>
+<p>Order: the delta, then the insert script, both before the detector runs; a fresh environment runs the 1.0.1 DDL and then the insert script. Red first (k2ki227): the detector runs with a profile value changed and its finding is seen; the insert script restores the value and the next run writes no new finding; the red-check finding is then closed as resolved, since a detector never removes a finding. Done 2026-12-04 in dev with a count and a date changed. Expected movement: none in the target; BUILD_BASELINE gains 37 profile rows; DATA_FINDING holds no open row of this detector once green.</p>
+<p><strong>Step 13. The coverage table's gap cells (test plan section 3.5).</strong> Files: tests/integration/logic_one_organization_per_site_party.sql; models/detectors/detector_immport_study_date_missing.sql, detector_sql_jen_immport_person_count.sql, detector_sql_jen_immport_organization_count.sql and detector_sql_jen_immport_landed_row_count.sql; setup/runbooks/we-2297/04_build_baseline_load_rows.sql; setup/verification/we2297_merge_retraction_rerun.sh; the source <code>source_land_metadata</code> in models/sources.yml. Serves D-1, D-10, D-15 and D-16, and the loader of D-4 (Ray, 2026-12-04 13:44 ET, answer 1a; 14:47 ET, answer 2y). Pattern: Layer 4, 5 and 6 tests (k2ki84 for the reconciliations, the detector form of k2ki2), named in the reference architecture's forms (logic_<statement>; detector_<source><em><finding>, k12ki147; detector_sql_jen</em><thing>_count); the merge retraction rerun of the HubSpot Contact Merges replacement test plan (k30ki258) for the retraction proof. Exemplar: models/detectors/detector_sql_jen_immport_subject_role.sql and the reconciliation_findings macro for the reconciliations; models/detectors/detector_immport_arm_row_not_loaded.sql for the source detector; tests/integration/logic_one_subject_role_per_person.sql for the logic test; setup/runbooks/we-2297/03_build_baseline_profile_values.sql for the load rows.</p>
+<div class="highlight"><pre><span></span><code>retraction proof: plant in PARTY  inside  = a Sjogren's subject's party code, party id the integrator never produces
+                                  outside = a party code no scope covers
+                  dbt run integrator_immport_subject_dr58_party
+                  PASS when inside is gone and outside kept; both planted rows removed after
+landed rows:      file side   = BUILD_BASELINE snapshot type load: table, FILE_ROWS, rows parsed from its file
+                  target side = SOURCE_LAND.INFORMATION_SCHEMA.TABLES row count, per IMMPORT base table
+</code></pre></div>
+<p>Order: the load rows script before the detector runs; the retraction proof after a full build. Red first (k2ki227): each test seen failing on one changed value (a planted center, a removed PERSON row, a load count raised by one, a study row with an empty release date, the integrator's retraction removed), then green; done 2026-12-04 in dev, the red-check findings closed as resolved. Expected movement: none in the target; BUILD_BASELINE gains 249 load rows; DATA_FINDING holds no open row of these detectors once green.</p>
+<h2>6. Tests</h2>
+<h3>Existing-test dispositions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Layer</th>
+<th>Disposition: keep, rewrite, or delete</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>none</td>
+<td>none</td>
+<td>The branch holds no dbt test at f533187 (section 3)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>New and changed tests</h3>
+<p>The tests are the agreed test plan's (k121ki866), by its names; this guide adds where each lives, its exemplar and one example per layer. The test plan's SQL is a guide to intent only: each test is written in dbt against the built tables, and its first failing and passing runs are kept with the build evidence.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Files</th>
+<th>Written with</th>
+<th>Exemplar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Built-ins (k2ki81)</td>
+<td>models/integration/immport/schema.yml, seeds/schema.yml, models/storage/immport/schema.yml: tests 1.1 to 1.30 of the test plan, severity warn, names uq_, nn_, rel_, av_</td>
+<td>steps 1, 2, 6 to 10</td>
+<td>first instance; reference: models/integration/hyros/schema.yml</td>
+</tr>
+<tr>
+<td>2 Expectations (k2ki82)</td>
+<td>the same schema files: 2.1 to 2.8; the bounds tests 2.4 to 2.7 take B-1 to B-4 from BL-3</td>
+<td>step 10, then BL-3</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>3 Unit tests (k2ki83)</td>
+<td>models/integration/<em>unit_tests/<model>.yml, six files, 22 tests named ut</em><arm, role69, role58, seg, end, term><em><path></em><behavior></td>
+<td>before the code of steps 6, 9 and 10</td>
+<td>integrator_immport_arm_or_cohort_dr69_work_effort_arm.yml, first instance; reference: models/integration/_unit_tests/integrator_hubspot_workshops_work_effort_association.yml</td>
+</tr>
+<tr>
+<td>4 Logic assertions (k2ki1)</td>
+<td>tests/integration/assert_*.sql, the twelve the test plan names</td>
+<td>after step 10</td>
+<td>logic_one_role_per_subject_per_trial.sql, first instance; reference: tests/integration/logic_ca_credit_applied_to_acq_order.sql</td>
+</tr>
+<tr>
+<td>5 Detectors (k2ki2; coverage detectors k14ki33)</td>
+<td>models/detectors/detect_*.sql, the eight the test plan names, writing DATA_FINDING through merge_into</td>
+<td>after step 4</td>
+<td>detector_immport_subject_with_several_lab_sites.sql, first instance; reference: models/detectors/detector_acq_order_no_deal_reference.sql, and for the coverage detectors models/detectors/detector_deal_stage_tier_case_coverage.sql</td>
+</tr>
+<tr>
+<td>6 Reconciliations (k2ki84)</td>
+<td>models/detectors/, with the detector_sql_jen_ prefix the testing methodology gives reconciliation detectors (k2ki84): R6-1 detector_sql_jen_immport_arm_effort, R6-2 detector_sql_jen_immport_subject_role, R6-3 detector_sql_jen_immport_participation, R6-4 detector_sql_jen_immport_end_of_participation, R6-5 detector_sql_jen_immport_role_status, R6-6 detector_sql_jen_immport_segment_at_exit, and R6-7 detector_sql_jen_immport_trial_date with the other tests of the trial's dates (test plan section 3.3) (names per G-14); the profile reconciliation, models/detectors/detector_sql_jen_immport_profile_value.sql with the profile rows of CONFIG.BUILD_BASELINE (step 12, test plan section 3.4); and the reconciliations of the gap cells (step 13, test plan section 3.5)</td>
+<td>after step 10</td>
+<td>detector_sql_jen_immport_subject_role.sql, first instance; reference: models/detectors/detector_sql_jen_work_effort_count.sql</td>
+</tr>
+<tr>
+<td>7 Semantic surface (k2ki96)</td>
+<td>the dependency-graph proof only, on this branch</td>
+<td>at the final commit</td>
+<td>none needed: a command, not a file</td>
+</tr>
+</tbody>
+</table></div>
+<p>Detectors and reconciliations need DATA_FINDING in the target; it is added to the step 1 DDL with them.</p>
+<p>One example per test layer, in pseudocode:</p>
+<div class="highlight"><pre><span></span><code>unit test ut_role69_b6_no_lab_site_center_not_known      (D-14)
+  given  hist ARM_2_SUBJECT_DR69:  SUB204620 -&gt; ARM4963
+         hist CF6_LB6_COFAR6:      no row for SUB204620   (synthetic)
+         hist SUBJECT_DR69:        SUB204620
+  expect one role whose effort code is IMMPORT|ARM4963|NOT_KNOWN
+
+logic assertion logic_one_role_per_subject_per_trial   (D-11)
+  select subject party role, trial
+  from roles joined to their effort's trial (the trial effort, or the arm effort's breakdown parent)
+  group by both having count &gt; 1                           -- rows returned are breaks
+
+detector detector_immport_subject_with_several_lab_sites           (D-1)
+  one finding per subject with more than one distinct LABSITE
+
+reconciliation detector_sql_jen_immport_subject_role                       (D-10)
+  source side: subjects per release, current rows of each SUBJECT history
+  target side: CLINICAL_TRIAL_SUBJECT party roles per release
+  one finding per release where the two counts differ, with both counts
+</code></pre></div>
+<h2>7. Build sequence and verification</h2>
+<p>Each command runs by itself and finishes before the next starts; the series runs in dev first, then QA after Ray merges. Commands run under the branch's dbt target for the environment.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Literal command</th>
+<th>Expected result</th>
+<th>Baseline reconciliation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>dbt deps</code></td>
+<td>packages installed</td>
+<td>none</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>dbt parse</code></td>
+<td>no error</td>
+<td>none</td>
+</tr>
+<tr>
+<td>3</td>
+<td>the step 1 DDL, run by the runbook's script against the target</td>
+<td>every table exists, empty</td>
+<td>BL-2 structure compared</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>dbt seed</code></td>
+<td>each seed table loaded</td>
+<td>none</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>dbt run --empty --select models/storage/immport</code></td>
+<td>twelve history tables, empty</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>deploy/full_build.sh</code>, the reference's build series (reference: <code>deploy/full_build.sh</code> and <code>selectors.yml</code>; k12ki34, principle 7), whose steps follow as 6a to 6f</td>
+<td>each step finishes before the next; the first failing step stops the series</td>
+<td>as each step states</td>
+</tr>
+<tr>
+<td>6a</td>
+<td><code>dbt run-operation capture_baseline</code></td>
+<td>one zero row per baselined table</td>
+<td>BL-1 captured</td>
+</tr>
+<tr>
+<td>6b</td>
+<td><code>dbt seed --full-refresh</code></td>
+<td>each seed table loaded</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6c</td>
+<td><code>dbt run --selector transform</code></td>
+<td>reference tables, twelve histories and the target tables filled</td>
+<td>additions declared</td>
+</tr>
+<tr>
+<td>6d</td>
+<td><code>dbt run --selector detect</code></td>
+<td>the eight detectors, the seven reconciliations and the profile reconciliation write no finding</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6e</td>
+<td><code>dbt test</code></td>
+<td>every test last, after every load: the unit tests pass, layers 1 and 2 at warn, the assertions return no row</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6f</td>
+<td><code>dbt run-operation verify_build</code></td>
+<td>every table an increase from zero, as declared; no decrease</td>
+<td>BL-1 reconciled</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>dbt ls --resource-type metric --resource-type semantic_model --resource-type saved_query</code></td>
+<td>no node</td>
+<td>layer 7 now</td>
+</tr>
+</tbody>
+</table></div>
+<p>The whole-project <code>dbt build</code>, and <code>dbt build</code> on any group, is never used: it mixes tests in with the loads, so a test on a target table can run before that table is written (Ray, 2026-08-14, recorded in the reference's <code>deploy/full_build.sh</code>). The selectors are the reference's, without its mart group, which the consumption increment adds (D-3).</p>
+<p>The build is called lookout only when its whole set of warnings, test phase included, is the one the standard expects (k12ki34); otherwise the verdict is the warnings' number and names.</p>
+<h3>Verification queries</h3>
+<p>The six reconciliation detectors of section 6 are the verification: each runs at step 6d and passes with no finding. Q-1, the panel's consumer question (subjects screened, randomized, completed and withdrawn, by trial, arm and center; design section 2.1), is answered by R6-3 and R6-4 together, per trial, by arm and by center (design section 8, consumer-question probes).</p>
+<h2>8. Decisions recorded in this guide</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Weed-level choice</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G-1</td>
+<td>The code forms of section 2's identity recipes: <code>IMMPORT|&lt;study&gt;</code>, <code>IMMPORT|&lt;arm&gt;|&lt;center&gt;</code>, <code>IMMPORT|SUBJECT|&lt;subject&gt;</code>, <code>&lt;study&gt;|SITE|&lt;center&gt;</code></td>
+<td>The reference architecture's source-qualified form; the test plan's assertions read the first two (its layer 4); the center code is the trial's, so the trial qualifies it (D-14)</td>
+</tr>
+<tr>
+<td>G-2</td>
+<td>A center not known is the literal NOT_KNOWN in the arm effort's code</td>
+<td>One recipe for every arm effort (D-14), and no center code can collide with it</td>
+</tr>
+<tr>
+<td>G-3</td>
+<td>The trial's WORK_EFFORT_NAME is its accession until ImmPort's study table enters the map</td>
+<td>WORK_EFFORT_NAME is NOT NULL, and the trial's name is outside the first batch (D-7)</td>
+</tr>
+<tr>
+<td>G-4</td>
+<td>Each arm effort of one arm carries the arm's NAME as sent; its center is told by its code and its site role</td>
+<td>D-8 loads the name as sent; WORK_EFFORT_NAME is NOT NULL and is filled on every arm effort</td>
+</tr>
+<tr>
+<td>G-5</td>
+<td>Settled by design D-16: WORK_EFFORT_ASSOCIATION.FROM_DATE stays NOT NULL and takes the trial's start</td>
+<td>D-16 brings the study table's dates into the first batch</td>
+</tr>
+<tr>
+<td>G-6</td>
+<td>The arm type category type is seeded with no values; its values arrive with ARM_OR_COHORT.TYPE_PREFERRED</td>
+<td>D-8 places the column in a later increment; seeding values the build cannot read would invent them</td>
+</tr>
+<tr>
+<td>G-7</td>
+<td>Status integrators read the work effort role through a read marker; the peanut patch end status integrator also waits on the segment integrator, whose rows its reference pointer names; efforts, roles and site roles compute each other's keys and load in parallel</td>
+<td>A status must not reference a missing role or a missing reference status; D-14 makes every other key computable from natural values</td>
+</tr>
+<tr>
+<td>G-8</td>
+<td>Staging is named stg_harbor__immport_<div class="tw"><table>, as the test plan names it</td>
+<td>The agreed test plan's names stand</td>
+</tr>
+<tr>
+<td>G-9</td>
+<td>PROJECT is seeded as CLINICAL_TRIAL's parent category</td>
+<td>D-7 needs the parent, and the repository has none</td>
+</tr>
+<tr>
+<td>G-10</td>
+<td>DATA_FINDING is in the step 1 DDL</td>
+<td>Detectors and reconciliation detectors write it (test plan, layers 5 and 6)</td>
+</tr>
+<tr>
+<td>G-11</td>
+<td>PROPOSED, for Ray: each environment's dbt target names the target database; Ray names dev's before order 3</td>
+<td>Neither the design nor the test plan names it</td>
+</tr>
+<tr>
+<td>G-12</td>
+<td>The profile values are rows of CONFIG.BUILD_BASELINE, snapshot type profile, written by the insert script 03_build_baseline_profile_values.sql; no seed holds them (Ray, 2026-12-04, answers 4y, 6a and 1b). The three new columns are METRIC_VALUE_TEXT, METRIC_VALUE_DATE and PROFILE_REFERENCE (answer 5b). The detector takes the standard's detector form with the reconciliation prefix, detector_sql_jen_immport_profile_value (answer 2b), as the reference architecture's detector_sql_jen_work_effort_count does. The seven existing reconciliations keep their names until code review finding 4 renames them</td>
+<td>A new file follows the naming standard from its first commit; expected values are build validation data, kept in the table the house keeps them in</td>
+</tr>
+<tr>
+<td>G-13</td>
+<td>The loader's check reads each file's row count as Snowflake parsed it at load, kept as snapshot type load in CONFIG.BUILD_BASELINE by 04_build_baseline_load_rows.sql and copied from SOURCE_LAND's load history on 2026-12-04; the loader's manifest also counts each file's lines but is in neither the repository nor this workstation, and the load history keeps 14 days, so the counts were kept before they ran out. All 249 files loaded with no error and every parsed row landed</td>
+<td>The loader is outside dbt, and no standard or reference names a file-count check; the counts are kept where the house keeps build validation values (G-12)</td>
+</tr>
+<tr>
+<td>G-14</td>
+<td>Code review F-4 renamed every object to the Object Naming standard (k12ki147), taking the reference architecture's form where the standard names none: staging stg_harbor__immport_<div class="tw"><table>, and stg_harbor__<div class="tw"><table> for the seed staging as the reference names its own; the four prep views, which build into STAGING, stg_harbor__immport_<div class="tw"><table><em><word> under the fifth principle's second-model form (arm_or_cohort_drNN_arm_effort, subject_drNN_subject_role); histories hist_immport</em><div class="tw"><table>; source detectors detector_immport_<finding>; layer 4 tests logic_<statement>; the reconciliations R6-1 to R6-7 detector_sql_jen_immport_<thing> (arm_effort, subject_role, participation, end_of_participation, role_status, segment_at_exit, trial_date). In dev the renamed histories took every earlier version the old tables held, by column name</td>
+<td>Ray, 2026-12-04 11:36 ET: a standard is never changed because the work failed to follow it</td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Rollback</h2>
+<p>Before Ray merges, the branch's objects exist only in dev. Every table the branch writes is new and every landed table is only read, so rollback in any environment is to drop the branch's target tables and histories, or empty them with <code>truncate_for_rebuild</code>, and revert the branch's commits; SOURCE_LAND is untouched. After a merge, the revert and the drop are Ray's acts in QA and production.</p>
+<h2>10. What this guide does not cover</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Exclusion</th>
+<th>Canonical home</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The semantic layer's metrics and the enrollment and disposition panel</td>
+<td>the consumption increment (D-3)</td>
+</tr>
+<tr>
+<td>The second batch's columns, the trial's name and dates, the planned number of subjects, the screening failures' center</td>
+<td>the second batch's design (D-4)</td>
+</tr>
+<tr>
+<td>The landing of SOURCE_LAND.IMMPORT</td>
+<td>setup/infrastructure/source_land/, done</td>
+</tr>
+<tr>
+<td>athenahealth or any third source</td>
+<td>later sources (design section 3.4)</td>
+</tr>
+<tr>
+<td>QA and production proofs</td>
+<td>test plan section 5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author before presenting, 2026-12-01 06:00Z to 06:08Z (k12ki27, "Compliance record before agreement"). Compliance here means the content does what the design, the patterns and the standard require: each design decision is checked against the step and tests that carry it, each pattern's conventions against the steps that instantiate it, and each content requirement of the standard against its passage. The template check is last and covers form only. A requirement without evidence is listed as not met.</p>
+<h3>Design decisions, each against the content that carries it</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Carried by</th>
+<th>What the content says, checked against the decision</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1, D-6</td>
+<td>Steps 4, 8, 9; detectors 1, 2, 8</td>
+<td>The lab site, read once per subject, is the center; it chooses the subject's arm effort</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>Steps 6, 8</td>
+<td>Every Sjögren's arm effort is NOT_KNOWN and no site role is written for it</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-3, D-4</td>
+<td>Step 4; section 2, not done</td>
+<td>Staging selects only the 23 first-batch columns; the second batch is excluded</td>
+<td>Met, after this pass: staging did not say it selects only those columns</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>Steps 4, 10</td>
+<td>Withdrawal codes decode to completed, screening failed or withdrawn with the reason as a classification; Sjögren's Yes is withdrawn, No completed; the drug discontinuation form is not read</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>Steps 2, 6</td>
+<td>One effort per trial, classified clinical trial under project, no type, code from ImmPort's namespace and the accession</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>Steps 2, 6, 9</td>
+<td>ARM4964 is a named omission, ruled EXCLUDED in the vocabulary seed; the arm's name is loaded as sent; arm type deferred</td>
+<td>Met, after this pass: the guide had renamed each arm effort "<name> at <center>", against the map's "loaded as sent" (G-4 rewritten)</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>Steps 4, 10; R6-6</td>
+<td>One status per segment entered, named from the visit schedule; segment at exit not loaded</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>Steps 4, 7; detector 6</td>
+<td>One person and one subject role per accession; the trials' own keys rebuild the same code</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>Steps 9, 10; assertions</td>
+<td>One role per subject per trial; a role on the trial is classified screened, not randomized</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>Step 10; unit tests a1 to a6</td>
+<td>A status closes on the next start, the last on the end day; same-day segments close zero-length</td>
+<td>Met, after this pass: the ordering had no tie-break for the two same-day A and B subjects</td>
+</tr>
+<tr>
+<td>D-13</td>
+<td>Steps 1, 10</td>
+<td>The three columns and nullable FROM_DATE; references: treatment started, segment B, segment A; pointers computed</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-14</td>
+<td>Steps 6, 8, 9; detector 8</td>
+<td>One effort per arm per center from natural values; a randomized subject with no lab site lands on NOT_KNOWN</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-15</td>
+<td>Step 6; test plan section 3.3</td>
+<td>The released status carries the panel's "as of" date; no subject calendar date is written, FROM_DATE stays empty on subject statuses</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>D-16</td>
+<td>Steps 1, 3 to 6; test plan section 3.3</td>
+<td>WORK_EFFORT_STATUS in the DDL; the study tables staged and historized; the trial status integrator; the breakdown dated by the trial's start</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Pattern conventions, each against the steps</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Convention</th>
+<th>Passage</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source Staging (k14ki37)</td>
+<td>Ephemeral, one declared source, hkey and hdiff from natural values, hdiff without load_ts_utc, load_ts_utc stamped</td>
+<td>Step 4</td>
+<td>Met, after this pass: ephemeral, the stamp and the hdiff exclusion were missing</td>
+</tr>
+<tr>
+<td>History Capture (k14ki38)</td>
+<td>One save_history call; staging emits one row per key per run</td>
+<td>Steps 4, 5</td>
+<td>Met, after this pass: the one-row-per-key duty was missing</td>
+</tr>
+<tr>
+<td>History-fed Integrator (k14ki39)</td>
+<td>Audit stamps from load_ts_utc; DDL columns exactly; rebuilds through truncate_for_rebuild</td>
+<td>Steps 6 to 10, section 9</td>
+<td>Met, after this pass: the audit stamps and the source system column were missing</td>
+</tr>
+<tr>
+<td>Status entity (k14ki32)</td>
+<td>merge_into; the status id from the role and the status type when a status occurs once; variation 6 for relative time</td>
+<td>Steps 1, 10; section 2</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Transition-log Episode Derivation (k14ki40)</td>
+<td>The next start taken before any filter, with a tie-break</td>
+<td>Step 10</td>
+<td>Met, after this pass</td>
+</tr>
+<tr>
+<td>Classification (k14ki893)</td>
+<td>Category id from category code and type code; a retraction scoped to the integrator's own rows; categories seeded in the same change</td>
+<td>Section 2; steps 2, 6, 9, 10</td>
+<td>Met in the build since commit 82a5529 and proved with planted rows. This row had read Met while no integrator carried a retraction: the compliance pass checked the guide, not the code (finding F-6)</td>
+</tr>
+<tr>
+<td>Include-list vocabulary (k14ki33)</td>
+<td>The ruled values held as a seed, each with its decision and its origin; the coverage detector reads the seed</td>
+<td>Steps 2, 4; detectors 2 to 4</td>
+<td>Met, after this pass: the guide had macros and detectors but no vocabulary seed</td>
+</tr>
+<tr>
+<td>Vocabulary Gate (k14ki41)</td>
+<td>One normalize macro per vocabulary; NULL for unruled values</td>
+<td>Step 4</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<p>The reference model's NOT NULL columns were checked against harbor_v1.0.3.ddl at d514d7c: SOURCE_SYSTEM_ID on PARTY, WORK_EFFORT and CATEGORY had no source; this pass adds SOURCE_SYSTEM and its seed (section 2, steps 1 and 2). WORK_EFFORT_NAME is covered by G-3 and G-4; WORK_EFFORT_ASSOCIATION.FROM_DATE takes the trial's start (D-16).</p>
+<h3>The standard's content requirements for a guide (k12ki27)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Passage</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions recapped with citations; patterns resolve to knowledge 14 items</td>
+<td>Section 1: eight items, each existing; k14ki32 variation 6 read 2026-12-01 05:52Z</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Identity recipes stated upfront</td>
+<td>Section 2</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Consumer set by a repository search</td>
+<td>Section 3: none exists at f533187</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Baseline captured before change</td>
+<td>Section 4: no existing behavior is touched; captured at the first build</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Each step's file, pattern and exemplar; first instances naming their reference architecture file by path (k12ki27 v6.9)</td>
+<td>Section 5</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Steps and tests as literal code or complete YAML</td>
+<td>Sections 5 and 6 give pseudocode, one example per pattern, under the later paragraph Code in documents (Ray, 2026-12-01)</td>
+<td>Not met as written: F-1</td>
+</tr>
+<tr>
+<td>Every test of the branch placed</td>
+<td>Section 6: every test the agreed test plan names, by layer, file and exemplar</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Literal build commands with expected results and baseline reconciliation</td>
+<td>Section 7</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Weed-level choices for agreement; shared macro changes with more than five consumers</td>
+<td>Section 8; every macro is new, with no consumer</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Rollback and exclusions</td>
+<td>Sections 9, 10</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Like items written once as a group, each citing its pattern, with the pattern's pseudocode once and one example (k12ki27 v6.8)</td>
+<td>Steps 0 to 11 and the seven test layers: every model group cites a knowledge 14 item, every test layer its knowledge 2 item; three groups had no pattern there, now written as k14ki899 to k14ki901 and approved; every first instance names its reference architecture file by path, and the one with none (relative-time status) is F-5</td>
+<td>Met, with F-5 open</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Authoring passes (k12ki27, C4)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>What it found and fixed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DIGEST: the whole guide re-read as a reader with no session</td>
+<td>D-n, P-n, R6-n, G-n, sql_jen and Q-1 were used without being taught: section 1 now teaches the borrowed names, and sql_jen and Q-1 are taught at first use. The References row named no profiles and called them "none yet": corrected</td>
+</tr>
+<tr>
+<td>Style (k11ki16)</td>
+<td>Em dashes in the header and in table cells, most carried from the template: replaced (F-3 for the template)</td>
+</tr>
+<tr>
+<td>Resolve to code</td>
+<td>Every pattern citation resolves to an existing knowledge 14 item; none is pending</td>
+</tr>
+<tr>
+<td>Cross-reference</td>
+<td>Every section, step, order, BL-n and G-n citation resolves; deliverable 5 placed the seed integrators in steps 6 to 10, corrected to step 2, and its count corrected to 31. The template's own compliance paragraph and its NOT BUILT marker stood after this record's verdict: removed; the section checker had read the record as present with them in it (F-4)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Template</h3>
+<p>The guide was copied from Template: Implementation Guide (k12ki176) on 2026-11-24 20:59Z; the template was last changed 2026-11-23 19:00Z, so the copy is of the current template. <code>compliance_sections.py 867 176</code> finds all 20 template sections present and filled, with no placeholder left. The header's claim that the template's checksum is recorded in the created item is not true of Pilot on Neon: the copy function returns the checksum to its caller and stores nothing (F-2).</p>
+<h3>Decisions and findings for Ray</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>State</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G-1 to G-4, G-6 to G-10</td>
+<td>Weed-level, ratified by agreement</td>
+<td>Agreement of this guide</td>
+</tr>
+<tr>
+<td>G-5</td>
+<td>Settled by design D-16</td>
+<td>None</td>
+</tr>
+<tr>
+<td>G-11</td>
+<td>PROPOSED</td>
+<td>Ray: the dev target database's name, before build order 3</td>
+</tr>
+<tr>
+<td>F-1</td>
+<td>Finding for the standard</td>
+<td>Its literal-code clauses and the template's preamble predate Code in documents</td>
+</tr>
+<tr>
+<td>F-2</td>
+<td>Finding for the template</td>
+<td>The checksum claim in its header row is not met by the copy function</td>
+</tr>
+<tr>
+<td>F-3</td>
+<td>Finding for the template</td>
+<td>Its header carries em dashes the style guide bans</td>
+</tr>
+<tr>
+<td>F-4</td>
+<td>Finding for the checker</td>
+<td><code>compliance_sections.py</code> reads a record as present while the template's NOT BUILT marker is still in it</td>
+</tr>
+<tr>
+<td>F-5</td>
+<td>Finding for the reference architecture</td>
+<td>It has no status integrator with relative time (k14ki32 variation 6); under k12ki27 principle 6 it is expanded with one before step 10 is built, under the task "Enable reference architecture" or ahead of it</td>
+</tr>
+<tr>
+<td>F-6</td>
+<td>Finding for the compliance pass</td>
+<td>It read the retraction as met from the guide's own text while no integrator carried one; compliance on a built branch checks the code against each claim, not the guide against itself</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Verdict</h3>
+<p>Ready for agreement, with one requirement not met and stated (the literal-code clauses, F-1), and G-11, F-1 to F-6 for Ray's answer.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

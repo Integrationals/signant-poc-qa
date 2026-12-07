@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation guide · Sisu, the research agent · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Implementation guide · Sisu, the research agent</h1><p class="lead">Building and deploying Sisu, step by step.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">Sisu, the research agent: implementation guide. Built from Pilot, our knowledge base, knowledge 133 item 972, as of 2026-12-07 01:18 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Implementation Guide</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Implementation Guide</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2357 (Manager task 2357, Sisu agent, under task 2347, Enrollment panel and agent) — Sisu agent — branch <code>claude_ws/we-2357-sisu-agent</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2357 Design: Sisu, the POC's agent (k133ki970, v1) — profiling: NA: Sisu reads no source system — test plan: WE-2357 Test Plan: Sisu, the POC's agent (k133ki971, v1)</td>
+</tr>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td>The design and test plan agreed; the branch cut from clinical-udm's qa at 9744ecf; Morgan's code at Integrationals/databp-dbt 553f290, folder agent; the vault items of design D-6, "Agent Code - Sisu" created by Ray (design C-1); the claude-ws AWS key; Python 3.12 with Morgan's requirements-lambda.txt and pytest</td>
+</tr>
+<tr>
+<td><strong>Companions</strong></td>
+<td>None; one part. The Ask Sisu page is the site's (task 2307)</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1.1 — AGREED 2026-12-06 (Ray)</strong> — written 2026-12-07 01:18Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, who decides; the session that builds Sisu</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Purpose and grounding recap</h2>
+<p>This guide implements WE-2357 Design: Sisu, the POC's agent (k133ki970, v1) and does not relitigate its decisions.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Design decision</th>
+<th>Settled rule used by the implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1</td>
+<td>Morgan's agent folder copied: core, route, deployment and tests; only what Signant changes is new</td>
+</tr>
+<tr>
+<td>D-2, D-3</td>
+<td>The route reads Clinical UDM's Semantic Layer, environment [id]; the catalogue kept 15 minutes</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td>Sisu's persona: the research scientist; trials by condition; labels only, no names, SQL or tables; four suggested questions</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>Evidence in plain words: label, the grouping's labels, rows; the trials' latest release dates once per answer</td>
+</tr>
+<tr>
+<td>D-6, D-7</td>
+<td>Secrets under /signant/sisu-dev and /signant/sisu-qa; functions signant-sisu-conversation-dev and -qa, one origin each</td>
+</tr>
+<tr>
+<td>D-8, D-9</td>
+<td>Model claude-sonnet-5-5; the page is the site's, handed the addresses and the answer's form</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code in this guide is an illustrative pattern: more than pseudocode, less than shipping code. Do not copy it into the repo; implement it against the branch. Development is done when the output is shown correct against real data, per K#12 I#26.</p>
+<h3>Pattern declaration</h3>
+<ul>
+<li>Patterns instantiated: none from knowledge 14, which holds no agent pattern; each step names the repository file it follows, Morgan's, at databp-dbt 553f290; for the tests, Layer 3, PCM unit tests (K#2 I#83)</li>
+<li>Patterns introduced: none</li>
+</ul>
+<h2>2. Scope</h2>
+<h3>Deliverables</h3>
+<ol>
+<li>clinical-udm: agent/, copied from databp-dbt 553f290: core, routes, deploy.py, run.sh, requirements-lambda.txt, tests (D-1)</li>
+<li>clinical-udm: agent/personas/sisu.py, replacing morgan.py (D-4)</li>
+<li>clinical-udm: the plain evidence and release dates in agent/core (D-5)</li>
+<li>clinical-udm: agent/deploy.py for dev and qa (D-6, D-7)</li>
+<li>clinical-udm: the new and changed tests (test plan P-12, P-14 to P-20)</li>
+<li>AWS: dev's function deployed; QA's after the merge (D-7)</li>
+<li>The site's session handed each function's address and the answer's form (D-9)</li>
+</ol>
+<h3>Finance workbook delivery</h3>
+<p>For finance reporting branches, name the repository generation script, shared mart-level report query and parameters, reproducible generation/refresh steps, workbook metadata and sheets, and preservation of consumer observations under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h3>What stays the same</h3>
+<p>Every dbt model, seed, test, macro, selector and setting of clinical-udm; Morgan and DataBP's functions; the Semantic Layer; the site's repositories.</p>
+<h3>Intentionally not done</h3>
+<p>The Ask Sisu page and its face (the site's task, site design D-10); a production function (the site has no production, design D-7).</p>
+<h3>Identity recipes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Natural code</th>
+<th>Surrogate-key composition</th>
+<th>Minting location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NA: no entity is created</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Grounded in code and complete consumer set</h2>
+<p>Every edit below names a file and object read from the stated branch.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Touched object</th>
+<th>Exact file</th>
+<th>Consumers found</th>
+<th>Verification command and clock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agent/, new folder</td>
+<td>clinical-udm agent/</td>
+<td>none: <code>git ls-files agent</code> lists nothing at 9744ecf; dbt reads only the paths in dbt_project.yml, none of them agent</td>
+<td>2026-12-07 00:07Z, clinical-udm 9744ecf</td>
+</tr>
+<tr>
+<td>Morgan's code, the source of the copy</td>
+<td>databp-dbt agent/, 1,926 lines with tests</td>
+<td>databp-dbt's own Morgan, unchanged by this branch</td>
+<td>read 2026-12-06, databp-dbt 553f290</td>
+</tr>
+<tr>
+<td>Clinical UDM's Semantic Layer</td>
+<td>environment [id]</td>
+<td>the Hex app reads it too (site design D-9); this branch only reads it</td>
+<td>read through the GraphQL interface, 2026-12-06 23:56Z</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Baseline</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Baseline ID</th>
+<th>Behavior or value</th>
+<th>Capture command or query</th>
+<th>Captured result and clock</th>
+<th>Reconciliation condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BL-1</td>
+<td>Morgan's tests at 553f290</td>
+<td><code>python -m pytest -q agent/tests</code> in a fresh environment with requirements-lambda.txt</td>
+<td>38 passed, 0 failed; 2026-12-06 23:59Z</td>
+<td>After the copy, before any change: every test passes, none fails</td>
+</tr>
+<tr>
+<td>BL-2</td>
+<td>clinical-udm's dbt project parses</td>
+<td><code>dbt parse</code> under the dev_claude_ws target of clinical-udm's settings, at 9744ecf</td>
+<td>Finished with 1 warning: semantic manifest validation skipped, no dbt_cloud.yml; 2026-12-07 00:06Z</td>
+<td>After the build, the same: the folder is outside every dbt path</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Ordered implementation steps</h2>
+<h3>Step 1: Morgan's folder, copied unchanged</h3>
+<p><code>git -C &lt;databp-dbt&gt; archive 553f290 agent | tar -x -C &lt;clinical-udm&gt;</code>. Expected movement: the baseline BL-1 reproduced in clinical-udm before any change. Design D-1.</p>
+<h3>Step 2: the tests, written first</h3>
+<p>Exemplar: Morgan's own tests in the copied folder (agent/tests), whose stubs this step reuses. Pattern: Layer 3, PCM unit tests (K#2 I#83). Run them before steps 3 to 5: each new test fails.</p>
+<p>Group A, the persona: one test, P-12 (test_sisu_persona in test_route.py, replacing test_morgan_has_four_suggestions): Sisu's module carries four suggestions, and its instructions forbid metric names, SQL and tables. Morgan's three plugin tests, P-9 to P-11, keep their form with the persona setting sisu.</p>
+<p>Group B, the evidence: three tests in a new file, test_evidence.py, P-14 to P-16, each running the loop of Morgan's test_conversation_runs_tools_and_lists_queries against its stub route, with the persona sisu. Worked example, P-14:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_evidence_is_plain</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="c1"># P-14: the closing message names what was counted, never how it is stored (design D-5)</span>
+    <span class="n">reply</span><span class="p">,</span> <span class="n">evidence</span><span class="p">,</span> <span class="n">releases</span> <span class="o">=</span> <span class="n">run_conversation</span><span class="p">(</span><span class="n">stub_route</span><span class="p">(</span><span class="n">queries</span><span class="o">=</span><span class="p">[(</span><span class="s2">"success_rate"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"arm__arm_name"</span><span class="p">])]))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">evidence</span><span class="p">,</span> <span class="p">[{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">"Success rate"</span><span class="p">,</span> <span class="s2">"split_by"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Arm"</span><span class="p">],</span> <span class="s2">"rows"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}])</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertNotIn</span><span class="p">(</span><span class="s2">"success_rate"</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">evidence</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertNotIn</span><span class="p">(</span><span class="s2">"arm__arm_name"</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">evidence</span><span class="p">))</span>
+</code></pre></div>
+<p>Group C, the environment: four tests in test_deploy_environment.py, P-17 to P-20, as Morgan's: dev's and qa's names, origins and prefixes; no environment and prod each refused before any AWS call.</p>
+<h3>Step 3: Sisu's persona</h3>
+<p>File: agent/personas/sisu.py, replacing morgan.py; plugins.PERSONAS becomes {"sisu"}. Exemplar: personas/morgan.py. Design D-4.</p>
+<div class="highlight"><pre><span></span><code><span class="n">NAME</span> <span class="o">=</span> <span class="s2">"Sisu"</span>
+<span class="n">PRODUCT</span> <span class="o">=</span> <span class="s2">"Sisu"</span>
+<span class="n">PLAIN_EVIDENCE</span> <span class="o">=</span> <span class="kc">True</span>                                    <span class="c1"># design D-5: labels only reach the page</span>
+<span class="n">RELEASE_QUERY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"subjects_screened"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"trial__condition"</span><span class="p">,</span> <span class="s2">"trial__latest_release_date"</span><span class="p">])</span>   <span class="c1"># GD-2</span>
+<span class="n">SYSTEM_PROMPT</span> <span class="o">=</span> <span class="s2">"""You are Sisu, a research scientist on a proof of concept that Ray Serrano of Integrationals built for</span>
+<span class="s2">Signant Health. ... Two trials from ImmPort: the peanut allergy trial and the Sjögren's syndrome trial; call each by</span>
+<span class="s2">its condition, its ImmPort code only when asked. ... Every number comes from a query you ran in this conversation.</span>
+<span class="s2">Name metrics and splits by their labels only: never a metric's or dimension's name, never SQL, a table or a column.</span>
+<span class="s2">Calm, clinical, precise: short answers, no filler; one natural next question when it helps."""</span>
+<span class="n">SUGGESTIONS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Did the peanut patch work?"</span><span class="p">,</span> <span class="s2">"Why did subjects leave the trials?"</span><span class="p">,</span>
+               <span class="s2">"How do the two trials compare?"</span><span class="p">,</span> <span class="s2">"Which sites kept their subjects?"</span><span class="p">]</span>
+</code></pre></div>
+<h3>Step 4: the plain evidence and the release dates</h3>
+<p>Files: agent/core/conversation.py and asgi.py. Exemplars: Morgan's own databp-dbt agent/core/conversation.py, where answer() builds each query's entry from its labels, and agent/core/asgi.py, where the closing message is sent. Design D-5. Expected movement: group B passes; Morgan's core tests still pass.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># conversation.py, after the catalogue is read (GD-2, GD-3): the trials' releases, kept with the catalogue</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">current_releases</span><span class="p">(</span><span class="n">digest</span><span class="p">,</span> <span class="n">persona</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">persona</span><span class="p">,</span> <span class="s2">"RELEASE_QUERY"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span> <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">metric</span><span class="p">,</span> <span class="n">group_by</span> <span class="o">=</span> <span class="n">persona</span><span class="o">.</span><span class="n">RELEASE_QUERY</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">result_payload</span><span class="p">(</span><span class="k">await</span> <span class="n">call_digest</span><span class="p">(</span><span class="n">digest</span><span class="p">,</span> <span class="s2">"query-metrics"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"metric_name"</span><span class="p">:</span> <span class="n">metric</span><span class="p">,</span> <span class="s2">"group_by"</span><span class="p">:</span> <span class="n">group_by</span><span class="p">}))[</span><span class="s2">"rows"</span><span class="p">]</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>                                   <span class="c1"># P-16: the answer is served without them</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"event"</span><span class="p">:</span> <span class="s2">"releases_refused"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)[:</span><span class="mi">200</span><span class="p">]}),</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="k">return</span> <span class="p">[]</span>
+    <span class="k">return</span> <span class="p">[{</span><span class="s2">"trial"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"trial__condition"</span><span class="p">],</span> <span class="s2">"released"</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"trial__latest_release_date"</span><span class="p">][:</span><span class="mi">10</span><span class="p">]}</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">plain_evidence</span><span class="p">(</span><span class="n">queries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>          <span class="c1"># P-14: labels and counts only (GD-4)</span>
+    <span class="k">return</span> <span class="p">[{</span><span class="s2">"label"</span><span class="p">:</span> <span class="n">q</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="s2">"split_by"</span><span class="p">:</span> <span class="n">q</span><span class="p">[</span><span class="s2">"group_by_labels"</span><span class="p">],</span> <span class="s2">"rows"</span><span class="p">:</span> <span class="n">q</span><span class="p">[</span><span class="s2">"rows"</span><span class="p">]}</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">queries</span><span class="p">]</span>
+
+<span class="c1"># asgi.py, the closing message: Morgan's form for a persona without PLAIN_EVIDENCE, Sisu's otherwise</span>
+<span class="n">final</span> <span class="o">=</span> <span class="p">({</span><span class="s2">"reply"</span><span class="p">:</span> <span class="n">reply</span><span class="p">,</span> <span class="s2">"evidence"</span><span class="p">:</span> <span class="n">plain_evidence</span><span class="p">(</span><span class="n">queries</span><span class="p">),</span> <span class="s2">"releases"</span><span class="p">:</span> <span class="n">releases</span><span class="p">}</span>
+         <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">plugins</span><span class="o">.</span><span class="n">persona</span><span class="p">(),</span> <span class="s2">"PLAIN_EVIDENCE"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="k">else</span> <span class="p">{</span><span class="s2">"reply"</span><span class="p">:</span> <span class="n">reply</span><span class="p">,</span> <span class="s2">"queries"</span><span class="p">:</span> <span class="n">queries</span><span class="p">})</span>
+</code></pre></div>
+<h3>Step 5: the deployment</h3>
+<p>File: agent/deploy.py. Exemplar: Morgan's agent/deploy.py at databp-dbt 553f290. Design D-6, D-7. Only the names change; the rest is Morgan's:</p>
+<div class="highlight"><pre><span></span><code><span class="n">ENVIRONMENTS</span> <span class="o">=</span> <span class="p">{</span>   <span class="c1"># design D-7: each site's own function, secrets and origin; no production</span>
+    <span class="s2">"dev"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"signant-sisu-conversation-dev"</span><span class="p">,</span> <span class="s2">"/signant/sisu-dev"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"https://dev.signant-poc.integrationals.com"</span><span class="p">]),</span>
+    <span class="s2">"qa"</span><span class="p">:</span>  <span class="p">(</span><span class="s2">"signant-sisu-conversation-qa"</span><span class="p">,</span>  <span class="s2">"/signant/sisu-qa"</span><span class="p">,</span>  <span class="p">[</span><span class="s2">"https://qa.signant-poc.integrationals.com"</span><span class="p">]),</span>
+<span class="p">}</span>
+<span class="n">SECRETS</span> <span class="o">=</span> <span class="p">{</span>        <span class="c1"># design D-6</span>
+    <span class="s2">"anthropic-api-key"</span><span class="p">:</span> <span class="s2">"[vault item] Workstation/signant-sisu-key/credential"</span><span class="p">,</span>
+    <span class="s2">"semantic-layer-token"</span><span class="p">:</span> <span class="s2">"[vault item] Workstation/dbt Clinical UDM Semantic Layer Token/credential"</span><span class="p">,</span>
+    <span class="s2">"access-code"</span><span class="p">:</span> <span class="s2">"[vault item] Workstation/Agent Code - Sisu/password"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="c1"># ENVIRONMENT: AGENT_PERSONA "sisu"; SL_GRAPHQL_URL https://[dbt host];</span>
+<span class="c1"># SL_ENVIRONMENT_ID [id]; the role's policy "we2357-sisu-access"; descriptions "WE-2357 Sisu, the Signant POC's agent"</span>
+</code></pre></div>
+<h3>Step 6: dev's function</h3>
+<p><code>python3 agent/deploy.py --env dev</code>, with the claude-ws AWS key and the vault login, on Ray's numbered answer for that write. Then guardrails G-1 to G-4 and the Q-1 probe against it. QA's function follows the merge, on its own answer.</p>
+<h3>Step 7: the handoff to the site</h3>
+<p>The site's session receives, in the site's knowledge (Pilot knowledge 131), each function's address and the closing message's form: <code>{"reply", "evidence": [{"label", "split_by", "rows"}], "releases": [{"trial", "released"}]}</code>, streamed after Morgan's delta events.</p>
+<p>Each step states the exact file, object, pattern citation, design or profiling citation, literal first-pass code, expected movement, and any required target rebuild.</p>
+<h2>6. Tests</h2>
+<h3>Existing-test dispositions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Layer</th>
+<th>Disposition: keep, rewrite, or delete</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Morgan's test_core.py, 21 tests</td>
+<td>3</td>
+<td>keep, with its settings changed to the persona sisu and the prefix /signant/sisu-dev</td>
+<td>The core is Morgan's (P-13)</td>
+</tr>
+<tr>
+<td>Morgan's test_route.py, 12 tests</td>
+<td>3</td>
+<td>keep 10; rewrite test_plugins_load to expect Sisu, and test_morgan_has_four_suggestions as test_sisu_persona</td>
+<td>The persona changes (P-9, P-12)</td>
+</tr>
+<tr>
+<td>Morgan's test_deploy_environment.py, 5 tests</td>
+<td>3</td>
+<td>rewrite</td>
+<td>Dev and qa only; prod refused (P-17 to P-20)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>New and changed tests</h3>
+<p>Step 2 carries the new and changed tests: three groups, the persona, the evidence and the environment, each with its pattern and one worked example. They run offline, against Morgan's stub route.</p>
+<h2>7. Build sequence and verification</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Literal command</th>
+<th>Expected result</th>
+<th>Baseline reconciliation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Step 1, then <code>python -m pytest -q agent/tests</code></td>
+<td>Every test passes, none fails</td>
+<td>BL-1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Step 2, then the same command</td>
+<td>The new tests fail, Morgan's pass</td>
+<td>BL-1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Steps 3 to 5, then the same command</td>
+<td>Every test passes, none fails</td>
+<td>BL-1</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>dbt parse</code> in clinical-udm</td>
+<td>Finishes with the same one warning</td>
+<td>BL-2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Step 6: deploy dev, then G-1 to G-4 and the Q-1 probe</td>
+<td>As the test plan expects</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Verification queries</h3>
+<p>The Q-1 probe's figures against the saved query q13_patch_success read through the Semantic Layer; the function's configuration read back with <code>aws lambda get-function-configuration</code> and <code>get-function-url-config</code>.</p>
+<h2>8. Decisions recorded in this guide</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Weed-level choice</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GD-1</td>
+<td>Morgan's persona file is not carried into clinical-udm; the persona list holds Sisu alone</td>
+<td>A Signant repository carries no DataBP persona</td>
+</tr>
+<tr>
+<td>GD-2</td>
+<td>The release query lives in the persona: subjects screened by condition and latest release</td>
+<td>The trials and their dimensions are Clinical UDM's, not the core's</td>
+</tr>
+<tr>
+<td>GD-3</td>
+<td>The releases are read with the catalogue and kept as long</td>
+<td>One read per catalogue, no extra wait per answer</td>
+</tr>
+<tr>
+<td>GD-4</td>
+<td>The closing message's fields: evidence entries hold label, split_by, rows; releases hold trial, released</td>
+<td>Plain words only, as the site's page shows them</td>
+</tr>
+<tr>
+<td>GD-5</td>
+<td>The function's role and policy carry the function's name and we2357-sisu-access</td>
+<td>Morgan's form with Sisu's names</td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Rollback</h2>
+<p>The pull request reverts as a whole; nothing depends on the folder. Each function, its role and its parameters are deleted with the AWS console or CLI by name; Morgan's are untouched.</p>
+<h2>10. What this guide does not cover</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Exclusion</th>
+<th>Canonical home</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Ask Sisu page and its face</td>
+<td>The site's task (site design D-10)</td>
+</tr>
+<tr>
+<td>A production function</td>
+<td>None: the site has no production (design D-7)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-07 00:25Z by the author, before agreement, from the standards as read at 2026-12-07 00:25Z: Branch Delivery Documents (K#12 I#27), the lifecycle it cites (K#12 I#26) and the AI Writing Style Guide (K#11 I#16). Each row quotes the sentence it checks.</p>
+<h3>Sections of the template</h3>
+<p>compliance_sections.py, run against this item and the guide template: every section present and filled; unresolved placeholders 0; sections not found 0.</p>
+<h3>Principles for every delivery document</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>The standard's sentence</th>
+<th>Passage that meets it</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"[C1] Every document is a snapshot of current understanding, never a log of its own evolution." (K#12 I#27)</td>
+<td>Body read whole: it states the current understanding only</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"No dated entries, no attribution stamps on content, no update-notes, no corrections standing beside the text they correct." (K#12 I#27)</td>
+<td>Dates stand only where a template field asks for them or a fact carries its reading time; no update note</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"Version and state live in the header's Status cell and nowhere else; the document carries no changes-versus-prior narration, no version archaeology, no authorial confession." (K#12 I#27)</td>
+<td>Header; the body narrates no earlier version</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"[C1] The Status cell is the only place version and state appear, and it carries the write timestamp (UTC, to the minute) -- updated by the author on every write, so a stale read is visible at a glance." (K#12 I#27)</td>
+<td>Status: written 2026-12-07 00:25Z</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"[C1a] ATTRIBUTION: every document states authorship as written by Ray Serrano and edited by Claude -- the human author is responsible for the content in the world; the digital mind edits." (K#12 I#27)</td>
+<td>The Author cell reads Ray Serrano; edited by Claude; the item's author field is set by Pilot's server as Claude for Ray Serrano, which the author cannot change</td>
+<td>Partly met</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"Every data number in any delivery document carries the time it was read." (K#12 I#27)</td>
+<td>BL-1 and BL-2 and the grounding reads carry their clocks</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"No number is absolute, test plans included: no count or amount is an expected value." (K#12 I#27)</td>
+<td>Expected results are states or equalities; counts shown are dated samples, or count paths and artifacts</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"[C4] Authoring passes, required before any review, four of them: the DIGEST pass (RULED Ray, 2026-08-05: the standard for all documentation going forward) -- the author re-reads the whole document as a reader holding no session context and no code mappings; every term teaches before first use, once, and later mentions point at that teaching; plain literal language; the tabulated, numbered forms; no passage may require the session's code mappings to resolve." (K#12 I#27)</td>
+<td>Reread as a reader without this session: each term taught at first use or pointed to its home</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"Then the style pass -- branch delivery documents comply with the AI Writing Style Guide (K#11 I#16), applied as the final pass over the text -- and the resolve-to-code audit defined in the Implementation Guide section below; and the CROSS-REFERENCE pass -- every citation of a section, row or step inside the document (Section N, row N, Step N) is resolved against the document's own headings and rows before the write, and a citation resolving to nothing or to the wrong heading is a finding to fix." (K#12 I#27)</td>
+<td>No em dash or double hyphen of the author's in the body; the quoted sentences of this section keep the standard's own; every section, row and step cited resolves</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"No irreferents: a term, code, or convention appears only after the document (or a cited canonical home) has defined it; section order follows from this." (K#12 I#27)</td>
+<td>Codes such as D-n, P-n and GD-n are defined in their own tables before they are cited elsewhere</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"Names are literal; metaphor-derived names are barred from reference data, vocabularies, and document headings." (K#12 I#27)</td>
+<td>Headings literal; Sisu is a persona's name chosen by Ray (k122ki870), used in no heading and no reference data</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"A branch record is instantiated from its official template by AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE; it is never composed from remembered precedent." (K#12 I#27)</td>
+<td>Created by the procedure from its template; the item records the template and its hash</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"A finance branch without a report states non-applicability and its reason." (K#12 I#27)</td>
+<td>The finance part reads NA: not a finance reporting branch</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"Each principle row of a compliance section quotes the standard's own sentence it checks, taken from the standard as read in the same step, never written from memory (Ray, 2026-12-06 16:22 ET, answer 2y, after a site design's compliance section, written from memory, marked five unmet principles as met)." (K#12 I#27)</td>
+<td>Every row here quotes its sentence from the standard as read at 2026-12-07 00:25Z</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>15</td>
+<td>"A requirement without evidence is listed as not met, never presented as done." (K#12 I#27)</td>
+<td>Rows without full evidence read Partly met or Not met</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>16</td>
+<td>"Do not use em dashes anywhere, and do not use the double hyphen as its stand-in; it serves the same banned function (ruled by Ray Serrano, 2026-08-24, during the DAT-37 second review)." (K#11 I#16)</td>
+<td>As row 9</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<h3>The guide's required sections</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>The standard's sentence</th>
+<th>Passage that meets it</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"The official header, with Level: Implementation Guide (Level 4); the Title carries Part N of M or Increment N of M when split;" (K#12 I#27)</td>
+<td>Header: Prerequisites and Companions stated; one part</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"Purpose and grounding recap: the buildable-spec statement -- this guide implements the design document's decisions and does not relitigate them -- followed by a short recap of the settled decisions the code depends on, each with its citation id." (K#12 I#27)</td>
+<td>Section 1: the statement, and the decisions the code depends on with their ids</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"Then the implementer preamble, required verbatim in every guide: "Code in this guide is an illustrative pattern: more than pseudocode, less than shipping code." (K#12 I#27)</td>
+<td>Section 1: the preamble word for word</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"[C6] Every pattern citation must resolve to code: either an existing knowledge 14 item, or a complete inline example in this guide, which then seeds the knowledge 14 item." (K#12 I#27)</td>
+<td>Section 1 cites no knowledge 14 pattern; K#2 I#83 is an existing item</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"Scope block: what this guide builds (numbered deliverables); what stays the same; what is intentionally NOT done." (K#12 I#27)</td>
+<td>Section 2: seven deliverables, what stays the same, what is not done, identity recipes NA</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"Grounded-in-code statement and consumer set: the declaration that every edit below names the exact file and object, from files actually read on the branch -- and the complete consumer set of every touched object, verified by repository search." (K#12 I#27)</td>
+<td>Section 3, with git ls-files and the reads named</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"Baseline: when the change touches existing behavior, the runnable capture procedure -- actual queries -- executed before any change, with the captured values recorded (in the guide or in a branch runbook the guide names)." (K#12 I#27)</td>
+<td>Section 4: BL-1 and BL-2, captured with their clocks</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"Each step, and each test file in the tests section, also names its repository exemplar: the existing file of the same classification it copies, by path." (K#12 I#27)</td>
+<td>Steps 1 to 5 name Morgan's files by path; steps 6 and 7 write no file</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"[C5] Tests: every branch ships with full test coverage of what it changes -- unconditional, no scope judgment." (K#12 I#27)</td>
+<td>Section 6: dispositions of Morgan's three test files; step 2's three groups</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"Build sequence and verification: the ordered build commands as the literal commands to run; the runnable verification queries with expected results; reconciliation against the baseline stated as pass/fail conditions; operational lessons inline where the naive path fails." (K#12 I#27)</td>
+<td>Section 7</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"Decisions recorded in this guide: the weed-level choices the author made while writing that no design decision covers, surfaced as a numbered list for the reviewer -- these are what agreement explicitly ratifies beyond the design's own rulings." (K#12 I#27)</td>
+<td>Section 8: GD-1 to GD-5; no object with more than five consumers changes</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"Rollback: for changes that alter or replace existing behavior, how to return to the pre-change state." (K#12 I#27)</td>
+<td>Section 9</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"What this guide does not cover: each exclusion with a pointer to where it lives." (K#12 I#27)</td>
+<td>Section 10</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"Like items are written once, as a group." (K#12 I#27)</td>
+<td>Step 2: three groups, each with its pattern and one worked example</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>15</td>
+<td>"The guide is AGREED BEFORE ANY CODING." (K#12 I#26)</td>
+<td>No code is on the branch</td>
+<td>Met as plan</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Each design decision and the step that carries it</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Step that carries it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1 Morgan copied</td>
+<td>Step 1</td>
+</tr>
+<tr>
+<td>D-2, D-3 The route and its catalogue</td>
+<td>Step 1; step 5's settings</td>
+</tr>
+<tr>
+<td>D-4 The persona</td>
+<td>Step 3</td>
+</tr>
+<tr>
+<td>D-5 Plain evidence and release dates</td>
+<td>Step 4; GD-2 to GD-4</td>
+</tr>
+<tr>
+<td>D-6, D-7, D-8 Secrets, functions, model</td>
+<td>Steps 5 and 6; GD-5</td>
+</tr>
+<tr>
+<td>D-9 The page is the site's</td>
+<td>Step 7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Verdict: complies, but for the item's author field, which Pilot's server sets.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

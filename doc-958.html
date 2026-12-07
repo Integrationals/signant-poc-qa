@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test plan · The outcome marts and metrics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Test plan · The outcome marts and metrics</h1><p class="lead">The marts&#x27; paths and the test that proves each.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The outcome marts and metrics: test plan. Built from Pilot, our knowledge base, knowledge 130 item 958, as of 2026-12-06 19:39 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Test Plan</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Test Plan</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2353 — Outcome marts and metrics — branch <code>claude_ws/we-2353-outcome-marts-and-metrics</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2353 Mart Design k130ki956, v2 agreed 2026-12-06 11:50 ET — implementation guide: written after this plan's agreement, an item of knowledge 130 — QA standard: K#2 I#167</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v3 — AGREED 2026-12-06</strong>: v1 agreed by Ray 11:57 ET (1y), written 16:55Z; v2, the build's and the code review's paths, 13:11 ET; v3, after QA's first run found two metrics MetricFlow refused, adds the MetricFlow compile check to development and moves Layer 7 accuracy onto the second branch (Ray, 14:19 to 14:30 ET), written 19:45Z</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano as reviewer; the implementer; the QA tester</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-06</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Executive summary</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Logic areas</th>
+<th>Brute-force paths</th>
+<th>Unique paths after collapse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>subject_trial_metric: challenge verdict</td>
+<td>LA-1</td>
+<td>64</td>
+<td>8</td>
+</tr>
+<tr>
+<td>subject_trial_metric: body response and benefit</td>
+<td>LA-2</td>
+<td>48</td>
+<td>12</td>
+</tr>
+<tr>
+<td>subject_trial_metric: enrollment values</td>
+<td>LA-3</td>
+<td>24</td>
+<td>6</td>
+</tr>
+<tr>
+<td>subject_test_change_metric</td>
+<td>LA-4</td>
+<td>96</td>
+<td>17</td>
+</tr>
+<tr>
+<td>test_subject_pair_metric</td>
+<td>LA-5</td>
+<td>16</td>
+<td>5</td>
+</tr>
+<tr>
+<td>outcome_finding_metric and subject_segment_metric</td>
+<td>LA-6</td>
+<td>12</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>6</td>
+<td>260</td>
+<td>52, and 9 added in the build and its review: 61</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Logic areas</h2>
+<p>The six logic areas follow; each states its dimensions, the brute-force count, the collapse and its reason. Their paths are numbered through, LA-1 P1 to LA-6 P52, in the one table below. Each path is one unit test (Layer 3, dbt unit_tests, error severity), named ut_<model>_<path>, written and run before the logic it proves (k23ki224); fixtures are shared across a logic area.</p>
+<p><strong>LA-1, the challenge verdict (D-21).</strong> Dimensions: trial (peanut, Sjögren's), randomized (yes, no), week 52 challenge present (yes, no), reaction at week 52 (yes, no), week 52 protein 5,044 mg (yes, no), tenfold over the floored baseline (yes, no): 64. Collapse to 8: a Sjögren's or unrandomized participation is Not applicable whatever else; a missing week 52 decides the rest; full dose without reaction wins over tenfold; the baseline floor of 1 mg is its own path.</p>
+<p><strong>LA-2, body response and benefit (D-21, C-3).</strong> Dimensions: trial (2), both visits measured (yes, no), baseline above zero (yes, no), at or beyond the threshold (yes, no), each for response and benefit, with the saliva flow's two findings: 48. Collapse to 12: per trial and verdict, the three outcomes Responded or Benefited, Not, Not measured, plus a zero baseline (no fold) and a missing collection minutes (no flow).</p>
+<p><strong>LA-3, enrollment values (D-3, D-4, D-6, D-10).</strong> Dimensions: randomized (2), end status (3), screening segment (2), site known (2): 24. Collapse to 6: Not randomized arm member; site not known; exit day from the end status; screening days for the randomized only; segment at exit; no end status.</p>
+<p><strong>LA-4, the change (D-20, D-22, D-23, D-24).</strong> Dimensions: baseline present, end present, baseline above zero, improvement direction (higher, lower), the value's move (up, down, equal), challenge or not, withdrawn before the end visit's day (yes, no), baseline quartile (4): 96 after excluding impossible combinations. Collapse to 17: fold and percent with both values; no fold at a zero baseline; end missing; the four direction outcomes plus Unchanged and Not measured; dose steps for the challenge only; expected and present by disposition and timing (three paths); the band's bottom, top and untested cases.</p>
+<p><strong>LA-5, the ranking pair (D-26).</strong> Dimensions: the reactor's value against the non-reactor's (higher, equal, lower), both tested (yes, no), each subject randomized or not: 16. Collapse to 5: the three scores; a subject without the test makes no pair; unrandomized non-reactors (the screening failures) are paired.</p>
+<p><strong>LA-6, findings and segments (D-2, D-17).</strong> Dimensions: finding with value, with text, with a qualifier; segment open or closed: 12. Collapse to 4: one path per kind of finding, and one for the segment's days, open and closed in one fixture.</p>
+<p>Each logic area states its dimensions, brute-force count, collapse and reason, then provides this table:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Scenario</th>
+<th>Expected result</th>
+<th>Unit-test name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>LA-1: a Sjögren's participation</td>
+<td>Not applicable</td>
+<td>ut_subject_trial_verdict_p01_other_trial</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>LA-1: peanut, not randomized</td>
+<td>Not applicable</td>
+<td>ut_subject_trial_verdict_p02_not_randomized</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>LA-1: randomized, no week 52 challenge</td>
+<td>Not tested at week 52; counted not succeeded</td>
+<td>ut_subject_trial_verdict_p03_no_week_52</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>LA-1: no reaction at 5,044 mg</td>
+<td>Succeeded at full dose</td>
+<td>ut_subject_trial_verdict_p04_full_dose</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>LA-1: reaction, week 52 at least ten times baseline</td>
+<td>Succeeded tenfold</td>
+<td>ut_subject_trial_verdict_p05_tenfold</td>
+</tr>
+<tr>
+<td>P6</td>
+<td>LA-1: reaction, under ten times</td>
+<td>Not succeeded</td>
+<td>ut_subject_trial_verdict_p06_not_succeeded</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>LA-1: baseline 0 mg floored to 1 mg, week 52 10 mg</td>
+<td>Succeeded tenfold</td>
+<td>ut_subject_trial_verdict_p07_floor</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>LA-1: no reaction at 5,044 mg and tenfold too</td>
+<td>Succeeded at full dose</td>
+<td>ut_subject_trial_verdict_p08_full_dose_wins</td>
+</tr>
+<tr>
+<td>P9</td>
+<td>LA-2: peanut IgG4 doubled</td>
+<td>Responded</td>
+<td>ut_subject_trial_response_p09_igg4_doubled</td>
+</tr>
+<tr>
+<td>P10</td>
+<td>LA-2: peanut IgG4 under double</td>
+<td>Not responded</td>
+<td>ut_subject_trial_response_p10_igg4_under</td>
+</tr>
+<tr>
+<td>P11</td>
+<td>LA-2: peanut IgG4 missing at week 52</td>
+<td>Not measured</td>
+<td>ut_subject_trial_response_p11_missing</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>LA-2: peanut IgG4 baseline zero</td>
+<td>Not measured</td>
+<td>ut_subject_trial_response_p12_zero_baseline</td>
+</tr>
+<tr>
+<td>P13</td>
+<td>LA-2: CXCL13 at 0.7 of week 0 or less</td>
+<td>Responded</td>
+<td>ut_subject_trial_response_p13_cxcl13_fell</td>
+</tr>
+<tr>
+<td>P14</td>
+<td>LA-2: CXCL13 above 0.7</td>
+<td>Not responded</td>
+<td>ut_subject_trial_response_p14_cxcl13_held</td>
+</tr>
+<tr>
+<td>P15</td>
+<td>LA-2: two dose steps gained</td>
+<td>Benefited</td>
+<td>ut_subject_trial_benefit_p15_two_steps</td>
+</tr>
+<tr>
+<td>P16</td>
+<td>LA-2: one dose step</td>
+<td>Not benefited</td>
+<td>ut_subject_trial_benefit_p16_one_step</td>
+</tr>
+<tr>
+<td>P17</td>
+<td>LA-2: no week 52 challenge</td>
+<td>Not measured</td>
+<td>ut_subject_trial_benefit_p17_missing</td>
+</tr>
+<tr>
+<td>P18</td>
+<td>LA-2: saliva flow up 25 percent</td>
+<td>Benefited</td>
+<td>ut_subject_trial_benefit_p18_saliva_up</td>
+</tr>
+<tr>
+<td>P19</td>
+<td>LA-2: saliva flow up less</td>
+<td>Not benefited</td>
+<td>ut_subject_trial_benefit_p19_saliva_less</td>
+</tr>
+<tr>
+<td>P20</td>
+<td>LA-2: collection minutes missing</td>
+<td>Not measured, no flow</td>
+<td>ut_subject_trial_benefit_p20_no_minutes</td>
+</tr>
+<tr>
+<td>P21</td>
+<td>LA-3: a screening failure</td>
+<td>arm Not randomized of its trial</td>
+<td>ut_subject_trial_enrollment_p21_not_randomized</td>
+</tr>
+<tr>
+<td>P22</td>
+<td>LA-3: a Sjögren's subject</td>
+<td>site Site not known</td>
+<td>ut_subject_trial_enrollment_p22_site_unknown</td>
+</tr>
+<tr>
+<td>P23</td>
+<td>LA-3: an end status at day 795</td>
+<td>exit_study_day 795</td>
+<td>ut_subject_trial_enrollment_p23_exit_day</td>
+</tr>
+<tr>
+<td>P24</td>
+<td>LA-3: randomized after a screening segment from day -7</td>
+<td>screening_days 7; empty for others</td>
+<td>ut_subject_trial_enrollment_p24_screening_days</td>
+</tr>
+<tr>
+<td>P25</td>
+<td>LA-3: exit day inside Long-Term Follow-up</td>
+<td>exit segment Long-Term Follow-up</td>
+<td>ut_subject_trial_enrollment_p25_exit_segment</td>
+</tr>
+<tr>
+<td>P26</td>
+<td>LA-3: no end status</td>
+<td>disposition No end status; exit day empty</td>
+<td>ut_subject_trial_enrollment_p26_no_end</td>
+</tr>
+<tr>
+<td>P27</td>
+<td>LA-4: both values, baseline above zero</td>
+<td>fold and percent change</td>
+<td>ut_subject_test_change_p27_fold</td>
+</tr>
+<tr>
+<td>P28</td>
+<td>LA-4: baseline zero</td>
+<td>fold empty, percent empty</td>
+<td>ut_subject_test_change_p28_zero_baseline</td>
+</tr>
+<tr>
+<td>P29</td>
+<td>LA-4: end missing</td>
+<td>end empty, is_present 0</td>
+<td>ut_subject_test_change_p29_end_missing</td>
+</tr>
+<tr>
+<td>P30</td>
+<td>LA-4: higher is better, rose</td>
+<td>Improved</td>
+<td>ut_subject_test_change_p30_higher_rose</td>
+</tr>
+<tr>
+<td>P31</td>
+<td>LA-4: higher is better, fell</td>
+<td>Worsened</td>
+<td>ut_subject_test_change_p31_higher_fell</td>
+</tr>
+<tr>
+<td>P32</td>
+<td>LA-4: lower is better, fell</td>
+<td>Improved</td>
+<td>ut_subject_test_change_p32_lower_fell</td>
+</tr>
+<tr>
+<td>P33</td>
+<td>LA-4: lower is better, rose</td>
+<td>Worsened</td>
+<td>ut_subject_test_change_p33_lower_rose</td>
+</tr>
+<tr>
+<td>P34</td>
+<td>LA-4: equal</td>
+<td>Unchanged</td>
+<td>ut_subject_test_change_p34_equal</td>
+</tr>
+<tr>
+<td>P35</td>
+<td>LA-4: a value missing</td>
+<td>Not measured</td>
+<td>ut_subject_test_change_p35_not_measured</td>
+</tr>
+<tr>
+<td>P36</td>
+<td>LA-4: the challenge, 14 to 144 mg</td>
+<td>dose_steps_gained 2</td>
+<td>ut_subject_test_change_p36_steps</td>
+</tr>
+<tr>
+<td>P37</td>
+<td>LA-4: an antibody test</td>
+<td>dose_steps_gained empty</td>
+<td>ut_subject_test_change_p37_no_steps</td>
+</tr>
+<tr>
+<td>P38</td>
+<td>LA-4: withdrawn before the end visit's day</td>
+<td>is_expected 0</td>
+<td>ut_subject_test_change_p38_left_before</td>
+</tr>
+<tr>
+<td>P39</td>
+<td>LA-4: withdrawn after the end visit's day</td>
+<td>is_expected 1</td>
+<td>ut_subject_test_change_p39_left_after</td>
+</tr>
+<tr>
+<td>P40</td>
+<td>LA-4: completed</td>
+<td>is_expected 1</td>
+<td>ut_subject_test_change_p40_completed</td>
+</tr>
+<tr>
+<td>P41</td>
+<td>LA-4: lowest baseline of four</td>
+<td>lower half, first quartile</td>
+<td>ut_subject_test_change_p41_band_bottom</td>
+</tr>
+<tr>
+<td>P42</td>
+<td>LA-4: highest baseline of four</td>
+<td>upper half, fourth quartile</td>
+<td>ut_subject_test_change_p42_band_top</td>
+</tr>
+<tr>
+<td>P43</td>
+<td>LA-4: not tested at baseline</td>
+<td>band Not tested at baseline</td>
+<td>ut_subject_test_change_p43_band_untested</td>
+</tr>
+<tr>
+<td>P44</td>
+<td>LA-5: reactor higher</td>
+<td>pair_score 1</td>
+<td>ut_test_subject_pair_p44_higher</td>
+</tr>
+<tr>
+<td>P45</td>
+<td>LA-5: equal values</td>
+<td>pair_score 0.5</td>
+<td>ut_test_subject_pair_p45_tie</td>
+</tr>
+<tr>
+<td>P46</td>
+<td>LA-5: reactor lower</td>
+<td>pair_score 0</td>
+<td>ut_test_subject_pair_p46_lower</td>
+</tr>
+<tr>
+<td>P47</td>
+<td>LA-5: one subject untested</td>
+<td>no pair</td>
+<td>ut_test_subject_pair_p47_untested</td>
+</tr>
+<tr>
+<td>P48</td>
+<td>LA-5: a screening failure as the non-reactor</td>
+<td>paired</td>
+<td>ut_test_subject_pair_p48_unrandomized</td>
+</tr>
+<tr>
+<td>P49</td>
+<td>LA-6: a finding with a value</td>
+<td>result_value set, finding Antibody level</td>
+<td>ut_outcome_finding_p49_value</td>
+</tr>
+<tr>
+<td>P50</td>
+<td>LA-6: a text finding</td>
+<td>result_text Allergic reaction, value empty</td>
+<td>ut_outcome_finding_p50_text</td>
+</tr>
+<tr>
+<td>P51</td>
+<td>LA-6: a below-detection finding</td>
+<td>-0.01 kept, qualifier Below detection</td>
+<td>ut_outcome_finding_p51_qualified</td>
+</tr>
+<tr>
+<td>P52</td>
+<td>LA-6: a closed and an open segment</td>
+<td>days_in_segment, and empty when open</td>
+<td>ut_subject_segment_p52_days</td>
+</tr>
+<tr>
+<td>P7b</td>
+<td>LA-1, added by the code review: baseline 0 mg floored to 1 mg, week 52 4 mg</td>
+<td>Not succeeded</td>
+<td>ut_subject_trial_verdict_p07b_floor_holds</td>
+</tr>
+<tr>
+<td>P28b</td>
+<td>LA-4, added in the build (design D-28): an end result below detection, -0.01</td>
+<td>fold empty, percent empty, Worsened</td>
+<td>ut_subject_test_change_p28b_below_detection_end</td>
+</tr>
+<tr>
+<td>P53</td>
+<td>LA-1, added in the build (design D-31): a reaction at the baseline challenge</td>
+<td>Reacted</td>
+<td>ut_subject_trial_baseline_p53_reacted</td>
+</tr>
+<tr>
+<td>P54</td>
+<td>LA-1, D-31: no baseline challenge</td>
+<td>Not challenged</td>
+<td>ut_subject_trial_baseline_p54_not_challenged</td>
+</tr>
+<tr>
+<td>P55</td>
+<td>LA-6, D-31: four results at their test's baseline visit</td>
+<td>quartiles 1 to 4 among every subject tested</td>
+<td>ut_outcome_finding_p55_baseline_band</td>
+</tr>
+<tr>
+<td>P56</td>
+<td>LA-4, added by the code review: saliva volume 3 mL then 6 mL, each in 15 minutes</td>
+<td>flow 0.2 to 0.4 mL per minute; no row for the volume or the minutes</td>
+<td>ut_subject_test_change_p56_saliva_flow</td>
+</tr>
+<tr>
+<td>P57</td>
+<td>LA-4, code review: the collection minutes missing at week 24</td>
+<td>no end flow; Not measured; is_present 0</td>
+<td>ut_subject_test_change_p57_no_minutes</td>
+</tr>
+<tr>
+<td>P58</td>
+<td>test_dim, code review: a test with its own baseline row</td>
+<td>CXCL13's baseline 2000, the saliva flow's 1000</td>
+<td>ut_test_dim_p58_test_visit_wins</td>
+</tr>
+<tr>
+<td>P59</td>
+<td>test_dim, code review: a test not planned at the end visit</td>
+<td>egg IgE has no end visit</td>
+<td>ut_test_dim_p59_not_planned</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sharpened by the code review, their expected results unchanged: P37 now uses values that sit on the dose ladder, and P47 gives the untested subject the test's row with no value; before, neither could fail for the defect it names. The engine's unit-test comparison did not tell -0.01 from 0.01 (dbt 2.0.14), so P51's sign is proven on the data by Layer 4's second assertion. Each of the 61 tests is shown to fail for its own defect by profiling/immport/we2353/01_unit_test_mutations.py: 53 mutations, 52 caught by their unit tests, one by Layer 4.</p>
+<p>The second and third quartiles share the percent-rank boundary that P41 and P42 prove from both ends.</p>
+<h3>2.1 Coverage by changed file, all seven layers</h3>
+<p>Every code file the branch changes or adds, from <code>git diff --name-only</code> against its base at a stated clock, one row per file: every layer filled with its named artifacts, or "n/a: reason" (COVERAGE: EVERY FILE, EVERY LAYER, K#2 I#226). The row count equals the diff's; existing tests on a changed file are kept and named beside the new.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+<th>1 Built-ins</th>
+<th>2 Expectations</th>
+<th>3 Unit tests</th>
+<th>4 Logic assertions</th>
+<th>5 Detectors</th>
+<th>6 Reconciliations</th>
+<th>7 Semantic surface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>models/integration/_reads/*_read.sql, the read views of D-27</td>
+<td>New</td>
+<td>n/a: no logic; their readers' tests</td>
+<td>n/a: no values of their own</td>
+<td>n/a: no logic</td>
+<td>n/a: covered through the mart tests</td>
+<td>n/a: reads only</td>
+<td>n/a: covered through the mart reconciliations</td>
+<td>n/a: through the metrics</td>
+</tr>
+<tr>
+<td>seeds/seed_challenge_dose_step.csv, seeds/seed_visit_schedule.csv</td>
+<td>New</td>
+<td>uq and nn on keys</td>
+<td>n/a: fixed reference</td>
+<td>covered by P36 and P38 to P40 through their callers</td>
+<td>n/a</td>
+<td>n/a: reference only</td>
+<td>6: ladder values against the profile's ten values (R-11)</td>
+<td>n/a: through test_dim and the change metrics</td>
+</tr>
+<tr>
+<td>models/marts/conformed_dm/*_dim.sql and .yml, 13 dimensions</td>
+<td>New</td>
+<td>uq, nn on every id; accepted values on verdict, band, direction, stage</td>
+<td>n/a: qualifiers only</td>
+<td>the dimensions with derivations through P21, P22, P41 to P43</td>
+<td>each dimension's members cover its facts' keys</td>
+<td>n/a: no source condition</td>
+<td>n/a: through the metric tables</td>
+<td>labels and descriptions read by the accuracy tests</td>
+</tr>
+<tr>
+<td>models/marts/conformed_dm/subject_trial_metric.sql and .yml</td>
+<td>New</td>
+<td>uq, nn on participation_id; fk on 9 keys</td>
+<td>rates and days bounded</td>
+<td>P1 to P26</td>
+<td>one row per subject role</td>
+<td>n/a: no new condition</td>
+<td>6: success counts by arm against the landing's challenge table</td>
+<td>accuracy tests for its 23 metrics; live saved queries q01 to q13, q16 to q18, q22</td>
+</tr>
+<tr>
+<td>models/marts/conformed_dm/subject_segment_metric.sql and .yml</td>
+<td>New</td>
+<td>uq, nn; fk</td>
+<td>days at least 0</td>
+<td>P52</td>
+<td>one row per segment status</td>
+<td>n/a</td>
+<td>n/a: counts proven by Layer 4</td>
+<td>accuracy for its 3 metrics; q09</td>
+</tr>
+<tr>
+<td>models/marts/conformed_dm/outcome_finding_metric.sql and .yml</td>
+<td>New</td>
+<td>uq, nn; fk</td>
+<td>n/a: values kept as sent</td>
+<td>P49 to P51</td>
+<td>rows equal integration's finding items</td>
+<td>n/a</td>
+<td>n/a: rows proven by Layer 4</td>
+<td>accuracy for its 7 metrics; q15, q24</td>
+</tr>
+<tr>
+<td>models/marts/conformed_dm/subject_test_change_metric.sql and .yml</td>
+<td>New</td>
+<td>uq on participation and test; fk</td>
+<td>fold at or above zero (design D-28); steps -9 to 9; flags 0 or 1</td>
+<td>P27 to P43, P28b, P56, P57</td>
+<td>rows equal randomized participations times their trial's tests</td>
+<td>n/a</td>
+<td>6: IgG4 and CXCL13 fold medians and completeness against the landing</td>
+<td>accuracy for its 10 metrics; q14, q15, q19 to q21, q24, q25</td>
+</tr>
+<tr>
+<td>models/marts/conformed_dm/test_subject_pair_metric.sql and .yml</td>
+<td>New</td>
+<td>uq on the three keys; fk</td>
+<td>pair_score in 0, 0.5, 1</td>
+<td>P44 to P48</td>
+<td>pairs equal reactors times non-reactors per test</td>
+<td>n/a</td>
+<td>6: Ara h 2 IgE's power against an independent computation</td>
+<td>accuracy for its 2 metrics; q19, q23</td>
+</tr>
+<tr>
+<td>models/marts/conformed_dm/saved_queries.yml, q01 to q25</td>
+<td>New</td>
+<td>n/a: no table</td>
+<td>n/a</td>
+<td>n/a: no logic</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>live answerability for each</td>
+</tr>
+<tr>
+<td>dbt_project.yml, selectors.yml</td>
+<td>Changed</td>
+<td>n/a: configuration</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: the full build proves them</td>
+</tr>
+<tr>
+<td>setup/infrastructure/clinical_udm_qa_loader.sql, clinical_udm_dev_rayserrano.sql</td>
+<td>New</td>
+<td>n/a: grants</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: the QA run's access checks read them</td>
+</tr>
+<tr>
+<td>profiling/immport/we2348/30_render_post_implementation.py</td>
+<td>Changed</td>
+<td>n/a: a rendering script</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a: its output is a document</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table></div>
+<p>Planned files, before code, at 2026-12-06 16:55Z; after implementation this table is brought current against git diff from qa 10bc306 (k23ki224, step 4).</p>
+<h2>3. Seven-layer proof plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Named artifacts</th>
+<th>Expected result</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Built-ins</td>
+<td>One group per table: uq_, nn_ on every id; fk_ on every foreign key; av_ on the verdict, band, direction and stage values</td>
+<td>No failing row; severity warn</td>
+<td>Applies to all 18 tables</td>
+</tr>
+<tr>
+<td>2 — Expectations</td>
+<td>Four bound groups: rates 0 to 1 (by MetricFlow, proved at Layer 7); dose steps -9 to 9; fold at or above zero (design D-28); pair_score in 0, 0.5, 1; flags 0 or 1</td>
+<td>Within bounds set by definition; severity warn</td>
+<td>Applies; no bound is taken from observed data</td>
+</tr>
+<tr>
+<td>3 — Unit tests</td>
+<td>61 unit tests: P1 to P52, and P7b, P28b, P53 to P59</td>
+<td>Each red before its logic, green after; severity error</td>
+<td>Applies, test first (k23ki224)</td>
+</tr>
+<tr>
+<td>4 — Logic assertions</td>
+<td>Four assertions: one subject_trial_metric row per subject role; finding rows equal integration's items, each value as sent; change rows equal randomized participations times their trial's tests; pairs equal reactors times non-reactors per test</td>
+<td>Zero difference; severity warn</td>
+<td>Applies</td>
+</tr>
+<tr>
+<td>5 — Detectors</td>
+<td>None new</td>
+<td>n/a</td>
+<td>NA: the design integrates nothing and reads no new real-world condition; the outcomes' detectors stand</td>
+</tr>
+<tr>
+<td>6 — Reconciliations</td>
+<td>Three sql_jen reconciliations: success counts by arm against the landing's challenge table; IgG4 and CXCL13 fold medians and end-visit completeness against the landing; Ara h 2 IgE's ranking power against an independent count of concordant pairs</td>
+<td>Each side equal; findings written to CONFIG.DATA_FINDING only on a difference; severity warn</td>
+<td>Applies</td>
+</tr>
+<tr>
+<td>7 — Semantic surface</td>
+<td>Accuracy: 57 tests, one per metric of the design's 1.4 at version 3, under tests/semantic, each the frozen compiled semantic SQL against a derivation from the metric's business definition over the integration tables (k2ki96), with the semantic file's checksum. Protected regression: none. Live answerability: the 26 saved queries (q16b and q19b added with design D-29 and D-31) q01 to q25 (q04 withdrawn)</td>
+<td>Accuracy: zero difference rows, full grain. Live: each resolves, compiles, runs and returns its declared shape</td>
+<td>Applies. Protected regression NA: no saved query exists before this branch, so no protected surface can move. Accuracy: the 57 tests compile locally with MetricFlow (0.214.0, the hosted Semantic Layer's transformations applied) and run in development, on the second branch, claude_ws/we-2353-metrics-proven-against-integration. Resolution: profiling/immport/we2353/02_metricflow_compile_check.py resolves every metric alone, by every dimension, and every saved query, and runs in development before every pull request; it would have caught the later withdrawal filter QA found. Live answerability runs on QA through the hosted Semantic Layer (POC exception, Ray 2026-12-06 10:37 ET)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.1 Full-build guardrails</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifacts</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>deploy/full_build.sh: capture_baseline, seeds, the transform selector with the marts added, detect, test, verify_build</td>
+<td>Every step green; verify_build shows only the new mart tables as movement, every other table unchanged. The structure comparison of the DDL row below is NA for the marts: dbt builds them as tables with no committed DDL; the integration DDL is unchanged and still compared</td>
+</tr>
+<tr>
+<td>The structure comparison: each committed DDL file, one per data model the branch maintains, compared with the structure the build left in that environment, after every build in dev, QA and production (Ray, 2026-11-01)</td>
+<td>Identical, keys and descriptions included; a difference fails the cycle</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Consumer-question probes</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>saved query q1</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>saved query q2</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-3</td>
+<td>saved query q3</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-5</td>
+<td>saved query q5</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-6</td>
+<td>saved query q6</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-7</td>
+<td>saved query q7</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-8</td>
+<td>saved query q8</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-9</td>
+<td>saved query q9</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-10</td>
+<td>saved query q10</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-11</td>
+<td>saved query q11</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-12</td>
+<td>Sisu asked what the data holds</td>
+<td>Answers from the manifest's labels and descriptions alone</td>
+</tr>
+<tr>
+<td>Q-13</td>
+<td>saved query q13</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-14</td>
+<td>saved query q14</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-15</td>
+<td>saved query q15</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-16</td>
+<td>saved query q16</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-17</td>
+<td>saved query q17</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-18</td>
+<td>saved query q18</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-19</td>
+<td>saved query q19</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-20</td>
+<td>saved query q20</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-21</td>
+<td>saved query q21</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-22</td>
+<td>saved query q22</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-23</td>
+<td>saved query q23</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-24</td>
+<td>saved query q24</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+<tr>
+<td>Q-25</td>
+<td>saved query q25</td>
+<td>Returns the answer of design 1.2 at its grain</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each saved query's name is the design's probe name (q01_disposition and so on). Q-13's answer is also proved at Layer 6 against the landing.</p>
+<h3>4.1 Finance workbook and initial UAT proofs</h3>
+<p>For finance reporting branches, name row/key/value parity checks against the shared report query, totals at the declared grain, Excel types/date/rounding checks and refresh preservation of consumer observations. State consumer-review cases, dispositions and acceptance evidence for the exact workbook revision under K#12 I#27. Technical verification does not imply consumer acceptance. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>5. QA on production-shaped data</h2>
+<h3>5.1 Added and changed tests on QA data</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every test of section 3 on CLINICAL_UDM_QA, built by dbt platform's Production job as the loader</td>
+<td>As in section 3</td>
+</tr>
+<tr>
+<td>The full build's verify_build</td>
+<td>Only the mart tables new; everything else unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<p>The QA cycle, for the QA standard's precondition 5 (k2ki167):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Intended data movements</td>
+<td>New: CONFORMED_DM and its 20 tables; REFERENCE's two new seeds. Every other table unchanged</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The QA job</td>
+<td>dbt platform's Production job on qa, as the loader: capture_baseline, seed, the transform and detect selectors, test, verify_build, the full_build.sh series</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Runbook acts</td>
+<td>Before the build, the rollback clone of CLINICAL_UDM_QA; after it, the Semantic Layer role's usage on CONFORMED_DM and select on its current and future tables, granted by the loader</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rollback</td>
+<td>Swap CLINICAL_UDM_QA with its clone; or drop CONFORMED_DM and the two seeds, which nothing else reads</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Consumer access</td>
+<td>The Semantic Layer's role reads every mart table; it writes nothing</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.2 Regression against production</h3>
+<p>NA: no production exists; QA is the proof of concept's database (the POC exception, k129ki954 section 1.3a). The regression is QA against its own rollback clone: every table outside CONFORMED_DM unchanged.</p>
+<h3>5.3 Consumer probes and reconciliations on QA data</h3>
+<p>The 26 saved queries run through dbt platform's Semantic Layer on QA; the three Layer 6 reconciliations read QA's landing and marts.</p>
+<h3>5.4 Layer 7 in the QA collection</h3>
+<p>What QA's first run found (2026-12-06 19:08Z to 19:30Z), and what development now adds so it does not recur: subjects_withdrawn_after_end_visit and later_withdrawal_rate, and with them q18 and 68 metric-by-dimension queries, were refused by MetricFlow, as their filter named the exit's study day as a dimension where it is the key joining study_day_dim. The validator of section 3 checks names and structure, not resolution; the MetricFlow compile check now resolves every query in development (on qa's manifest it reproduces exactly those 71 failures; on the second branch, none).</p>
+<p>Accuracy: the 57 tests on QA, in the QA job's test step once the second branch merges; before that merge they ran read only against CLINICAL_UDM_QA from the workstation, 57 of 57 passing (2026-12-06 19:40Z). Protected regression: NA, as section 3. Live answerability: the 26 saved queries (q16b and q19b added with design D-29 and D-31) through the hosted Semantic Layer, the evidence kept as k2ki96 section 10 lists.</p>
+<h2>6. Test artifact inventory</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifact classification</th>
+<th>Count</th>
+<th>Sections that make up the count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layer 1 groups</td>
+<td>18</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Layer 2 bound groups</td>
+<td>4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Layer 3 unit tests</td>
+<td>61</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Layer 4 assertions</td>
+<td>4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Layer 5 detectors</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Layer 6 reconciliations</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Layer 7 accuracy tests</td>
+<td>57</td>
+<td>3, 5.4</td>
+</tr>
+<tr>
+<td>Layer 7 saved queries</td>
+<td>24</td>
+<td>3, 4, 5.4</td>
+</tr>
+</tbody>
+</table></div>
+<h2>7. Origin</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test or proof</th>
+<th>Design decision proved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1 to P8; Layer 6 success counts</td>
+<td>D-21</td>
+</tr>
+<tr>
+<td>P9 to P20</td>
+<td>D-21, C-3</td>
+</tr>
+<tr>
+<td>P21 to P26</td>
+<td>D-3, D-4, D-6, D-10</td>
+</tr>
+<tr>
+<td>P27 to P35, P37</td>
+<td>D-20</td>
+</tr>
+<tr>
+<td>P36</td>
+<td>D-22</td>
+</tr>
+<tr>
+<td>P38 to P40</td>
+<td>D-24</td>
+</tr>
+<tr>
+<td>P41 to P43</td>
+<td>D-23, C-4</td>
+</tr>
+<tr>
+<td>P44 to P48; Layer 6 ranking power</td>
+<td>D-26</td>
+</tr>
+<tr>
+<td>P49 to P51</td>
+<td>D-17</td>
+</tr>
+<tr>
+<td>P52</td>
+<td>D-2</td>
+</tr>
+<tr>
+<td>P7b</td>
+<td>D-21</td>
+</tr>
+<tr>
+<td>P28b</td>
+<td>D-28</td>
+</tr>
+<tr>
+<td>P53 to P55</td>
+<td>D-31</td>
+</tr>
+<tr>
+<td>P56, P57</td>
+<td>D-20, guide G-3</td>
+</tr>
+<tr>
+<td>P58, P59</td>
+<td>D-18, D-19, guide G-2</td>
+</tr>
+<tr>
+<td>Layer 1</td>
+<td>D-1, D-14, D-15</td>
+</tr>
+<tr>
+<td>Layer 4</td>
+<td>D-1, D-17, D-20, D-26</td>
+</tr>
+<tr>
+<td>Layer 7 accuracy and saved queries</td>
+<td>D-8, D-9, D-12, D-25</td>
+</tr>
+<tr>
+<td>Structure and placement</td>
+<td>D-13, D-27</td>
+</tr>
+</tbody>
+</table></div>
+<p>This plan cites the design's decisions and adds none. A test requiring a missing decision returns to the design.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-06 16:52Z by Claude, for v1.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 958 177): every template section present and filled.</p>
+<p><strong>Standards read for this plan, and when (UTC, 2026-12-06)</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Item</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test Plan template</td>
+<td>k12ki177</td>
+<td>16:50Z</td>
+</tr>
+<tr>
+<td>Branch Delivery Documents, the test plan's sections</td>
+<td>k12ki27</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>Testing Methodology</td>
+<td>knowledge 2</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>PCM unit tests; every file, every layer; logic assertions; reconciliation</td>
+<td>k2ki83, k2ki226, k2ki1, k2ki84</td>
+<td>16:50Z</td>
+</tr>
+<tr>
+<td>Test-Driven Development</td>
+<td>k23ki224</td>
+<td>16:50Z</td>
+</tr>
+<tr>
+<td>Layer 7</td>
+<td>k2ki96</td>
+<td>16:33Z</td>
+</tr>
+<tr>
+<td>QA Testing and Certification</td>
+<td>k2ki167</td>
+<td>16:52Z</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Principles, each with its passage</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Passage</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Executive summary, one row per model with logic, brute-force and unique paths</td>
+<td>Section 1</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Each logic area with dimensions, count, collapse and reason; a named unit test per path (k2ki83)</td>
+<td>Section 2, P1 to P59</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Every changed file across all seven layers, NA with reason (k2ki226)</td>
+<td>2.1, planned files; brought current after code</td>
+<td>Met as planned</td>
+</tr>
+<tr>
+<td>The seven layers in order; Layer 5 NA with reason; severities explicit</td>
+<td>Section 3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Layer 7's three grades (k2ki96)</td>
+<td>Section 3, 5.4</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>One probe per consumer question</td>
+<td>Section 4: 24</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Test first for Layer 3; the other layers after code (k23ki224)</td>
+<td>Section 2's preface; section 3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>QA precondition 5: tests, movements, protected set, questions, runbook, rollback (k2ki167)</td>
+<td>5.1 to 5.4</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Inventory agrees with the sections</td>
+<td>Section 6</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Every test cites its decision; no decision added</td>
+<td>Section 7</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Code in documents: groups, not every query (k12ki27)</td>
+<td>Sections 2 and 3</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>The QA item from its template</td>
+<td>Created before the pull request to qa</td>
+<td>Not yet due</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried:</strong> none of its own; D-1 to D-27 of the design, each cited in section 7.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>
