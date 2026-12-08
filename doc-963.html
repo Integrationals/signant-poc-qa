@@ -80,7 +80,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 <script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
 <section class="page-band"><div class="in"><h1>Design document · This site</h1><p class="lead">The site, the dashboard and Sisu&#x27;s page.</p></div></section>
 <main class="sect"><div class="in">
-<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">This site: design document. Built from Pilot, our knowledge base, knowledge 131 item 963, as of 2026-12-07 00:25 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Design Document</h3>
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">This site: design document. Built from Pilot, our knowledge base, knowledge 131 item 963, as of 2026-12-08 01:21 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Design Document</h3>
 <p><em>Branch Delivery Document</em> — <strong>Level 3 — Design Document</strong></p>
 <div class="tw"><table>
 <thead>
@@ -324,78 +324,23 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 </tr>
 <tr>
 <td>D-3</td>
-<td>Three public repositories: Integrationals/signant-poc, the source, with qa and main; Integrationals/signant-poc-dev and Integrationals/signant-poc-qa, the served pages, each with its CNAME file and an empty .nojekyll, at dev.signant-poc.integrationals.com and qa.signant-poc.integrationals.com</td>
+<td>Four public repositories: Integrationals/signant-poc, the source, with qa and main; Integrationals/signant-poc-dev, signant-poc-qa and signant-poc-prod, the served pages, each with its CNAME file and an empty .nojekyll, at dev.signant-poc.integrationals.com, qa.signant-poc.integrationals.com and signant-poc.integrationals.com; production's address made by setup/site_address.py (task 2368)</td>
 <td>Each environment needs an address of its own so Sisu's function can tell its pages apart</td>
-<td>Ray, 2026-12-06 15:23 and 15:45 ET, answers 2a and 1a; the reference's site environments design (k111ki824, D-2)</td>
-</tr>
-<tr>
-<td>D-4</td>
-<td>Two environments, dev and QA; no production site. tools/environments.json holds each environment's Sisu address; the builder and the publisher take the environment and refuse to run without one</td>
-<td>The QA site is the one Ed reads</td>
-<td>Ray, 2026-12-06 15:23 and 15:41 ET; k111ki824, D-4, D-5</td>
-</tr>
-<tr>
-<td>D-5</td>
-<td>Dev runs every act QA runs, first: publish to signant-poc-dev, the checks against the served dev pages, dev's Sisu called from the dev site, all before any pull request into qa</td>
-<td>Standard: One qa Pull Request per Branch (k12ki564), points 2 and 3</td>
-<td>Ray, 2026-12-06 15:43 ET, answer 1b; k111ki824, D-9</td>
-</tr>
-<tr>
-<td>D-6</td>
-<td>The generated pages are built from Pilot items read through the Pilot connector into a folder outside the repository; no Pilot text is committed; private details are masked before publishing: the Snowflake locator, the dbt host, mail addresses, ids, the Hex app's address</td>
-<td>Pilot holds the original; a public page shows no private detail</td>
-<td>The reference's build.py and its masks</td>
-</tr>
-<tr>
-<td>D-7</td>
-<td>The Documents page lists, by effort and in delivery order, every agreed document of the integration layer (knowledge 121), treatment outcomes (knowledge 129) and the outcome marts (knowledge 130), and this branch's own, without the two first-batch trial profiles</td>
-<td>Each branch document behind the proof, readable by Ed; the two profiles run to about 900,000 characters each</td>
-<td>Ray, 2026-12-06 16:12 ET, answer 2b</td>
-</tr>
-<tr>
-<td>D-8</td>
-<td>Three new items of this knowledge feed the generated pages: the build log, next steps and the dbt guide, each written from the work's records</td>
-<td>The reference built the same pages from items of its own</td>
-<td>Ray, 2026-12-06 16:12 ET, answer 1a</td>
-</tr>
-<tr>
-<td>D-9</td>
-<td>The Hex app: a Hex project in the workspace Integrationals Signant, on the connection Snowflake Signant (CLINICAL_UDM_QA, SIGNANT_WH, role DATABP_SL_RL, dbt's Semantic Layer switched on for Production, environment [id]). Its SQL cells, written and checked by Claude, read the Semantic Layer two ways: saved queries by name, and fixed wide queries carrying many dimensions; the app's pickers filter the returned results and never change a query. The app built by Hex's own agent from one scoped prompt through the Hex command line (token "Hex Signant Token"), framed 960 by 1400 pixels; published and shared publicly by Ray; embedded on the home page with the wrapper at full width</td>
-<td>The reference's route, proven: DataBP Reconciliation queries the Semantic Layer once and filters the results with its Month picker, Hex's documented pattern, since inputs cannot reach a Semantic Layer query; Hex's agent is the specialist for the app</td>
-<td>k111ki463, steps 24 and 25; k111ki802, Hex; Hextor's reading of DataBP Reconciliation and of Hex's documentation (thread 01a24d64, 2026-12-06 17:10 ET); Ray, 2026-12-06 17:11 ET, answers 1y and 3y; the connection test of section 4</td>
-</tr>
-<tr>
-<td>D-12</td>
-<td>One app of four tabs, in order of importance: Did it work? (q13_patch_success, q14_saliva_change, q15_body_reaction, q16_response_and_benefit, q16b_success_by_igg4_band, q22_response_against_benefit); Running the trial (q01 to q11, q25_completeness); Who responds? (q17_full_dose to q21_sjogrens_responders, q23_test_power, q24_antibody_change); Explore, where a reader cuts the trials by any dimension through pickers over the wide queries</td>
-<td>The verdict first; the deep slicing over the many dimensions the outcome marts added, in a tab of its own</td>
-<td>Ray, 2026-12-06 16:58 ET, answer 1a (one app, tabs in importance order); Ray, 2026-12-06 17:11 ET, answer 2y (the Explore tab)</td>
-</tr>
-<tr>
-<td>D-13</td>
-<td>Every consumer surface speaks plain words: no code, SQL, saved query name or database detail on a page, a tab or an answer. The data's names become the everyday names of Standard: Interpreting results for their audiences (k17ki944), each defined where it first appears: the stronger and lighter peanut patch, the dummy, the tolerance antibody, the calming shot, the gathering signal. No surface says positive or negative for a test result; each becomes its plain meaning, such as "Allergic reaction"</td>
-<td>Hiding the database and the SQL is the semantic layer's purpose; they live in the repositories, where Ed is invited</td>
-<td>Ray, 2026-12-06 16:41 and 16:42 ET; k17ki944</td>
-</tr>
-<tr>
-<td>D-14</td>
-<td>Every tab opens on its finding in plain words, and every figure on it opens down to its detail. The tab's pickers, among them who is counted, site, arm and body response, filter wide person-level queries read once through the Semantic Layer; a click on a bar opens the people behind it, each by person code with arm, site and results (the data holds no names); the figures recompute from the filtered rows. With no picker set, every figure equals its saved query, which stays as the check</td>
-<td>A static app is a picture: the reader must be able to ask the next question on the governed numbers, which is what the walkthrough shows Ed</td>
-<td>Ray, 2026-12-06 19:22 to 19:23 ET; the person-level queries read 2026-12-07 00:25Z reproduce the saved queries: success 12, 11 and 3 of 25; tolerance antibody 10.97, 7.57 and 1.27 times; gathering signal 0.45 and 1.03 times; saliva improved 17 of 28 and 9 of 17</td>
-</tr>
-<tr>
-<td>D-10</td>
-<td>Ask Sisu is the reference's Ask page with Sisu's persona and look from the interview prep (k122ki870): the face and its states, with no evidence chips under an answer; it calls Sisu's function for its environment. Sisu's function and code belong to the semantic session; this site supplies the two addresses its function must answer</td>
-<td>One task carries the site and Hex; Sisu's code stays apart, as Morgan's did; the reference's chips under each answer were noise</td>
-<td>Ray, 2026-12-06 15:38 ET; Ray, 2026-12-06 18:57 ET, answer 2y</td>
-</tr>
-<tr>
-<td>D-11</td>
-<td>tools/check.sh runs against the pages where they are served, through Playwright, never as file pages</td>
-<td>From a file page the agent refuses the call</td>
-<td>k111ki824, D-6</td>
+<td>Ray, 2026-12-06 15:23 and 15:45 ET, answers 2a and 1a; production added by task 2363 (Ray, 2026-12-07 18:33 to 19:42 ET); the reference's site environments design (k111ki824, D-2)</td>
 </tr>
 </tbody>
 </table></div>
+<p>| D-4 | Three environments, dev, QA and production. tools/environments.json holds each environment's settings: its Sisu address, its served-pages repository, "data", the copy of the data its Sisu and dashboard read, which the pages name, and "hex", a map from each Hex app's name to its URL, through which pages embed apps by name, the site dealing with the URL and never the app (Ray, 2026-12-07 20:17 to 20:19 ET); the builder and the publisher take the environment and refuse to run without one. No environment is named in the code (Ray, 2026-12-07 19:41 ET) | Ed reads the dev site until the switch, then production's | Ray, 2026-12-06 15:23 and 15:41 ET; task 2363, answers 1y 19:34 ET and 1y 19:42 ET; k111ki824, D-4, D-5 |</p>
+<p>| D-5 | Dev runs every act QA runs, first: publish to signant-poc-dev, the checks against the served dev pages, dev's Sisu called from the dev site, all before any pull request into qa | Standard: One qa Pull Request per Branch (k12ki564), points 2 and 3 | Ray, 2026-12-06 15:43 ET, answer 1b; k111ki824, D-9 |
+| D-6 | The generated pages are built from Pilot items read through the Pilot connector into a folder outside the repository; no Pilot text is committed; private details are masked before publishing: the Snowflake locator, the dbt host, mail addresses, ids, the Hex app's address | Pilot holds the original; a public page shows no private detail | The reference's build.py and its masks |
+| D-7 | The Documents page lists, by effort and in delivery order, every agreed document of the integration layer (knowledge 121), treatment outcomes (knowledge 129) and the outcome marts (knowledge 130), and this branch's own, without the two first-batch trial profiles | Each branch document behind the proof, readable by Ed; the two profiles run to about 900,000 characters each | Ray, 2026-12-06 16:12 ET, answer 2b |
+| D-8 | Three new items of this knowledge feed the generated pages: the build log, next steps and the dbt guide, each written from the work's records | The reference built the same pages from items of its own | Ray, 2026-12-06 16:12 ET, answer 1a |
+| D-9 | The Hex app: a Hex project in the workspace Integrationals Signant, on the connection Snowflake Signant (CLINICAL_UDM_QA, SIGNANT_WH, role DATABP_SL_RL, dbt's Semantic Layer switched on for Production, environment [id]). Its SQL cells, written and checked by Claude, read the Semantic Layer two ways: saved queries by name, and fixed wide queries carrying many dimensions; the app's pickers filter the returned results and never change a query. The app built by Hex's own agent from one scoped prompt through the Hex command line (token "Hex Signant Token"), framed 960 by 1400 pixels; published and shared publicly by Ray; embedded on the home page with the wrapper at full width | The reference's route, proven: DataBP Reconciliation queries the Semantic Layer once and filters the results with its Month picker, Hex's documented pattern, since inputs cannot reach a Semantic Layer query; Hex's agent is the specialist for the app | k111ki463, steps 24 and 25; k111ki802, Hex; Hextor's reading of DataBP Reconciliation and of Hex's documentation (thread 01a24d64, 2026-12-06 17:10 ET); Ray, 2026-12-06 17:11 ET, answers 1y and 3y; the connection test of section 4 |
+| D-12 | One app of four tabs, in order of importance: Did it work? (q13_patch_success, q14_saliva_change, q15_body_reaction, q16_response_and_benefit, q16b_success_by_igg4_band, q22_response_against_benefit); Running the trial (q01 to q11, q25_completeness); Who responds? (q17_full_dose to q21_sjogrens_responders, q23_test_power, q24_antibody_change); Explore, where a reader cuts the trials by any dimension through pickers over the wide queries | The verdict first; the deep slicing over the many dimensions the outcome marts added, in a tab of its own | Ray, 2026-12-06 16:58 ET, answer 1a (one app, tabs in importance order); Ray, 2026-12-06 17:11 ET, answer 2y (the Explore tab) |
+| D-13 | Every consumer surface speaks plain words: no code, SQL, saved query name or database detail on a page, a tab or an answer. The data's names become the everyday names of Standard: Interpreting results for their audiences (k17ki944), each defined where it first appears: the stronger and lighter peanut patch, the dummy, the tolerance antibody, the calming shot, the gathering signal. No surface says positive or negative for a test result; each becomes its plain meaning, such as "Allergic reaction" | Hiding the database and the SQL is the semantic layer's purpose; they live in the repositories, where Ed is invited | Ray, 2026-12-06 16:41 and 16:42 ET; k17ki944 |
+| D-14 | Every tab opens on its finding in plain words, and every figure on it opens down to its detail. The tab's pickers, among them who is counted, site, arm and body response, filter wide person-level queries read once through the Semantic Layer; a click on a bar opens the people behind it, each by person code with arm, site and results (the data holds no names); the figures recompute from the filtered rows. With no picker set, every figure equals its saved query, which stays as the check | A static app is a picture: the reader must be able to ask the next question on the governed numbers, which is what the walkthrough shows Ed | Ray, 2026-12-06 19:22 to 19:23 ET; the person-level queries read 2026-12-07 00:25Z reproduce the saved queries: success 12, 11 and 3 of 25; tolerance antibody 10.97, 7.57 and 1.27 times; gathering signal 0.45 and 1.03 times; saliva improved 17 of 28 and 9 of 17 |
+| D-10 | Ask Sisu is the reference's Ask page with Sisu's persona and look from the interview prep (k122ki870): the face and its states, with no evidence chips under an answer; it calls Sisu's function for its environment. Sisu's function and code belong to the semantic session; this site supplies the two addresses its function must answer | One task carries the site and Hex; Sisu's code stays apart, as Morgan's did; the reference's chips under each answer were noise | Ray, 2026-12-06 15:38 ET; Ray, 2026-12-06 18:57 ET, answer 2y |
+| D-11 | tools/check.sh runs against the pages where they are served, through Playwright, never as file pages | From a file page the agent refuses the call | k111ki824, D-6 |</p>
 <h2>6. Domain specification</h2>
 <h3>6.1 source-to-target map</h3>
 <div class="tw"><table>

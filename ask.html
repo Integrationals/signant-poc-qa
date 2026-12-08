@@ -157,7 +157,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 .band-title{display:flex;align-items:center;gap:20px;margin:0 0 14px}.band-title h1{margin:0}
 .band-face{flex:none;border-radius:50%;box-shadow:0 0 0 3px var(--black)}
 </style>
-<div class="chat" id="chat" data-url="https://b45biqx4cmitgeojx62sldsalq0jgtgo.lambda-url.us-east-1.on.aws/" data-env="qa">
+<div class="chat" id="chat" data-url="https://a7qex6q56ko3mitthiooiroq5u0inaib.lambda-url.us-east-1.on.aws/" data-env="qa">
   <div class="chat-head off" id="chat-head"><svg class="sisu" viewBox="0 0 120 120" width="34" height="34" role="img" aria-label="Sisu, the POC's research agent" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="sh-skin" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f2c9a4"/><stop offset=".75" stop-color="#e6b790"/><stop offset="1" stop-color="#d4a07a"/></radialGradient>
@@ -271,7 +271,7 @@ async function ask(text){
  var iv=setInterval(step,2200);step();
  send.disabled=true;
  for(var attempt=0;attempt<3;attempt++){
-  try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'text/event-stream'},body:JSON.stringify({access_code:c,messages:history})});
+  try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'text/event-stream'},body:JSON.stringify({access_code:c,environment:chat.dataset.env,messages:history})});
    var ct=r.headers.get('content-type')||'';
    if(r.ok&&ct.indexOf('text/event-stream')!==-1){await stream(r,t);break;}
    var b=await r.json().catch(function(){return{error:'upstream'};});

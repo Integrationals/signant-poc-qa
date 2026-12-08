@@ -80,7 +80,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 <script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
 <section class="page-band"><div class="in"><h1>Design document · Sisu, the research agent</h1><p class="lead">Sisu built from DataBP&#x27;s agent: its persona, evidence and deployment.</p></div></section>
 <main class="sect"><div class="in">
-<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">Sisu, the research agent: design document. Built from Pilot, our knowledge base, knowledge 133 item 970, as of 2026-12-07 01:18 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Design Document</h3>
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">Sisu, the research agent: design document. Built from Pilot, our knowledge base, knowledge 133 item 970, as of 2026-12-08 18:25 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Design Document</h3>
 <p><em>Branch Delivery Document</em> — <strong>Level 3 — Design Document</strong></p>
 <div class="tw"><table>
 <thead>
@@ -104,7 +104,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 </tr>
 <tr>
 <td><strong>Status</strong></td>
-<td><strong>v1.1 — AGREED 2026-12-06 (Ray)</strong> — written 2026-12-07 01:18Z</td>
+<td><strong>v1.2 — AGREED 2026-12-06 (Ray); D-2, D-6 and D-7 amended by task 2370, Sisu one function (Ray, 2026-12-08 11:36 ET, answer 1y)</strong> — written 2026-12-08 18:26Z</td>
 </tr>
 <tr>
 <td><strong>Audience</strong></td>
@@ -198,6 +198,16 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 <td>One vault item, absent from the vault when its names were read, 2026-12-06</td>
 <td>Open</td>
 </tr>
+<tr>
+<td>C-2</td>
+<td>Ray Serrano</td>
+<td>Claude, 2026-12-08 11:40 ET</td>
+<td>The environment ids' values are held in the vault item "dbt Environment IDs - Will expire by 12/25/2026", a Secure Note whose text read at 2026-12-08 16:36Z "production [id]" and "qa [id]", written before the two environments were swapped. By the convention that an environment is labelled for the database its id points to, production is now [id] (CLINICAL_UDM) and qa is [id] (CLINICAL_UDM_QA, Ed's). Only Ray writes the vault: the item's lines are swapped, and dev, which reads qa's id, gets a line of its own</td>
+<td>The deploy's copy of the map to Parameter Store (D-2)</td>
+<td>None: nothing is copied from the item until its lines match the convention</td>
+<td>Two values; read 2026-12-08 16:36Z</td>
+<td>Answered by Ray, 2026-12-08 12:02 ET: the item updated at 17:02Z and read back at 17:02Z as "production [id]", "qa [id]", "dev [id]"</td>
+</tr>
 </tbody>
 </table></div>
 <h3>2.3 Questions to source owners</h3>
@@ -286,9 +296,9 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 </tr>
 <tr>
 <td>D-2</td>
-<td>Sisu's tools call dbt's Semantic Layer for Clinical UDM, at https://[dbt host], environment [id], which reads CLINICAL_UDM_QA</td>
-<td>One route to the metrics: Sisu's figures are the Hex app's by construction</td>
-<td>Data reality, row 2; site design D-9</td>
+<td>Sisu's tools call dbt's Semantic Layer for Clinical UDM, at https://[dbt host] The environment is chosen per call: the site's page names its environment, dev, qa or prod, and the function looks that name up in a map of environment ids held in Parameter Store under /signant/sisu/environments/<name>; a name not in the map is refused. Code holds the parameter's name only, never a value; the values are controlled in the vault (C-2) and copied to Parameter Store at deploy, so an environment's id changes with no commit and no promotion (task 2370, Sisu one function; Ray, 2026-12-08 11:00 to 11:36 ET, answer 1y)</td>
+<td>One route to the metrics, and one code for every environment: the id is the only thing that differs, and the call carries it. An environment's name is a label; the control is the map from environment id to database (Ray, 2026-12-08 08:48 ET)</td>
+<td>Data reality, row 2; the three functions read 2026-12-08 10:52 ET: code and libraries identical, the environment id the same in all three; site design D-9</td>
 </tr>
 <tr>
 <td>D-3</td>
@@ -310,15 +320,15 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 </tr>
 <tr>
 <td>D-6</td>
-<td>Secrets live in AWS Parameter Store under /signant/sisu-dev and /signant/sisu-qa, written at deploy from vault items: the Anthropic key from "signant-sisu-key", the Semantic Layer token from "dbt Clinical UDM Semantic Layer Token", the access code from "Agent Code - Sisu" (C-1)</td>
+<td>Secrets live in AWS Parameter Store under the function's own path, /signant/sisu for the one function (D-7), and /signant/sisu-dev for Ed's dev function until it is removed, written at deploy from vault items: the Anthropic key from "signant-sisu-key", the Semantic Layer token from "dbt Clinical UDM Semantic Layer Token", the access code from "Agent Code - Sisu" (C-1)</td>
 <td>Nothing secret in code, files or the page</td>
 <td>Morgan's design D-6</td>
 </tr>
 <tr>
 <td>D-7</td>
-<td>Two functions in AWS [id], us-east-1: signant-sisu-conversation-dev, accepting https://dev.signant-poc.integrationals.com only, and signant-sisu-conversation-qa, accepting https://qa.signant-poc.integrationals.com only; agent/deploy.py takes the environment, dev or qa, and refuses to run without one; values as Morgan's: Python 3.12, 300 seconds, 512 MB, reserved concurrency 2, response streaming, a daily allowance of 200 conversations</td>
-<td>Each site reaches only its own Sisu; the site has no production</td>
-<td>Site design D-3, D-4; Morgan's environments design D-3, D-4</td>
+<td>One function, signant-sisu-conversation, in AWS [id], us-east-1, built in the place of production's function, which nobody read when it was replaced: it accepts https://dev.signant-poc.integrationals.com, https://qa.signant-poc.integrationals.com and https://signant-poc.integrationals.com, and chooses the environment per call (D-2). Until Ed is moved to the permanent site, signant-sisu-conversation-dev keeps serving Ed's dev site unchanged, never redeployed; once he is moved, the dev site's page calls the one function, and the dev and qa functions are removed (task 2370; Ray, 2026-12-08 11:04 ET). Values as Morgan's: Python 3.12, 300 seconds, 512 MB, reserved concurrency 2, response streaming, a daily allowance of 200 conversations. The one function's code changes only by promotion, since Ed reads it once he is moved</td>
+<td>The three functions ran the same code; only the call's environment differs. Ed's readiness is kept by leaving his function alone until he is moved</td>
+<td>Site design D-3, D-4; Morgan's environments design D-3, D-4; the three functions read 2026-12-08 10:52 ET</td>
 </tr>
 <tr>
 <td>D-8</td>
