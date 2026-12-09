@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source profile · The person and demographics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Source profile · The person and demographics</h1><p class="lead">What ImmPort sends about each person, and the age worked back to a generation.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The person and demographics: source profile. Built from Pilot, our knowledge base, knowledge 138 item 994, as of 2026-12-09 08:25 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Branch Data Profiling</h3>
+<p><em>Profiling</em> — <strong>Profile</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2380 (project WE-2296, Signant Health) - Person dimension in marts - branch <code>claude_ws/we-2380-person-dimension-in-marts</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Profiling</em> (K#10 I#15)</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td><code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code></td>
+</tr>
+<tr>
+<td><strong>Template source</strong></td>
+<td>K#10 I#186 — updated 2026-11-16T04:41:29.825Z — SHA-256 8ccdd1550b1a74bb327f52900bf63c160a79440383ef77bd167f1053471a0e6f</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1 - AGREED - written 2026-12-09 08:04Z; agreed as written by Ray Serrano, 2026-12-09 03:24 ET (answer 1y), its one NOT MET compliance item included</strong></td>
+</tr>
+<tr>
+<td><strong>Source system</strong></td>
+<td>ImmPort, the NIAID immunology data archive, through its release files landed in SOURCE_LAND.IMMPORT</td>
+</tr>
+<tr>
+<td><strong>Source location</strong></td>
+<td>SOURCE_LAND.IMMPORT.SUBJECT_DR58, ARM_2_SUBJECT_DR58 (the Sjögren's trial, SDY823); SUBJECT_DR69, ARM_2_SUBJECT_DR69 (the peanut patch trial, SDY1520). Checked against ARM_OR_COHORT_DR58 and DR69, the releases' LK_ lookup tables, and each trial's demographics form (DEMO_R_ASJ02, CF6_DEM_COFAR6)</td>
+</tr>
+<tr>
+<td><strong>Profile date</strong></td>
+<td>2026-12-09</td>
+</tr>
+<tr>
+<td><strong>Profiler</strong></td>
+<td>Claude for Ray Serrano, as CLAUDE_WS; scripts in profiling/immport/we2380 on the branch</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Incremental profiling (section 0): the person's columns in both trials, worked back from the person dimension. Every column of SUBJECT and ARM_2_SUBJECT in both releases, 44 columns; the forms only as a check</td>
+</tr>
+<tr>
+<td><strong>Population</strong></td>
+<td>SUBJECT_DR58 52 rows; ARM_2_SUBJECT_DR58 52; SUBJECT_DR69 86; ARM_2_SUBJECT_DR69 86</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Quality standard</h2>
+<p>This profile follows <em>Standard: Profiling</em> (K#10 I#15): field intent, value discipline, and population for every column, and a verdict of Integrate, Defer, or Reject for each, naming its check. It does not redefine the criteria.</p>
+<h2>2. Data profile</h2>
+<h3>Source ERD</h3>
+<p>Drawn first, before any column is profiled (section 6 of the standard): every source table in scope as it lands, in crow's-foot notation, with its real columns; a relationship solid only where a source declares it, otherwise dashed with its match rate counted in the data; an entity the sources imply but none sends drawn dashed. Stored as an svg block.</p>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="1060" height="494" viewBox="0 0 1060 494"><rect x="20" y="20" width="250" height="197" fill="#ffffff" stroke="#1A1A1A"/><rect x="20" y="20" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A"/><text x="28" y="36" font-family="sans-serif" font-size="12" font-weight="bold">SUBJECT_DR58</text><text x="28" y="57" font-family="monospace" font-size="11">SUBJECT_ACCESSION</text><text x="28" y="72" font-family="monospace" font-size="11">ANCESTRAL_POPULATION</text><text x="28" y="87" font-family="monospace" font-size="11">DESCRIPTION</text><text x="28" y="102" font-family="monospace" font-size="11">ETHNICITY</text><text x="28" y="117" font-family="monospace" font-size="11">GENDER</text><text x="28" y="132" font-family="monospace" font-size="11">RACE</text><text x="28" y="147" font-family="monospace" font-size="11">RACE_SPECIFY</text><text x="28" y="162" font-family="monospace" font-size="11">SPECIES</text><text x="28" y="177" font-family="monospace" font-size="11">STRAIN</text><text x="28" y="192" font-family="monospace" font-size="11">STRAIN_CHARACTERISTICS</text><text x="28" y="207" font-family="monospace" font-size="11">WORKSPACE_ID</text><rect x="400" y="20" width="250" height="197" fill="#ffffff" stroke="#1A1A1A"/><rect x="400" y="20" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A"/><text x="408" y="36" font-family="sans-serif" font-size="12" font-weight="bold">ARM_2_SUBJECT_DR58</text><text x="408" y="57" font-family="monospace" font-size="11">ARM_ACCESSION</text><text x="408" y="72" font-family="monospace" font-size="11">SUBJECT_ACCESSION</text><text x="408" y="87" font-family="monospace" font-size="11">AGE_EVENT</text><text x="408" y="102" font-family="monospace" font-size="11">AGE_EVENT_SPECIFY</text><text x="408" y="117" font-family="monospace" font-size="11">AGE_UNIT</text><text x="408" y="132" font-family="monospace" font-size="11">MAX_SUBJECT_AGE</text><text x="408" y="147" font-family="monospace" font-size="11">MIN_SUBJECT_AGE</text><text x="408" y="162" font-family="monospace" font-size="11">SUBJECT_PHENOTYPE</text><text x="408" y="177" font-family="monospace" font-size="11">SUBJECT_LOCATION</text><text x="408" y="192" font-family="monospace" font-size="11">MAX_SUBJECT_AGE_IN_YEARS</text><text x="408" y="207" font-family="monospace" font-size="11">MIN_SUBJECT_AGE_IN_YEARS</text><rect x="780" y="20" width="250" height="62" fill="#ffffff" stroke="#1A1A1A" stroke-dasharray="6 4"/><rect x="780" y="20" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A" stroke-dasharray="6 4"/><text x="788" y="36" font-family="sans-serif" font-size="12" font-weight="bold">ARM_OR_COHORT_DR58</text><text x="788" y="57" font-family="monospace" font-size="11">ARM_ACCESSION</text><text x="788" y="72" font-family="monospace" font-size="11">STUDY_ACCESSION (SDY823)</text><line x1="270" y1="53" x2="400" y2="68" stroke="#1A1A1A" stroke-dasharray="6 4"/><text x="290" y="47" font-family="sans-serif" font-size="10">one to one, 52 of 52 matched</text><line x1="278" y1="48" x2="278" y2="58" stroke="#1A1A1A"/><line x1="392" y1="63" x2="392" y2="73" stroke="#1A1A1A"/><line x1="650" y1="53" x2="780" y2="53" stroke="#1A1A1A" stroke-dasharray="6 4"/><text x="670" y="47" font-family="sans-serif" font-size="10">many to one, 52 of 52 matched</text><path d="M 650 47 L 660 53 M 650 59 L 660 53" stroke="#1A1A1A"/><line x1="772" y1="48" x2="772" y2="58" stroke="#1A1A1A"/><rect x="20" y="257" width="250" height="197" fill="#ffffff" stroke="#1A1A1A"/><rect x="20" y="257" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A"/><text x="28" y="273" font-family="sans-serif" font-size="12" font-weight="bold">SUBJECT_DR69</text><text x="28" y="294" font-family="monospace" font-size="11">SUBJECT_ACCESSION</text><text x="28" y="309" font-family="monospace" font-size="11">ANCESTRAL_POPULATION</text><text x="28" y="324" font-family="monospace" font-size="11">DESCRIPTION</text><text x="28" y="339" font-family="monospace" font-size="11">ETHNICITY</text><text x="28" y="354" font-family="monospace" font-size="11">GENDER</text><text x="28" y="369" font-family="monospace" font-size="11">RACE</text><text x="28" y="384" font-family="monospace" font-size="11">RACE_SPECIFY</text><text x="28" y="399" font-family="monospace" font-size="11">SPECIES</text><text x="28" y="414" font-family="monospace" font-size="11">STRAIN</text><text x="28" y="429" font-family="monospace" font-size="11">STRAIN_CHARACTERISTICS</text><text x="28" y="444" font-family="monospace" font-size="11">WORKSPACE_ID</text><rect x="400" y="257" width="250" height="197" fill="#ffffff" stroke="#1A1A1A"/><rect x="400" y="257" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A"/><text x="408" y="273" font-family="sans-serif" font-size="12" font-weight="bold">ARM_2_SUBJECT_DR69</text><text x="408" y="294" font-family="monospace" font-size="11">ARM_ACCESSION</text><text x="408" y="309" font-family="monospace" font-size="11">SUBJECT_ACCESSION</text><text x="408" y="324" font-family="monospace" font-size="11">AGE_EVENT</text><text x="408" y="339" font-family="monospace" font-size="11">AGE_EVENT_SPECIFY</text><text x="408" y="354" font-family="monospace" font-size="11">AGE_UNIT</text><text x="408" y="369" font-family="monospace" font-size="11">MAX_SUBJECT_AGE</text><text x="408" y="384" font-family="monospace" font-size="11">MIN_SUBJECT_AGE</text><text x="408" y="399" font-family="monospace" font-size="11">SUBJECT_PHENOTYPE</text><text x="408" y="414" font-family="monospace" font-size="11">SUBJECT_LOCATION</text><text x="408" y="429" font-family="monospace" font-size="11">MAX_SUBJECT_AGE_IN_YEARS</text><text x="408" y="444" font-family="monospace" font-size="11">MIN_SUBJECT_AGE_IN_YEARS</text><rect x="780" y="257" width="250" height="62" fill="#ffffff" stroke="#1A1A1A" stroke-dasharray="6 4"/><rect x="780" y="257" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A" stroke-dasharray="6 4"/><text x="788" y="273" font-family="sans-serif" font-size="12" font-weight="bold">ARM_OR_COHORT_DR69</text><text x="788" y="294" font-family="monospace" font-size="11">ARM_ACCESSION</text><text x="788" y="309" font-family="monospace" font-size="11">STUDY_ACCESSION (SDY1520)</text><line x1="270" y1="290" x2="400" y2="305" stroke="#1A1A1A" stroke-dasharray="6 4"/><text x="290" y="284" font-family="sans-serif" font-size="10">one to one, 86 of 86 matched</text><line x1="278" y1="285" x2="278" y2="295" stroke="#1A1A1A"/><line x1="392" y1="300" x2="392" y2="310" stroke="#1A1A1A"/><line x1="650" y1="290" x2="780" y2="290" stroke="#1A1A1A" stroke-dasharray="6 4"/><text x="670" y="284" font-family="sans-serif" font-size="10">many to one, 86 of 86 matched</text><path d="M 650 284 L 660 290 M 650 296 L 660 290" stroke="#1A1A1A"/><line x1="772" y1="285" x2="772" y2="295" stroke="#1A1A1A"/><text x="20" y="482" font-family="sans-serif" font-size="10">Dashed lines: no relationship is declared by the source; each holds where values match, at the rate shown. Dashed box: the join target, not in scope.</text></svg></p>
+<h3>2.0 Population context</h3>
+<p>138 subjects of two de-identified ImmPort trials, landed in SOURCE_LAND.IMMPORT on 2026-11-25: 52 in the Sjögren's trial (release DR58) and 86 in the peanut patch trial (release DR69). Every percentage is over its own table's rows, which are its trial's subjects. The trials hold no names and no calendar dates for subjects; ages are given in years at a named event. The Sjögren's subjects are adults (24 to 74) and mostly women; the peanut patch subjects are children and young people (4 to 20.3) and mostly male. No test or placeholder subjects were found: every subject sits on an arm of its trial (P-2). The populations are small, so some groups hold one or two people (P-11). One sub-population sits inside the peanut patch's tables: 11 subjects on arm ARM4964, 'Unknown', which the integration layer rules EXCLUDED (seed_immport_vocabulary, design D-8): screened, never randomized. They carry sex, race, ethnicity and an age at screening like every other subject, and no column behaves differently for them, so they are profiled with the rest. Every count in this profile was read by the render, profiling/immport/we2380/03_render_profile.py, at 2026-12-09 08:04Z UTC.</p>
+<h3>2.1 Tables</h3>
+<p>One subsection per table. Each opens with its grain and, for a history, its freshness, volume trend, change rate, and disappearance; then one subsection per column with the analyses section 5 of the standard requires.</p>
+<h4>2.1.1 SUBJECT_DR58</h4>
+<p>The Sjögren's trial (SDY823, release DR58): 52 rows, one per subject: SUBJECT_ACCESSION is unique, 0 duplicates in 52 rows. Landed once, on 2026-11-25, from ImmPort's release file; no history yet, so freshness, volume trend, change rate and disappearance are not applicable to this landing (one load).</p>
+<h5>[IP address] SUBJECT_ACCESSION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 52 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>identifier</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>SUB169215 1 (1.9%), SUB169216 1 (1.9%), SUB169217 1 (1.9%), SUB169218 1 (1.9%), SUB169219 1 (1.9%), SUB169220 1 (1.9%), SUB169221 1 (1.9%), SUB169222 1 (1.9%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject: the person as the trial knows them, ImmPort's accession; already integrated as the subject's party code</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>grain-unique</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] ANCESTRAL_POPULATION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Other 52 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: single value 'Other' on every subject: no signal</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact: only 'Other'</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] DESCRIPTION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 52 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] ETHNICITY</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 3 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Not Hispanic or Latino 46 (88.5%), Hispanic or Latino 5 (9.6%), Not Specified 1 (1.9%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's ethnicity, from ImmPort's value list</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact against LK_ETHNICITY</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] GENDER</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 2 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Female 49 (94.2%), Male 3 (5.8%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's sex as recorded; ImmPort names the column gender</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact against LK_GENDER</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] RACE</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 5 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>White 42 (80.8%), Black or African American 6 (11.5%), Other 2 (3.8%), American Indian or Alaska Native 1 (1.9%), Asian 1 (1.9%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's race, one value per subject, from ImmPort's value list</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact against LK_RACE</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] RACE_SPECIFY</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>2 of 52 (3.8%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>free text</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>White and American Indian or Alaska Native 2 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Defer: race text where RACE is Other; integrate when a consumer question asks for race within Other, normalizing then the release DR69 synonyms (P-9)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: only where RACE is Other</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] SPECIES</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Homo sapiens 52 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: single value 'Homo sapiens': every subject is human</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact: only 'Homo sapiens'</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] STRAIN</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 52 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] STRAIN_CHARACTERISTICS</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 52 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] WORKSPACE_ID</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>identifier</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>5301 52 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: ImmPort's workspace number: archive metadata, one value per release</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact: one value</td>
+</tr>
+</tbody>
+</table></div>
+<h4>2.1.2 ARM_2_SUBJECT_DR58</h4>
+<p>The Sjögren's trial (SDY823, release DR58): 52 rows, one per subject: SUBJECT_ACCESSION is unique, 0 duplicates in 52 rows. Landed once, on 2026-11-25, from ImmPort's release file; no history yet, so freshness, volume trend, change rate and disappearance are not applicable to this landing (one load).</p>
+<h5>[IP address] ARM_ACCESSION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 2 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>identifier</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>ARM3213 33 (63.5%), ARM3214 19 (36.5%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's arm; already integrated as the subject's place on the trial</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>match to ARM_OR_COHORT</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] SUBJECT_ACCESSION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 52 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>identifier</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>SUB169215 1 (1.9%), SUB169216 1 (1.9%), SUB169217 1 (1.9%), SUB169218 1 (1.9%), SUB169219 1 (1.9%), SUB169220 1 (1.9%), SUB169221 1 (1.9%), SUB169222 1 (1.9%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject of the arm assignment: joins the age to its subject</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>grain-unique; match to SUBJECT</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] AGE_EVENT</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Age at enrollment 52 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the event the age is taken at; where it reads 'Other', AGE_EVENT_SPECIFY names the event</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact against LK_AGE_EVENT</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] AGE_EVENT_SPECIFY</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 52 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] AGE_UNIT</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Years 52 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: single value 'Years': the unit of every age, stated in the age's verdict</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact: only 'Years'</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] MAX_SUBJECT_AGE</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 30 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>numeric</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>51 4 (7.7%), 48 3 (5.8%), 56 3 (5.8%), 60 3 (5.8%), 66 3 (5.8%), 35 2 (3.8%), 38 2 (3.8%), 39 2 (3.8%)</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>min 24, P10 38, P25 46.5, median 53, P75 60, P90 66, max 74; mean 52.1, standard deviation 11.05; zeros 0; parseable 52 of 52</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a (numeric)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] MIN_SUBJECT_AGE</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 30 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>numeric</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>51 4 (7.7%), 48 3 (5.8%), 56 3 (5.8%), 60 3 (5.8%), 66 3 (5.8%), 35 2 (3.8%), 38 2 (3.8%), 39 2 (3.8%)</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>min 24, P10 38, P25 46.5, median 53, P75 60, P90 66, max 74; mean 52.1, standard deviation 11.05; zeros 0; parseable 52 of 52</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a (numeric)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] SUBJECT_PHENOTYPE</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 52 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] SUBJECT_LOCATION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 52 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] MAX_SUBJECT_AGE_IN_YEARS</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 30 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>numeric</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>51 4 (7.7%), 48 3 (5.8%), 56 3 (5.8%), 60 3 (5.8%), 66 3 (5.8%), 35 2 (3.8%), 38 2 (3.8%), 39 2 (3.8%)</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>min 24, P10 38, P25 46.5, median 53, P75 60, P90 66, max 74; mean 52.1, standard deviation 11.05; zeros 0; parseable 52 of 52</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a (numeric)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] MIN_SUBJECT_AGE_IN_YEARS</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>52 of 52 (100.0%); 30 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>numeric</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>51 4 (7.7%), 48 3 (5.8%), 56 3 (5.8%), 60 3 (5.8%), 66 3 (5.8%), 35 2 (3.8%), 38 2 (3.8%), 39 2 (3.8%)</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>min 24, P10 38, P25 46.5, median 53, P75 60, P90 66, max 74; mean 52.1, standard deviation 11.05; zeros 0; parseable 52 of 52</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a (numeric)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's age in years at the event AGE_EVENT names (24 to 74)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>range bound 24 to 74; pairs: equals MIN_SUBJECT_AGE</td>
+</tr>
+</tbody>
+</table></div>
+<h4>2.1.3 SUBJECT_DR69</h4>
+<p>The peanut patch trial (SDY1520, release DR69): 86 rows, one per subject: SUBJECT_ACCESSION is unique, 0 duplicates in 86 rows. Landed once, on 2026-11-25, from ImmPort's release file; no history yet, so freshness, volume trend, change rate and disappearance are not applicable to this landing (one load).</p>
+<h5>[IP address] SUBJECT_ACCESSION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 86 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>identifier</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>SUB204615 1 (1.2%), SUB204616 1 (1.2%), SUB204617 1 (1.2%), SUB204618 1 (1.2%), SUB204619 1 (1.2%), SUB204620 1 (1.2%), SUB204621 1 (1.2%), SUB204622 1 (1.2%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject: the person as the trial knows them, ImmPort's accession; already integrated as the subject's party code</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>grain-unique</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] ANCESTRAL_POPULATION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 86 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] DESCRIPTION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 86 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] ETHNICITY</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 2 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Not Hispanic or Latino 81 (94.2%), Hispanic or Latino 5 (5.8%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's ethnicity, from ImmPort's value list</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact against LK_ETHNICITY</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] GENDER</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 2 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Male 54 (62.8%), Female 32 (37.2%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's sex as recorded; ImmPort names the column gender</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact against LK_GENDER</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] RACE</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 4 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>White 73 (84.9%), Other 6 (7.0%), Black or African American 4 (4.7%), Asian 3 (3.5%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's race, one value per subject, from ImmPort's value list</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact against LK_RACE</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] RACE_SPECIFY</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>6 of 86 (7.0%); 4 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>free text</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Mixed 3 (50.0%), Mixed Race 1 (16.7%), multi 1 (16.7%), white and pacific islander 1 (16.7%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Case and synonym variants</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Defer: race text where RACE is Other; integrate when a consumer question asks for race within Other, normalizing then the release DR69 synonyms (P-9)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: only where RACE is Other</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] SPECIES</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Homo sapiens 86 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: single value 'Homo sapiens': every subject is human</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact: only 'Homo sapiens'</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] STRAIN</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 86 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] STRAIN_CHARACTERISTICS</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 86 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] WORKSPACE_ID</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>identifier</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>3133 86 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: ImmPort's workspace number: archive metadata, one value per release</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact: one value</td>
+</tr>
+</tbody>
+</table></div>
+<h4>2.1.4 ARM_2_SUBJECT_DR69</h4>
+<p>The peanut patch trial (SDY1520, release DR69): 86 rows, one per subject: SUBJECT_ACCESSION is unique, 0 duplicates in 86 rows. Landed once, on 2026-11-25, from ImmPort's release file; no history yet, so freshness, volume trend, change rate and disappearance are not applicable to this landing (one load).</p>
+<h5>[IP address] ARM_ACCESSION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 4 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>identifier</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>ARM4961 25 (29.1%), ARM4962 25 (29.1%), ARM4963 25 (29.1%), ARM4964 11 (12.8%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's arm; already integrated as the subject's place on the trial</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>match to ARM_OR_COHORT</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] SUBJECT_ACCESSION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 86 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>identifier</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>SUB204615 1 (1.2%), SUB204616 1 (1.2%), SUB204617 1 (1.2%), SUB204618 1 (1.2%), SUB204619 1 (1.2%), SUB204620 1 (1.2%), SUB204621 1 (1.2%), SUB204622 1 (1.2%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject of the arm assignment: joins the age to its subject</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>grain-unique; match to SUBJECT</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] AGE_EVENT</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Other 86 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the event the age is taken at; where it reads 'Other', AGE_EVENT_SPECIFY names the event</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact against LK_AGE_EVENT</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] AGE_EVENT_SPECIFY</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Age at screening 86 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean (no list)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the name of the age's event where AGE_EVENT is 'Other': 'Age at screening'</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: filled where AGE_EVENT is 'Other'</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] AGE_UNIT</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>Years 86 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: single value 'Years': the unit of every age, stated in the age's verdict</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact: only 'Years'</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] MAX_SUBJECT_AGE</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 62 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>numeric</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>8 4 (4.7%), 12.9 3 (3.5%), 7.2 3 (3.5%), 7.4 3 (3.5%), 7.5 3 (3.5%), 8.5 3 (3.5%), 11 2 (2.3%), 12 2 (2.3%)</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>min 4, P10 5.55, P25 6.98, median 8.15, P75 12.07, P90 14.25, max 20.3; mean 9.43, standard deviation 3.56; zeros 0; parseable 86 of 86</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a (numeric)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] MIN_SUBJECT_AGE</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 62 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>numeric</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>8 4 (4.7%), 12.9 3 (3.5%), 7.2 3 (3.5%), 7.4 3 (3.5%), 7.5 3 (3.5%), 8.5 3 (3.5%), 11 2 (2.3%), 12 2 (2.3%)</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>min 4, P10 5.55, P25 6.98, median 8.15, P75 12.07, P90 14.25, max 20.3; mean 9.43, standard deviation 3.56; zeros 0; parseable 86 of 86</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a (numeric)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] SUBJECT_PHENOTYPE</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>0 of 86 (0.0%); 0 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: empty on every row</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>population bound: 0 populated</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] SUBJECT_LOCATION</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 1 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>controlled discrete</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>United States of America 86 (100.0%)</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>clean</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>Single-value column</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: single value 'United States of America': no signal</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>list-exact: one value</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] MAX_SUBJECT_AGE_IN_YEARS</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 62 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>numeric</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>8 4 (4.7%), 12.9 3 (3.5%), 7.2 3 (3.5%), 7.4 3 (3.5%), 7.5 3 (3.5%), 8.5 3 (3.5%), 11 2 (2.3%), 12 2 (2.3%)</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>min 4, P10 5.55, P25 6.98, median 8.15, P75 12.07, P90 14.25, max 20.3; mean 9.43, standard deviation 3.56; zeros 0; parseable 86 of 86</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a (numeric)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Reject: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+</tbody>
+</table></div>
+<h5>[IP address] MIN_SUBJECT_AGE_IN_YEARS</h5>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Populated</strong></td>
+<td>86 of 86 (100.0%); 62 distinct</td>
+</tr>
+<tr>
+<td><strong>Field intent</strong></td>
+<td>numeric</td>
+</tr>
+<tr>
+<td><strong>Values</strong></td>
+<td>8 4 (4.7%), 12.9 3 (3.5%), 7.2 3 (3.5%), 7.4 3 (3.5%), 7.5 3 (3.5%), 8.5 3 (3.5%), 11 2 (2.3%), 12 2 (2.3%)</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>min 4, P10 5.55, P25 6.98, median 8.15, P75 12.07, P90 14.25, max 20.3; mean 9.43, standard deviation 3.56; zeros 0; parseable 86 of 86</td>
+</tr>
+<tr>
+<td><strong>Discipline tier</strong></td>
+<td>n/a (numeric)</td>
+</tr>
+<tr>
+<td><strong>Reversal risks</strong></td>
+<td>none detected</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td>Integrate: the subject's age in years at the event AGE_EVENT names (4 to 20.3)</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>range bound 4 to 20.3; pairs: equals MIN_SUBJECT_AGE</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 Overlap with existing sources</h3>
+<p>Answered first from the repository, as the standard asks. The staging models read SUBJECT for the accession alone (models/staging/immport/stg_harbor__immport_subject_dr58.sql and _dr69) and ARM_2_SUBJECT for the arm and the accession; no model reads GENDER, RACE, ETHNICITY or any age, and the subject's PERSON row carries only empty name columns (integrator_immport_subject_dr58_person.sql). Production's INTEGRATION.PERSON holds 138 subject persons, 52 plus 86. The trials' start dates, which an age turned into a birth period would need, are already integrated as each trial's Started status (integrator_immport_study_dr58_work_effort_status_trial.sql).</p>
+<p>Each trial's own demographics form carries the same facts in its own codes. They agree with ImmPort's tables:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sjögren's form: DEMO_GENDER equals GENDER</td>
+<td>52 of 52 subjects</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sjögren's form: AGE equals the ImmPort age</td>
+<td>52 of 52 subjects</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Peanut patch form: SEX decodes to GENDER</td>
+<td>86 of 86 subjects</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Peanut patch form: ETHNIC decodes to ETHNICITY</td>
+<td>86 of 86 subjects</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Peanut patch form: AGESCRN equals the ImmPort age</td>
+<td>86 of 86 subjects</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Sjögren's subject whose ethnicity ImmPort gives as 'Not Specified' has an empty DEMO_ETHNIC on the form (1 of 1). The peanut patch form's age at randomization, AGERAND, is filled for 75 subjects and equals the ImmPort age for 46 of 75; ImmPort's age is the screening age (P-6). The forms are already profiled in the integration layer's two trial profiles (k121ki888, k121ki889); here they serve as a check on ImmPort's tables only.</p>
+<h3>2.3 Machine-assisted analyses</h3>
+<p>NA: no column meets a trigger of section 11. No free-text column has more than 50 distinct values (RACE_SPECIFY has 1 and 4), no derived classification is slated to integrate, and no grouping is suspected.</p>
+<h2>3. Profile results</h2>
+<p>Numbered P-1, P-2, ... in one series. An anomaly carries SOLUTION NEEDED and closes with RESOLVED, the resolver, the date, and the solution, in that order.</p>
+<p><strong>P-1. One row per subject in every table.</strong> SUBJECT_ACCESSION is unique in all four: 52 of 52, 52 of 52, 86 of 86 and 86 of 86 rows free of duplicates.</p>
+<p><strong>P-2. Every subject has its age row, and every arm is the trial's.</strong> SUBJECT to ARM_2_SUBJECT, one to one: 52 of 52 and 86 of 86 subjects matched both ways. ARM_2_SUBJECT's arms are all in ARM_OR_COHORT and all on their trial: 52 of 52 on SDY823, 86 of 86 on SDY1520.</p>
+<p><strong>P-3. The demographics, as landed.</strong> Sjögren's: Female 49, Male 3; race White 42, Black or African American 6, Other 2, American Indian or Alaska Native 1, Asian 1; ethnicity Not Hispanic or Latino 46, Hispanic or Latino 5, Not Specified 1. Peanut patch: Male 54, Female 32; race White 73, Other 6, Black or African American 4, Asian 3; ethnicity Not Hispanic or Latino 81, Hispanic or Latino 5.</p>
+<p><strong>P-4. Every coded value is on ImmPort's own list.</strong> GENDER, RACE, ETHNICITY, AGE_EVENT and AGE_UNIT against the release's LK_ tables: 52 of 52 and 86 of 86, 52 of 52 and 86 of 86, 52 of 52 and 86 of 86, 52 of 52 and 86 of 86, 52 of 52 and 86 of 86 rows on the list exactly.</p>
+<p><strong>P-5. Four age columns, one value.</strong> MIN_SUBJECT_AGE, MAX_SUBJECT_AGE and the two _IN_YEARS columns differ on 0 rows in either release (0 in 52, 0 in 52, 0 in 52; 0 in 86, 0 in 86, 0 in 86 rows compared, differences shown first). Each age is a single value, never a range. MIN_SUBJECT_AGE_IN_YEARS integrates and the other three are rejected as duplicates: it is ImmPort's age converted to years, so the integrated age does not depend on AGE_UNIT, which reads 'Years' on every row today. The integration layer's two trial profiles kept MIN_SUBJECT_AGE instead (k121ki888, k121ki889); the values are identical, and this profile's choice rests on the unit alone. The December 7 session listed MIN_SUBJECT_AGE_IN_YEARS. Range plausibility: no zeros, no negatives, and every value parses; each range fits its trial's population as section 2.0 describes it, adults in the Sjögren's trial and children and young people in the peanut patch, with no stray value outside either.</p>
+<p><strong>P-6. The age's event differs by trial.</strong> Sjögren's: AGE_EVENT 'Age at enrollment' on all 52. Peanut patch: AGE_EVENT 'Other' on all 86, with AGE_EVENT_SPECIFY 'Age at screening'; it equals the form's screening age, AGESCRN, on 86 of 86. Within each table the event is one value, but across the 138 subjects it is two, so AGE_EVENT integrates with its specification (the integration layer's profiles rejected it as single-valued within each trial). Whether the peanut patch's screening counts as its enrollment, or the age is named for its event, is a question for the design, carried from the December 7 session.</p>
+<p><strong>P-7. The trials' forms agree with ImmPort's tables</strong> on sex, ethnicity and age for every subject (section 2.2).</p>
+<p><strong>P-8. Sex counts in the peanut patch: 54 male, 32 female.</strong> Counted from SUBJECT_DR69 alone (Male 54, Female 32) and through ARM_2_SUBJECT to the trial's arms, the December 7 session's own join: 54 male and 32 female of 86. The session's 53 and 33 do not reproduce. Its 72 subjects whose randomization age equals the ImmPort age do not reproduce either: 46 of 75.</p>
+<p><strong>P-9. RACE_SPECIFY is filled only where RACE is Other, and always there.</strong> 0 of 2 and 0 of 6 filled rows have another race; 0 of 2 and 0 of 6 subjects with RACE Other lack the text. In release DR69 the text comes in four spellings (Mixed 3, Mixed Race 1, multi 1, white and pacific islander 1), most of them naming a mixed race without its races, while ImmPort's own race list has a value for these subjects, 'Multiracial' (section 4).</p>
+<p><strong>P-10. No detector reports on these columns where it matters.</strong> CONFIG.DATA_FINDING was searched for any finding on a subject table or a gender, race, ethnicity or age column: none in CLINICAL_UDM (production) or CLINICAL_UDM_QA. DEV__CLINICAL_UDM__CLAUDE_WS holds one, detector_sql_jen_immport_person_count of 2026-12-04, 'source 86, target 85' for the peanut patch; dev's INTEGRATION.PERSON holds 138 subject persons today, as production does.</p>
+<p><strong>P-11. Small groups.</strong> Groups of six or fewer people: in the Sjögren's trial Male 3 (gender), Black or African American 6 (race), Other 2 (race), American Indian or Alaska Native 1 (race), Asian 1 (race), Hispanic or Latino 5 (ethnicity), Not Specified 1 (ethnicity); in the peanut patch Other 6 (race), Black or African American 4 (race), Asian 3 (race), Hispanic or Latino 5 (ethnicity). Any cut by these attributes, crossed with arm or site, reaches groups of one. A question for the design.</p>
+<p><strong>P-12. The birth year, worked back from the age, and the generation it gives.</strong> The process from the December 7 session: no subject carries a birth date or a calendar date of their own, but each trial carries its actual start date (Sjögren's 2012-07-01, peanut patch 2013-09-01, already integrated as the trial's Started status). The start date minus the subject's age at its event (P-5, P-6) gives an approximate birth year, read as a generation by Pew Research Center's cut-offs (Silent 1928 to 1945, Boomers 1946 to 1964, Gen X 1965 to 1980, Millennials 1981 to 1996, Gen Z 1997 to 2012). It is approximate because each subject's own enrollment day is unknown: study days count from each subject's own day 0. The second idea of that session, ages taken at several points, narrows nothing: only the peanut patch has two (screening and randomization), and neither carries a calendar date. From the start date alone: Sjögren's Boomers 33, Gen X 13, Silent 4, Millennials 2; peanut patch Gen Z 83, Millennials 3. The boundary count deferred on December 7, re-run here: a subject's possible birth years run from the start date minus the age (less a year for Sjögren's whole-year ages, 0.1 for the peanut patch's one-decimal ages) to the window's end minus the age. Sjögren's window is firm, start to completion (2015-01-30): 13 of 52 could fall either side of a boundary (7 Boomers or Gen X, 5 Silent or Boomers, 1 Gen X or Millennials). The peanut patch has no completion date landed, so its window runs to the initial data release (2020-01-29), a loose bound: 26 of 86 (4 Millennials or Gen Z, and 22 young children who may be born after 2012, past Pew's list). Ray, 2026-12-09 03:21 ET: generation would be nice, but the approximate age is great for enrichment later. Counted by profiling/immport/we2380/06_generation_window.py at 2026-12-09 08:21Z UTC.</p>
+<h2>4. Cleansing advice for source administration</h2>
+<p>For ImmPort's curators of release DR69 (the peanut patch trial).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Problem</th>
+<th>Impact</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Six multi-race subjects are coded RACE 'Other', with free text such as Mixed</td>
+<td>Multiracial subjects cannot be counted from the code</td>
+<td>Code them 'Multiracial', on ImmPort's own list</td>
+</tr>
+<tr>
+<td>2</td>
+<td>AGE_EVENT is 'Other' with 'Age at screening' typed beside it</td>
+<td>The event is readable only from free text</td>
+<td>Add screening to the age event list, or code it</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Integration actions</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Integrate the subject's sex, race and ethnicity from SUBJECT, both releases</td>
+<td>Clean, complete, on ImmPort's lists (P-3, P-4)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Integrate the age in years with the event it is taken at, from ARM_2_SUBJECT</td>
+<td>One value per subject; the event differs by trial (P-5, P-6)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Take ImmPort's tables as the source; the trials' forms stay a check</td>
+<td>They agree on every subject (P-7)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Leave RACE_SPECIFY until a question asks for race within Other</td>
+<td>Two and six rows, DR69's in four spellings (P-9)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Bring the age's naming and the small groups to the design</td>
+<td>Screening against enrollment (P-6); groups of one (P-11)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Verdict summary</h2>
+<p>Each verdict names its check. For a profile of the platform's own surfaces, the verdicts read as fitness: fit, fit under named conditions, unfit.</p>
+<h3>6.1 Integrate</h3>
+<ol>
+<li>SUBJECT_DR58.SUBJECT_ACCESSION: the subject: the person as the trial knows them, ImmPort's accession; already integrated as the subject's party code. Check: grain-unique.</li>
+<li>SUBJECT_DR58.ETHNICITY: the subject's ethnicity, from ImmPort's value list. Check: list-exact against LK_ETHNICITY.</li>
+<li>SUBJECT_DR58.GENDER: the subject's sex as recorded; ImmPort names the column gender. Check: list-exact against LK_GENDER.</li>
+<li>SUBJECT_DR58.RACE: the subject's race, one value per subject, from ImmPort's value list. Check: list-exact against LK_RACE.</li>
+<li>ARM_2_SUBJECT_DR58.ARM_ACCESSION: the subject's arm; already integrated as the subject's place on the trial. Check: match to ARM_OR_COHORT.</li>
+<li>ARM_2_SUBJECT_DR58.SUBJECT_ACCESSION: the subject of the arm assignment: joins the age to its subject. Check: grain-unique; match to SUBJECT.</li>
+<li>ARM_2_SUBJECT_DR58.AGE_EVENT: the event the age is taken at; where it reads 'Other', AGE_EVENT_SPECIFY names the event. Check: list-exact against LK_AGE_EVENT.</li>
+<li>ARM_2_SUBJECT_DR58.MIN_SUBJECT_AGE_IN_YEARS: the subject's age in years at the event AGE_EVENT names (24 to 74). Check: range bound 24 to 74; pairs: equals MIN_SUBJECT_AGE.</li>
+<li>SUBJECT_DR69.SUBJECT_ACCESSION: the subject: the person as the trial knows them, ImmPort's accession; already integrated as the subject's party code. Check: grain-unique.</li>
+<li>SUBJECT_DR69.ETHNICITY: the subject's ethnicity, from ImmPort's value list. Check: list-exact against LK_ETHNICITY.</li>
+<li>SUBJECT_DR69.GENDER: the subject's sex as recorded; ImmPort names the column gender. Check: list-exact against LK_GENDER.</li>
+<li>SUBJECT_DR69.RACE: the subject's race, one value per subject, from ImmPort's value list. Check: list-exact against LK_RACE.</li>
+<li>ARM_2_SUBJECT_DR69.ARM_ACCESSION: the subject's arm; already integrated as the subject's place on the trial. Check: match to ARM_OR_COHORT.</li>
+<li>ARM_2_SUBJECT_DR69.SUBJECT_ACCESSION: the subject of the arm assignment: joins the age to its subject. Check: grain-unique; match to SUBJECT.</li>
+<li>ARM_2_SUBJECT_DR69.AGE_EVENT: the event the age is taken at; where it reads 'Other', AGE_EVENT_SPECIFY names the event. Check: list-exact against LK_AGE_EVENT.</li>
+<li>ARM_2_SUBJECT_DR69.AGE_EVENT_SPECIFY: the name of the age's event where AGE_EVENT is 'Other': 'Age at screening'. Check: population bound: filled where AGE_EVENT is 'Other'.</li>
+<li>ARM_2_SUBJECT_DR69.MIN_SUBJECT_AGE_IN_YEARS: the subject's age in years at the event AGE_EVENT names (4 to 20.3). Check: range bound 4 to 20.3; pairs: equals MIN_SUBJECT_AGE.</li>
+</ol>
+<h3>6.2 Defer</h3>
+<ol>
+<li>SUBJECT_DR58.RACE_SPECIFY: race text where RACE is Other; integrate when a consumer question asks for race within Other, normalizing then the release DR69 synonyms (P-9). Check: population bound: only where RACE is Other.</li>
+<li>SUBJECT_DR69.RACE_SPECIFY: race text where RACE is Other; integrate when a consumer question asks for race within Other, normalizing then the release DR69 synonyms (P-9). Check: population bound: only where RACE is Other.</li>
+</ol>
+<h3>6.3 Reject</h3>
+<ol>
+<li>SUBJECT_DR58.ANCESTRAL_POPULATION: single value 'Other' on every subject: no signal. Check: list-exact: only 'Other'.</li>
+<li>SUBJECT_DR58.DESCRIPTION: empty on every row. Check: population bound: 0 populated.</li>
+<li>SUBJECT_DR58.SPECIES: single value 'Homo sapiens': every subject is human. Check: list-exact: only 'Homo sapiens'.</li>
+<li>SUBJECT_DR58.STRAIN: empty on every row. Check: population bound: 0 populated.</li>
+<li>SUBJECT_DR58.STRAIN_CHARACTERISTICS: empty on every row. Check: population bound: 0 populated.</li>
+<li>SUBJECT_DR58.WORKSPACE_ID: ImmPort's workspace number: archive metadata, one value per release. Check: list-exact: one value.</li>
+<li>ARM_2_SUBJECT_DR58.AGE_EVENT_SPECIFY: empty on every row. Check: population bound: 0 populated.</li>
+<li>ARM_2_SUBJECT_DR58.AGE_UNIT: single value 'Years': the unit of every age, stated in the age's verdict. Check: list-exact: only 'Years'.</li>
+<li>ARM_2_SUBJECT_DR58.MAX_SUBJECT_AGE: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5). Check: match: equals MIN_SUBJECT_AGE_IN_YEARS.</li>
+<li>ARM_2_SUBJECT_DR58.MIN_SUBJECT_AGE: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5). Check: match: equals MIN_SUBJECT_AGE_IN_YEARS.</li>
+<li>ARM_2_SUBJECT_DR58.SUBJECT_PHENOTYPE: empty on every row. Check: population bound: 0 populated.</li>
+<li>ARM_2_SUBJECT_DR58.SUBJECT_LOCATION: empty on every row. Check: population bound: 0 populated.</li>
+<li>ARM_2_SUBJECT_DR58.MAX_SUBJECT_AGE_IN_YEARS: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5). Check: match: equals MIN_SUBJECT_AGE_IN_YEARS.</li>
+<li>SUBJECT_DR69.ANCESTRAL_POPULATION: empty on every row. Check: population bound: 0 populated.</li>
+<li>SUBJECT_DR69.DESCRIPTION: empty on every row. Check: population bound: 0 populated.</li>
+<li>SUBJECT_DR69.SPECIES: single value 'Homo sapiens': every subject is human. Check: list-exact: only 'Homo sapiens'.</li>
+<li>SUBJECT_DR69.STRAIN: empty on every row. Check: population bound: 0 populated.</li>
+<li>SUBJECT_DR69.STRAIN_CHARACTERISTICS: empty on every row. Check: population bound: 0 populated.</li>
+<li>SUBJECT_DR69.WORKSPACE_ID: ImmPort's workspace number: archive metadata, one value per release. Check: list-exact: one value.</li>
+<li>ARM_2_SUBJECT_DR69.AGE_UNIT: single value 'Years': the unit of every age, stated in the age's verdict. Check: list-exact: only 'Years'.</li>
+<li>ARM_2_SUBJECT_DR69.MAX_SUBJECT_AGE: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5). Check: match: equals MIN_SUBJECT_AGE_IN_YEARS.</li>
+<li>ARM_2_SUBJECT_DR69.MIN_SUBJECT_AGE: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5). Check: match: equals MIN_SUBJECT_AGE_IN_YEARS.</li>
+<li>ARM_2_SUBJECT_DR69.SUBJECT_PHENOTYPE: empty on every row. Check: population bound: 0 populated.</li>
+<li>ARM_2_SUBJECT_DR69.SUBJECT_LOCATION: single value 'United States of America': no signal. Check: list-exact: one value.</li>
+<li>ARM_2_SUBJECT_DR69.MAX_SUBJECT_AGE_IN_YEARS: structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5). Check: match: equals MIN_SUBJECT_AGE_IN_YEARS.</li>
+</ol>
+<h2>Appendix — Column inventory</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Column</th>
+<th>Populated</th>
+<th>%</th>
+<th>Distinct</th>
+<th>Field type</th>
+<th>Discipline tier</th>
+<th>Reversal risks</th>
+<th>Verdict</th>
+<th>Reason</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>SUBJECT_DR58.SUBJECT_ACCESSION</td>
+<td>52</td>
+<td>100.0%</td>
+<td>52</td>
+<td>identifier</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject: the person as the trial knows them, ImmPort's accession; already integrated as the subject's party code</td>
+<td>grain-unique</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SUBJECT_DR58.ANCESTRAL_POPULATION</td>
+<td>52</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>Single-value column</td>
+<td>Reject</td>
+<td>single value 'Other' on every subject: no signal</td>
+<td>list-exact: only 'Other'</td>
+</tr>
+<tr>
+<td>3</td>
+<td>SUBJECT_DR58.DESCRIPTION</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SUBJECT_DR58.ETHNICITY</td>
+<td>52</td>
+<td>100.0%</td>
+<td>3</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's ethnicity, from ImmPort's value list</td>
+<td>list-exact against LK_ETHNICITY</td>
+</tr>
+<tr>
+<td>5</td>
+<td>SUBJECT_DR58.GENDER</td>
+<td>52</td>
+<td>100.0%</td>
+<td>2</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's sex as recorded; ImmPort names the column gender</td>
+<td>list-exact against LK_GENDER</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SUBJECT_DR58.RACE</td>
+<td>52</td>
+<td>100.0%</td>
+<td>5</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's race, one value per subject, from ImmPort's value list</td>
+<td>list-exact against LK_RACE</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SUBJECT_DR58.RACE_SPECIFY</td>
+<td>2</td>
+<td>3.8%</td>
+<td>1</td>
+<td>free text</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Defer</td>
+<td>race text where RACE is Other; integrate when a consumer question asks for race within Other, normalizing then the release DR69 synonyms (P-9)</td>
+<td>population bound: only where RACE is Other</td>
+</tr>
+<tr>
+<td>8</td>
+<td>SUBJECT_DR58.SPECIES</td>
+<td>52</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>Single-value column</td>
+<td>Reject</td>
+<td>single value 'Homo sapiens': every subject is human</td>
+<td>list-exact: only 'Homo sapiens'</td>
+</tr>
+<tr>
+<td>9</td>
+<td>SUBJECT_DR58.STRAIN</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>10</td>
+<td>SUBJECT_DR58.STRAIN_CHARACTERISTICS</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>11</td>
+<td>SUBJECT_DR58.WORKSPACE_ID</td>
+<td>52</td>
+<td>100.0%</td>
+<td>1</td>
+<td>identifier</td>
+<td>n/a</td>
+<td>Single-value column</td>
+<td>Reject</td>
+<td>ImmPort's workspace number: archive metadata, one value per release</td>
+<td>list-exact: one value</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ARM_2_SUBJECT_DR58.ARM_ACCESSION</td>
+<td>52</td>
+<td>100.0%</td>
+<td>2</td>
+<td>identifier</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's arm; already integrated as the subject's place on the trial</td>
+<td>match to ARM_OR_COHORT</td>
+</tr>
+<tr>
+<td>13</td>
+<td>ARM_2_SUBJECT_DR58.SUBJECT_ACCESSION</td>
+<td>52</td>
+<td>100.0%</td>
+<td>52</td>
+<td>identifier</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject of the arm assignment: joins the age to its subject</td>
+<td>grain-unique; match to SUBJECT</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ARM_2_SUBJECT_DR58.AGE_EVENT</td>
+<td>52</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>Single-value column</td>
+<td>Integrate</td>
+<td>the event the age is taken at; where it reads 'Other', AGE_EVENT_SPECIFY names the event</td>
+<td>list-exact against LK_AGE_EVENT</td>
+</tr>
+<tr>
+<td>15</td>
+<td>ARM_2_SUBJECT_DR58.AGE_EVENT_SPECIFY</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>16</td>
+<td>ARM_2_SUBJECT_DR58.AGE_UNIT</td>
+<td>52</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>Single-value column</td>
+<td>Reject</td>
+<td>single value 'Years': the unit of every age, stated in the age's verdict</td>
+<td>list-exact: only 'Years'</td>
+</tr>
+<tr>
+<td>17</td>
+<td>ARM_2_SUBJECT_DR58.MAX_SUBJECT_AGE</td>
+<td>52</td>
+<td>100.0%</td>
+<td>30</td>
+<td>numeric</td>
+<td>n/a (numeric)</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+<tr>
+<td>18</td>
+<td>ARM_2_SUBJECT_DR58.MIN_SUBJECT_AGE</td>
+<td>52</td>
+<td>100.0%</td>
+<td>30</td>
+<td>numeric</td>
+<td>n/a (numeric)</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+<tr>
+<td>19</td>
+<td>ARM_2_SUBJECT_DR58.SUBJECT_PHENOTYPE</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>20</td>
+<td>ARM_2_SUBJECT_DR58.SUBJECT_LOCATION</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>21</td>
+<td>ARM_2_SUBJECT_DR58.MAX_SUBJECT_AGE_IN_YEARS</td>
+<td>52</td>
+<td>100.0%</td>
+<td>30</td>
+<td>numeric</td>
+<td>n/a (numeric)</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+<tr>
+<td>22</td>
+<td>ARM_2_SUBJECT_DR58.MIN_SUBJECT_AGE_IN_YEARS</td>
+<td>52</td>
+<td>100.0%</td>
+<td>30</td>
+<td>numeric</td>
+<td>n/a (numeric)</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's age in years at the event AGE_EVENT names (24 to 74)</td>
+<td>range bound 24 to 74; pairs: equals MIN_SUBJECT_AGE</td>
+</tr>
+<tr>
+<td>23</td>
+<td>SUBJECT_DR69.SUBJECT_ACCESSION</td>
+<td>86</td>
+<td>100.0%</td>
+<td>86</td>
+<td>identifier</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject: the person as the trial knows them, ImmPort's accession; already integrated as the subject's party code</td>
+<td>grain-unique</td>
+</tr>
+<tr>
+<td>24</td>
+<td>SUBJECT_DR69.ANCESTRAL_POPULATION</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>25</td>
+<td>SUBJECT_DR69.DESCRIPTION</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>26</td>
+<td>SUBJECT_DR69.ETHNICITY</td>
+<td>86</td>
+<td>100.0%</td>
+<td>2</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's ethnicity, from ImmPort's value list</td>
+<td>list-exact against LK_ETHNICITY</td>
+</tr>
+<tr>
+<td>27</td>
+<td>SUBJECT_DR69.GENDER</td>
+<td>86</td>
+<td>100.0%</td>
+<td>2</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's sex as recorded; ImmPort names the column gender</td>
+<td>list-exact against LK_GENDER</td>
+</tr>
+<tr>
+<td>28</td>
+<td>SUBJECT_DR69.RACE</td>
+<td>86</td>
+<td>100.0%</td>
+<td>4</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's race, one value per subject, from ImmPort's value list</td>
+<td>list-exact against LK_RACE</td>
+</tr>
+<tr>
+<td>29</td>
+<td>SUBJECT_DR69.RACE_SPECIFY</td>
+<td>6</td>
+<td>7.0%</td>
+<td>4</td>
+<td>free text</td>
+<td>n/a</td>
+<td>Case and synonym variants</td>
+<td>Defer</td>
+<td>race text where RACE is Other; integrate when a consumer question asks for race within Other, normalizing then the release DR69 synonyms (P-9)</td>
+<td>population bound: only where RACE is Other</td>
+</tr>
+<tr>
+<td>30</td>
+<td>SUBJECT_DR69.SPECIES</td>
+<td>86</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>Single-value column</td>
+<td>Reject</td>
+<td>single value 'Homo sapiens': every subject is human</td>
+<td>list-exact: only 'Homo sapiens'</td>
+</tr>
+<tr>
+<td>31</td>
+<td>SUBJECT_DR69.STRAIN</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>32</td>
+<td>SUBJECT_DR69.STRAIN_CHARACTERISTICS</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>33</td>
+<td>SUBJECT_DR69.WORKSPACE_ID</td>
+<td>86</td>
+<td>100.0%</td>
+<td>1</td>
+<td>identifier</td>
+<td>n/a</td>
+<td>Single-value column</td>
+<td>Reject</td>
+<td>ImmPort's workspace number: archive metadata, one value per release</td>
+<td>list-exact: one value</td>
+</tr>
+<tr>
+<td>34</td>
+<td>ARM_2_SUBJECT_DR69.ARM_ACCESSION</td>
+<td>86</td>
+<td>100.0%</td>
+<td>4</td>
+<td>identifier</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's arm; already integrated as the subject's place on the trial</td>
+<td>match to ARM_OR_COHORT</td>
+</tr>
+<tr>
+<td>35</td>
+<td>ARM_2_SUBJECT_DR69.SUBJECT_ACCESSION</td>
+<td>86</td>
+<td>100.0%</td>
+<td>86</td>
+<td>identifier</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject of the arm assignment: joins the age to its subject</td>
+<td>grain-unique; match to SUBJECT</td>
+</tr>
+<tr>
+<td>36</td>
+<td>ARM_2_SUBJECT_DR69.AGE_EVENT</td>
+<td>86</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>Single-value column</td>
+<td>Integrate</td>
+<td>the event the age is taken at; where it reads 'Other', AGE_EVENT_SPECIFY names the event</td>
+<td>list-exact against LK_AGE_EVENT</td>
+</tr>
+<tr>
+<td>37</td>
+<td>ARM_2_SUBJECT_DR69.AGE_EVENT_SPECIFY</td>
+<td>86</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean (no list)</td>
+<td>Single-value column</td>
+<td>Integrate</td>
+<td>the name of the age's event where AGE_EVENT is 'Other': 'Age at screening'</td>
+<td>population bound: filled where AGE_EVENT is 'Other'</td>
+</tr>
+<tr>
+<td>38</td>
+<td>ARM_2_SUBJECT_DR69.AGE_UNIT</td>
+<td>86</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>Single-value column</td>
+<td>Reject</td>
+<td>single value 'Years': the unit of every age, stated in the age's verdict</td>
+<td>list-exact: only 'Years'</td>
+</tr>
+<tr>
+<td>39</td>
+<td>ARM_2_SUBJECT_DR69.MAX_SUBJECT_AGE</td>
+<td>86</td>
+<td>100.0%</td>
+<td>62</td>
+<td>numeric</td>
+<td>n/a (numeric)</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+<tr>
+<td>40</td>
+<td>ARM_2_SUBJECT_DR69.MIN_SUBJECT_AGE</td>
+<td>86</td>
+<td>100.0%</td>
+<td>62</td>
+<td>numeric</td>
+<td>n/a (numeric)</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+<tr>
+<td>41</td>
+<td>ARM_2_SUBJECT_DR69.SUBJECT_PHENOTYPE</td>
+<td>0</td>
+<td>0.0%</td>
+<td>0</td>
+<td>empty</td>
+<td>n/a</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>empty on every row</td>
+<td>population bound: 0 populated</td>
+</tr>
+<tr>
+<td>42</td>
+<td>ARM_2_SUBJECT_DR69.SUBJECT_LOCATION</td>
+<td>86</td>
+<td>100.0%</td>
+<td>1</td>
+<td>controlled discrete</td>
+<td>clean</td>
+<td>Single-value column</td>
+<td>Reject</td>
+<td>single value 'United States of America': no signal</td>
+<td>list-exact: one value</td>
+</tr>
+<tr>
+<td>43</td>
+<td>ARM_2_SUBJECT_DR69.MAX_SUBJECT_AGE_IN_YEARS</td>
+<td>86</td>
+<td>100.0%</td>
+<td>62</td>
+<td>numeric</td>
+<td>n/a (numeric)</td>
+<td>none detected</td>
+<td>Reject</td>
+<td>structural duplicate of MIN_SUBJECT_AGE_IN_YEARS: 0 differences (P-5)</td>
+<td>match: equals MIN_SUBJECT_AGE_IN_YEARS</td>
+</tr>
+<tr>
+<td>44</td>
+<td>ARM_2_SUBJECT_DR69.MIN_SUBJECT_AGE_IN_YEARS</td>
+<td>86</td>
+<td>100.0%</td>
+<td>62</td>
+<td>numeric</td>
+<td>n/a (numeric)</td>
+<td>none detected</td>
+<td>Integrate</td>
+<td>the subject's age in years at the event AGE_EVENT names (4 to 20.3)</td>
+<td>range bound 4 to 20.3; pairs: equals MIN_SUBJECT_AGE</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-09 by the author, before the document goes for agreement.</p>
+<p><strong>Template sections</strong>, by infra/workstation/pilot/compliance_sections.py:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Template section</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Branch Data Profiling</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>1. Quality standard</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>2. Data profile</td>
+<td>present, parent of filled subsections</td>
+</tr>
+<tr>
+<td>Source ERD</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>2.0 Population context</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>2.1 Tables</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>2.2 Overlap with existing sources</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>2.3 Machine-assisted analyses</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>3. Profile results</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>4. Cleansing advice for source administration</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>5. Integration actions</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>6. Verdict summary</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>6.1 Integrate</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>6.2 Defer</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>6.3 Reject</td>
+<td>present, filled</td>
+</tr>
+<tr>
+<td>Appendix — Column inventory</td>
+<td>present, filled</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The standards' rules</strong>, each quoted from the standard as read in the same step, by profiling/immport/we2380/05_compliance_rows.py:</p>
+<p>Standards read 2026-12-09 08:07 UTC: Standard: Profiling (k10ki15) and Standard: Branch Delivery Documents (k12ki27).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>The standard's sentence</th>
+<th>Where this profile meets it</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Profiling: "Every column in the source ends the profile with one of three verdicts."</td>
+<td>Appendix: 44 rows, each with Integrate, Defer or Reject</td>
+<td>met</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Profiling: "Every verdict also names the machine-verifiable check that keeps it true"</td>
+<td>Appendix column Check, and each 6.1 to 6.3 item</td>
+<td>met</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Profiling: "The verdict includes the unblocking condition explicitly."</td>
+<td>6.2: RACE_SPECIFY, integrate when a consumer question asks for race within Other</td>
+<td>met</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Profiling: "Populated count and percent of base population."</td>
+<td>2.1, every column's Populated row; Appendix</td>
+<td>met</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Profiling: "Distinct-value count."</td>
+<td>2.1, every column's Populated row; Appendix</td>
+<td>met</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Profiling: "Sample values, explicitly shown, for any non-trivial free-text or degraded-discrete column."</td>
+<td>2.1 Values rows; RACE_SPECIFY's every value shown</td>
+<td>met</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Profiling: "Field intent classification (controlled / intended-discrete-degraded / genuinely free text) with the evidence for the classification."</td>
+<td>2.1 Field intent rows, evidenced by the lookup lists (P-4) and the grains (P-1)</td>
+<td>met</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Profiling: "Top-values table with counts and percent of populated rows."</td>
+<td>2.1 Values rows: each value with its count and percent of populated rows</td>
+<td>met</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Profiling: "Distribution table: min, P10, P25, median, P75, P90, max."</td>
+<td>2.1 Distribution rows of the four age columns per release</td>
+<td>met</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Profiling: "Mean and standard deviation of the populated values"</td>
+<td>2.1 Distribution rows</td>
+<td>met</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Profiling: "Range plausibility commentary"</td>
+<td>P-5, range plausibility</td>
+<td>met</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Profiling: "Grain: the column or column combination that uniquely identifies a row, verified by a duplicate count of zero, with the count printed."</td>
+<td>2.1 table openings; P-1</td>
+<td>met</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Profiling: "Join path documentation: every join needed to connect the tables in the source, with cardinality per hop (1:1, 1:N, N:M) and match rate"</td>
+<td>Source ERD labels; P-2</td>
+<td>met</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Profiling: "Sub-population analysis at the scope level"</td>
+<td>2.0: the 11 subjects on the excluded arm</td>
+<td>met</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Profiling: "Before any column is profiled, the profile draws an entity relationship diagram of every source table in scope as it lands"</td>
+<td>Source ERD</td>
+<td>NOT MET: drawn after the column statistics were read</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Profiling: "is answered first from the repository: the sources it declares and the staging models that read them"</td>
+<td>2.2, first paragraph</td>
+<td>met</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Profiling: "is stated only after the detectors and their findings in OCEAN.CONFIG.DATA_FINDING have been searched for it"</td>
+<td>P-10: CONFIG.DATA_FINDING searched in production, QA and dev</td>
+<td>met</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Profiling: "A fitness judgment cited from another profile is reproduced, never carried"</td>
+<td>P-5, P-6, P-8 and 2.2: every cited count re-run</td>
+<td>met</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Profiling: "If the source has 56 columns, the appendix has 56 rows."</td>
+<td>Appendix: 44 columns, 44 rows</td>
+<td>met</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Profiling: "Sample values appear in the profile, not just in the analyst's scratch work"</td>
+<td>2.1 Values rows</td>
+<td>met</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Profiling: "This section stops short of UDM placement"</td>
+<td>Section 5 names concepts, no table</td>
+<td>met</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Branch Delivery Documents: "Every data number in any delivery document carries the time it was read."</td>
+<td>2.0: every count read by the render at its stated time</td>
+<td>met</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Branch Delivery Documents: "The Status cell is the only place version and state appear, and it carries the write timestamp (UTC, to the minute)"</td>
+<td>Header Status cell</td>
+<td>met</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried.</strong> The source columns the December 7 session listed (decisions log of this knowledge, k138); ImmPort's tables as the source with the trials' forms as a check, proposed in that session and not yet answered; and one departure from the integration layer's trial profiles, the age column (P-5).</p>
+<p><strong>Verdict: one item NOT MET</strong>, the source diagram drawn after the column statistics rather than before. Compliance is incremental, so it stays listed as not met.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

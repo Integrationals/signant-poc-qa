@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA certification · The person and demographics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>QA certification · The person and demographics</h1><p class="lead">The QA tests and the verdict.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The person and demographics: qa certification. Built from Pilot, our knowledge base, knowledge 138 item 1011, as of 2026-12-09 22:46 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Branch QA Test and Certification</h3>
+<p><em>Testing Methodology</em> — <strong>Official QA Certification</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2380, Person dimension in marts (project Signant Clinical UDM), branch claude_ws/we-2380-person-dimension-in-marts-rebased-2 in clinical-udm, release v2026.12.2</td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: QA Testing and Certification</em> (K#2 I#167)</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td><code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code></td>
+</tr>
+<tr>
+<td><strong>Template source</strong></td>
+<td>K#2 I#168 — updated 2026-11-23T19:00:21.730Z — SHA-256 b5dd9bc03fd2e15177594d90158eb9841385a8757d184cf7b1ebd955592b5328</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Integration design k138ki994, test plan k138ki996, guide k138ki997; Mart Design v2 k138ki1006; Mart Test Plan v2 k138ki1007; Mart Implementation Guide v2 k138ki1008; code review v2 k138ki1009 (and k138ki1005 for the integration); the decisions log of knowledge 138; cycle 1, k138ki1010, FAILED on Q-6; the fix's pull request 25</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>OPEN: gates 1 to 4 PASS; gate 5 waits for the Hex and Sisu front ends; gate 6 for the cleanup</strong> (2026-12-09 22:50Z)</td>
+</tr>
+<tr>
+<td><strong>Branch / QA commit</strong></td>
+<td>qa at f0131df: pull request 24 (a73dc50) and the fix, pull request 25 at 4bb7ac3, squashed as f0131df; qa's tree equal to 4bb7ac3</td>
+</tr>
+<tr>
+<td><strong>Pull request</strong></td>
+<td>clinical-udm 24, merged 21:28:43Z, and 25, merged 22:33:15Z, both by Ray</td>
+</tr>
+<tr>
+<td><strong>Clone time</strong></td>
+<td>CLINICAL_UDM_QA replaced by a fresh clone of production CLINICAL_UDM by SYSADMIN, 22:36:57Z (Ray, 17:34 ET, 1y); production is the rollback point</td>
+</tr>
+<tr>
+<td><strong>Roles</strong></td>
+<td>The build by dbt platform as DATABP_DBT_SVC with CLINICAL_UDM_QA_LOADER_ROLE; the runbooks as CLINICAL_UDM_QA_DEPLOY with the loader role; the future grant by Ray as SECURITYADMIN</td>
+</tr>
+<tr>
+<td><strong>Warehouse</strong></td>
+<td>SIGNANT_WH</td>
+</tr>
+<tr>
+<td><strong>Job definition</strong></td>
+<td>"Clinical UDM QA build" ([id]), environment QA ([id]), branch qa</td>
+</tr>
+<tr>
+<td><strong>Environment</strong></td>
+<td>CLINICAL_UDM_QA</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Scope and expected change</h2>
+<h3>1.1 Delivery scope</h3>
+<p>The person's demographics through every layer. Integration: three tables new to QA (PARTY_CLASSIFICATION, PARTY_ITEM, PARTY_ITEM_CLASSIFICATION, by the DDL runbook 02_target_ddl_delta.sh), eight integrators that load them, three read views; the person profile's values in CONFIG.BUILD_BASELINE (runbook 01_build_baseline_profile_values.sql). Mart, redesigned: the fact SUBJECT_SEGMENT_TEST_VISIT_METRIC, a Gray cube at the grain subject, segment, test and visit, and SUBJECT_DIM; the kept dimensions renamed to one pattern with -1, -2 and ALL members; the semantic layer's 55 metrics and 32 saved queries on the fact and subject_dim; the three mart detectors repointed; the logic, unit and Layer 7 tests; the build's dbt sl validate step (dev only; the QA job's steps are unchanged). The fix of pull request 25 (mart design v2.1 D-14): the exit day as subject_dim's key to study_day_dim; the later-withdrawal filter on the subject's exit day; logic_exit_day_on_subject_equals_course.</p>
+<h3>1.2 Intentionally unchanged</h3>
+<p>Every staging, storage and detector model of v2026.12.1 but the three mart detectors; every integration model but the eleven added; DAY_DIM and STUDY_DAY_DIM; the QA job's definition and steps.</p>
+<h3>1.3 Expected movement ledger</h3>
+<p>Integration: PARTY_CLASSIFICATION, PARTY_ITEM and PARTY_ITEM_CLASSIFICATION from absent to loaded. CONFORMED_DM: SUBJECT_SEGMENT_TEST_VISIT_METRIC (3,697 rows in dev) and SUBJECT_DIM (140) from absent to loaded; SEGMENT_DIM, TEST_DIM, VISIT_DIM, FINDING_DIM, CHANGE_DIRECTION_DIM and BASELINE_BAND_DIM rebuilt with renamed columns and a -2 row each; twelve tables of v2026.12.1 no longer built and left in place until dropped after certification (ARM_DIM, TRIAL_DIM, SITE_DIM, DISPOSITION_DIM, CHALLENGE_VERDICT_DIM, BODY_RESPONSE_DIM, BENEFIT_DIM, SUBJECT_TRIAL_METRIC, SUBJECT_SEGMENT_METRIC, SUBJECT_TEST_CHANGE_METRIC, OUTCOME_FINDING_METRIC, TEST_SUBJECT_PAIR_METRIC). REFERENCE.SEED_BUILD_EXPECTATIONS from 76 to 69 rows. The semantic layer's dimension names move from trial__, arm__, site__, disposition__ and the verdicts' to subject__. The Q-16 and Q-20 answers move by the baseline band counting screening failures (decision of the first mart design, carried).</p>
+<h3>1.4 Protected semantic set</h3>
+<p>The 26 saved queries of v2026.12.1, read from production's Semantic Layer before the build and from QA's after it, compared group by group with the names mapped (script 14's map): equal, but for Q-16b and Q-20 (the baseline band) and groups whose counts are zero; Q-6 equal at 26 withdrawals, the cycle 1 failure.</p>
+<h2>2. Preconditions</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Precondition</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Development complete: the governed full development build passed and its warnings are classified</td>
+<td>Met: clean checkout of 4bb7ac3, 22:19Z, 535 tests, no warning; the dbt sl query comparison failed 0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Code review complete</td>
+<td>Met: k138ki1009 with its addendum, complete at 4bb7ac3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The pull request into qa reviewed and merged by an authorized human</td>
+<td>Met: 24 and 25, by Ray</td>
+</tr>
+<tr>
+<td>4</td>
+<td>This record names the exact qa commit</td>
+<td>Met: f0131df</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The branch test plan lists every added or changed test, intended data movement, protected metric, consumer question, runbook step, and rollback act</td>
+<td>Met: k138ki996 and k138ki1007 v2.1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The promotion switch, landing pointer, deployment scripts, job definition, grants, and role expectations read before the first QA build</td>
+<td>Met: section 3.3</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Production-shaped QA preparation</h2>
+<h3>3.1 Fresh clones</h3>
+<p>CLINICAL_UDM_QA, a clone of production CLINICAL_UDM (v2026.12.1), 22:36:57Z, by SYSADMIN, its production grants revoked. Production is the rollback point, read only. SOURCE_LAND is shared, never cloned. Cycle 1 (k138ki1010) failed and is discarded.</p>
+<h3>3.2 Ownership and grants</h3>
+<p>The database owned by CLINICAL_UDM_QA_ROLE, with usage and create schema to the loader and usage to DATABP_SL_RL; all seven schemas and their 123 objects owned by CLINICAL_UDM_QA_LOADER_ROLE. The read runbook's part 1 as the loader (20 tables); part 2, the future grant, by Ray, read 22:37:37Z.</p>
+<h3>3.3 Deployment inputs read before build</h3>
+<p>As cycle 1 (k138ki1010 3.3), unchanged: the QA job [id], environment [id], branch qa, DATABP_DBT_SVC with the loader role. The production job runs as CLINICAL_UDM_LOADER_ROLE: production's DDL runbook runs as that role (decisions log, 16:36 ET).</p>
+<h2>4. Before-build evidence</h2>
+<h3>4.1 Warehouse baseline</h3>
+<p>Read 22:37Z: CONFORMED_DM 20 tables, 22,801 rows; INTEGRATION 53 tables and views, 13,635 rows; REFERENCE 16, 230; STAGING 6 views; STORAGE 26, 2,715; SEED_BUILD_EXPECTATIONS 76 rows; DATA_FINDING 330 detected, as production holds them.</p>
+<h3>4.2 Protected semantic results before build</h3>
+<p>The 26 saved queries of v2026.12.1 from production's Semantic Layer, 22:37Z, all SUCCESSFUL, every fingerprint equal to cycle 1's:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Saved query</th>
+<th>Rows</th>
+<th>Fingerprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q01_disposition</td>
+<td>18</td>
+<td>298c39d71b35</td>
+</tr>
+<tr>
+<td>q02_exits_by_reason</td>
+<td>6</td>
+<td>6680beca7b76</td>
+</tr>
+<tr>
+<td>q03_screening_yield</td>
+<td>7</td>
+<td>b56ad00f5167</td>
+</tr>
+<tr>
+<td>q05_arm_balance</td>
+<td>17</td>
+<td>7759d38aa966</td>
+</tr>
+<tr>
+<td>q06_withdrawal_timing</td>
+<td>18</td>
+<td>a8c8c0cc37bc</td>
+</tr>
+<tr>
+<td>q07_dropout_by_arm</td>
+<td>5</td>
+<td>9ca71b028e81</td>
+</tr>
+<tr>
+<td>q08_site_retention</td>
+<td>6</td>
+<td>3321a092bfab</td>
+</tr>
+<tr>
+<td>q09_segment_progression</td>
+<td>5</td>
+<td>4f414fb116e6</td>
+</tr>
+<tr>
+<td>q10_screening_duration</td>
+<td>2</td>
+<td>ca483775304b</td>
+</tr>
+<tr>
+<td>q11_trials_side_by_side</td>
+<td>2</td>
+<td>57f23cc4f3a7</td>
+</tr>
+<tr>
+<td>q12_what_this_holds</td>
+<td>2</td>
+<td>6cdc17434d6e</td>
+</tr>
+<tr>
+<td>q13_patch_success</td>
+<td>3</td>
+<td>9981f21d2389</td>
+</tr>
+<tr>
+<td>q14_saliva_change</td>
+<td>2</td>
+<td>d4ccf3fdcd68</td>
+</tr>
+<tr>
+<td>q15_body_reaction</td>
+<td>5</td>
+<td>8061c87551fd</td>
+</tr>
+<tr>
+<td>q16_response_and_benefit</td>
+<td>6</td>
+<td>42c1d5333ecb</td>
+</tr>
+<tr>
+<td>q16b_success_by_igg4_band</td>
+<td>4</td>
+<td>60a9be5799cb</td>
+</tr>
+<tr>
+<td>q17_full_dose</td>
+<td>3</td>
+<td>0d4cfeb18ed5</td>
+</tr>
+<tr>
+<td>q18_later_withdrawal</td>
+<td>4</td>
+<td>e0799d4ea355</td>
+</tr>
+<tr>
+<td>q19_screening_test</td>
+<td>11</td>
+<td>6551f6873a84</td>
+</tr>
+<tr>
+<td>q19b_reaction_by_band</td>
+<td>44</td>
+<td>e8b2cb11fde5</td>
+</tr>
+<tr>
+<td>q20_site_gap</td>
+<td>10</td>
+<td>9440e81f7573</td>
+</tr>
+<tr>
+<td>q21_sjogrens_responders</td>
+<td>18</td>
+<td>545fb09c4ac0</td>
+</tr>
+<tr>
+<td>q22_response_against_benefit</td>
+<td>6</td>
+<td>42c1d5333ecb</td>
+</tr>
+<tr>
+<td>q23_test_power</td>
+<td>11</td>
+<td>9b335639e105</td>
+</tr>
+<tr>
+<td>q24_antibody_change</td>
+<td>27</td>
+<td>eb3b3d5defd2</td>
+</tr>
+<tr>
+<td>q25_completeness</td>
+<td>154</td>
+<td>8748fc65bbac</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.3 Pre-build runbook acts</h3>
+<p>Ray's 2y and 3y, 17:34 ET; as CLINICAL_UDM_QA_DEPLOY with CLINICAL_UDM_QA_LOADER_ROLE, 22:38Z: the DDL runbook created the three party tables, owned by the loader; the profile values runbook inserted 14 rows.</p>
+<h2>5. Full QA build</h2>
+<p>Ray's 4y. Run [id] at f0131df, 22:38:30Z to 22:42:35Z, Success: seed 16; transform 158 (132, 26 no-op); mart 25 (11, 14 no-op); detect 39; test 535 (523 pass, 12 no-op); verify_build ok; no warning in any step.</p>
+<h2>6. Branch test battery</h2>
+<h3>6.1 Added and changed tests</h3>
+<p>NOT YET RUN</p>
+<h3>6.2 Complete test-sweep result</h3>
+<p>535 tests: 523 pass, 12 no-op, none warned or failed, the new logic_exit_day_on_subject_equals_course among them.</p>
+<h3>6.3 Warning disposition</h3>
+<p>NOT YET RUN</p>
+<h2>7. Data regression</h2>
+<h3>7.1 Baseline verification</h3>
+<p>NOT YET RUN</p>
+<h3>7.2 Changed-model movements</h3>
+<p>NOT YET RUN</p>
+<h3>7.3 Findings movement</h3>
+<p>No finding raised: 330 detected before and after, none since 22:38Z.</p>
+<h3>7.4 Values outside the baseline</h3>
+<p>NOT YET RUN</p>
+<h3>7.5 Relationship integrity and branch invariants</h3>
+<p>The fact 3,697 points, unique on its four keys; subject_dim 140 rows, 138 exit days; every relationship and logic test of section 6 passed.</p>
+<h2>8. Semantic protection</h2>
+<h3>8.1 Accuracy verification</h3>
+<p>Layer 7: 51 of 51 against route 2, in the build's tests.</p>
+<h3>8.2 Before-and-after value comparison</h3>
+<p>The 26 saved queries from QA's Semantic Layer after the build, 22:45Z, compared with 4.2 by script 14's map and rules: failed 0. Equal 19, Q-6 at 26 withdrawals among them; equal plus groups whose counts are zero 5 (Q-15, Q-19, Q-23, Q-24, Q-25); moved on purpose 2 (Q-16b, Q-20, the baseline band).</p>
+<h3>8.3 Live saved-query answerability</h3>
+<p>All 32 saved queries answer from QA's Semantic Layer. One, Q-10, came back empty on the first read and answered on the second.</p>
+<h2>9. Consumer certification</h2>
+<h3>9.1 Consumer-question probes</h3>
+<p>The six new questions (Q-26 to Q-30, explore_subject_course) answer in QA exactly as dbt sl query answered them in dev: 32, 9, 20, 6, 6 and 112 rows, equal.</p>
+<h3>9.2 Reconciliation</h3>
+<p>NOT YET RUN</p>
+<h3>9.3 QA delivery surface</h3>
+<p>NOT YET RUN</p>
+<h2>10. Operational verification</h2>
+<p>NOT YET RUN</p>
+<h2>11. Rollback and cleanup</h2>
+<p>NOT YET RUN</p>
+<h2>12. Configuration exceptions and permanent corrections</h2>
+<p>NOT YET RUN</p>
+<h2>13. Certification verdict</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Gate</th>
+<th>Verdict</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Environment and the dev build</td>
+<td>PASS</td>
+<td>Sections 2, 3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Full build and branch tests</td>
+<td>PASS</td>
+<td>Sections 5, 6.2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Data regression</td>
+<td>PASS</td>
+<td>Sections 7.3, 7.5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Semantic protection</td>
+<td>PASS</td>
+<td>Sections 8.1 to 8.3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Consumer surfaces</td>
+<td>PENDING</td>
+<td>9.1 passed; 9.3, the Hex and Sisu front ends on QA, not yet repointed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Operations, rollback, and evidence</td>
+<td>NOT TESTED</td>
+<td>None yet</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Cycle verdict:</strong> NOT TESTED</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation guide · The person and demographics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Implementation guide · The person and demographics</h1><p class="lead">Building the cube, step by step.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The person and demographics: implementation guide. Built from Pilot, our knowledge base, knowledge 138 item 1008, as of 2026-12-09 23:03 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Implementation Guide</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Implementation Guide</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2380 — Person dimension in marts — branch <code>claude_ws/we-2380-person-dimension-in-marts</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2380 Mart Design v2 (k138ki1006) — profiling: k138ki994 — test plan: WE-2380 Mart Test Plan v2</td>
+</tr>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td>The v1 build in dev (the baseline for regression); the MetricFlow environment</td>
+</tr>
+<tr>
+<td><strong>Companions</strong></td>
+<td>The integration guide k138ki997; the WE-2353 guide k130ki959, whose prepared parts this guide renames</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v2 — DRAFT</strong> — written 2026-12-09 19:35Z - from the accepted v2 design; supersedes k138ki1003, kept unchanged</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>The implementing and certifying sessions; Ray</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-09</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Purpose and grounding recap</h2>
+<p>This guide implements WE-2380 Mart Design v2 (k138ki1006) and does not relitigate its decisions.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Design decision</th>
+<th>Settled rule used by the implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1, D-2, D-8</td>
+<td>The fact keyed by subject, segment, test and visit, ALL on coarser points; no row key, no level column</td>
+</tr>
+<tr>
+<td>D-3, D-6</td>
+<td>subject_dim from the person's demographics and the course's prepared values; the seven retired dims become ephemeral prep_ parts it reads</td>
+</tr>
+<tr>
+<td>D-4, D-7</td>
+<td>Off-point member keys read -2; every keyed dimension carries -1 and -2</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>Metric filters by entity: course points segment and test ALL; stay points segment not ALL; test points test not ALL and visit ALL; result points visit not ALL</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>tests/marts: one arm per subject</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code in this guide is an illustrative pattern: more than pseudocode, less than shipping code. Do not copy it into the repo; implement it against the branch. Development is done when the output is shown correct against real data, per K#12 I#26.</p>
+<h3>Pattern declaration</h3>
+<ul>
+<li>Patterns instantiated: read markers for every integration read; the WE-2353 detector form (reconciliation_findings); the frozen layer 7 form with route 2</li>
+<li>Patterns introduced: a cube table with a LEVEL column and ALL members; ephemeral prepared parts given to unit tests as SQL; a graph-reading test of the semantic YAML</li>
+</ul>
+<h2>2. Scope</h2>
+<h3>Deliverables</h3>
+<ol>
+<li>A new branch from qa, carrying the successor's work, for a net new pull request. 2. The prepared parts renamed prep_ and the seven retired dims made ephemeral prep_ parts. 3. subject_dim. 4. subject_segment_test_visit_metric. 5. The kept dims renamed to the pattern, with -2 rows. 6. The semantic YAML and saved queries. 7. Tests, detectors and layer 7 regenerated. 8. Build checks and the DDL. 9. The full build from a clean checkout.</li>
+</ol>
+<h3>Finance workbook delivery</h3>
+<p>For finance reporting branches, name the repository generation script, shared mart-level report query and parameters, reproducible generation/refresh steps, workbook metadata and sheets, and preservation of consumer observations under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>Not applicable.</p>
+<h3>What stays the same</h3>
+<p>The integration layer; route 2 of layer 7; the verdict, change and finding logic of WE-2353.</p>
+<h3>Intentionally not done</h3>
+<p>QA and production, until the increment is final in dev (Ray, 05:45 ET).</p>
+<h3>Identity recipes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Natural code</th>
+<th>Surrogate-key composition</th>
+<th>Minting location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>person_metric row</td>
+<td>person, arm, segment, test, visit</td>
+<td>md5 of the five joined by</td>
+<td>, ALL where coarser</td>
+</tr>
+<tr>
+<td>person</td>
+<td>PARTY_ID</td>
+<td>carried</td>
+<td>person_dim.sql</td>
+</tr>
+<tr>
+<td>ALL member</td>
+<td>ALL</td>
+<td>literal</td>
+<td>the three dimensions</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Grounded in code and complete consumer set</h2>
+<p>Every edit below names a file and object read from the stated branch.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Touched object</th>
+<th>Exact file</th>
+<th>Consumers found</th>
+<th>Verification command and clock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The five WE-2353 tables</td>
+<td>models/marts/conformed_dm/*_metric.sql</td>
+<td>saved queries, 3 detectors, 4 logic tests, 57 layer 7 tests, baseline_tables, build expectations</td>
+<td>grep at 2026-12-09 13:55Z</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Baseline</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Baseline ID</th>
+<th>Behavior or value</th>
+<th>Capture command or query</th>
+<th>Captured result and clock</th>
+<th>Reconciliation condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-1 to B-5</td>
+<td>The five tables' values by trial, arm, verdict, segment, test, band, visit; the pairs' power</td>
+<td>setup/runbooks/we-2380/03_mart_baseline.sql</td>
+<td>mart_baseline/B-1.csv to B-5.csv, dev 2026-12-09 13:47Z</td>
+<td>equal, except bands as D-16</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Ordered implementation steps</h2>
+<p><strong>Step 1. Branch.</strong> From fresh qa, claude_ws/we-2380-person-dimension-in-marts-rebased-2, by the successor procedure from -rebased-1.</p>
+<p><strong>Step 2. Prepared parts.</strong> Rename person_metric_<em> to prep_</em> and make arm, trial, site, disposition and the three verdict dims ephemeral prep_ parts; finding_dim's full form becomes prep_finding, read by the parts; unit test refs follow.</p>
+<p><strong>Step 3. subject_dim.</strong> One row per subject: person_dim's demographics and the course from prep_course joined to the retired parts' names; plus -1 and -2.</p>
+<p><strong>Step 4. The fact.</strong> From person_metric: subject_id; course keys and level dropped; exit_study_day on course points; member keys -2 off their points.</p>
+<p><strong>Step 5. Kept dims.</strong> segment_name, segment_phase; trial_name in test and visit; finding_id and finding_name; change_direction_name; -2 rows.</p>
+<p><strong>Step 6. Semantic layer.</strong> The fact's YAML regenerated from v1's: entity filters for points, subject__ dimensions; saved queries repointed.</p>
+<p><strong>Step 7. Tests.</strong> Logic tests and detectors repointed; uniqueness of the four keys; the one-arm and point-shape assertions; layer 7 regenerated with the dimension names mapped.</p>
+<p><strong>Step 8. Build checks.</strong> Baseline set and expectations name the fact and subject_dim; the retired tables dropped from dev; the DDL rewritten.</p>
+<p><strong>Step 9. Full build</strong> from a clean checkout of the tip, then the compile check and the regression against v1.</p>
+<p>Each step states the exact file, object, pattern citation, design or profiling citation, literal first-pass code, expected movement, and any required target rebuild.</p>
+<h2>6. Tests</h2>
+<h3>Existing-test dispositions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Layer</th>
+<th>Disposition: keep, rewrite, or delete</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The prepared parts' unit tests</td>
+<td>3</td>
+<td>keep, refs renamed</td>
+<td>their logic is unchanged</td>
+</tr>
+<tr>
+<td>logic_person_metric_level_shape</td>
+<td>4</td>
+<td>rewrite</td>
+<td>as point shape by ALL keys</td>
+</tr>
+<tr>
+<td>logic_every_metric_declares_its_level</td>
+<td>4</td>
+<td>rewrite</td>
+<td>as every metric declares its points</td>
+</tr>
+<tr>
+<td>Layer 7, 51 tests</td>
+<td>7</td>
+<td>rewrite</td>
+<td>regenerated: dimension names change</td>
+</tr>
+</tbody>
+</table></div>
+<h3>New and changed tests</h3>
+<p>tests/marts/logic_one_arm_per_subject.sql; the fact's uniqueness on its four keys in its YAML.</p>
+<h2>7. Build sequence and verification</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Literal command</th>
+<th>Expected result</th>
+<th>Baseline reconciliation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>MF_PYTHON=<mf python> DBT=~/.venv/dbt/bin/dbt deploy/full_build.sh, on a clean checkout of the tip</td>
+<td>every step ok; no warning</td>
+<td>B-1 to B-5 and v1's values</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Verification queries</h3>
+<p>The rank, both ways: per test, (sum of reactors' ranks - n1(n1+1)/2) / (n1 n0) on person_metric's TEST rows against B-5's mean pair score; equal within 1e-7. The levels: count by LEVEL; 138, 296, 2,140, and 854 TEST rows with a change. The band movement: per test, randomized persons whose band differs from the old change band.</p>
+<h2>8. Decisions recorded in this guide</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Weed-level choice</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G-1</td>
+<td>segment_start_study_day is a plain dimension, not a second study_day entity</td>
+<td>MetricFlow allows one foreign entity per dimension on a semantic model; exit_study_day holds the study_day entity, as v1</td>
+</tr>
+<tr>
+<td>G-2</td>
+<td>prep_finding keeps finding_code for the parts; finding_dim drops it</td>
+<td>The parts find the challenge by its code; the public dimension does not repeat the test's measure</td>
+</tr>
+<tr>
+<td>G-3</td>
+<td>Carried from v1: ephemeral inputs as SQL in unit tests; decimals proved on data</td>
+<td>As v1 G-2, G-3</td>
+</tr>
+<tr>
+<td>G-4</td>
+<td>The fact's semantic primary entity is subject_segment_test_visit_metric, declared on the model, with no column</td>
+<td>MetricFlow needs a primary entity; the fact has no row key (D-8) (code review v2 F-1)</td>
+</tr>
+<tr>
+<td>G-5</td>
+<td>The saved query explore_person_course becomes explore_subject_course</td>
+<td>The wide Explore query reads subjects now (F-1); the Hex app repoints at its front-end step</td>
+</tr>
+<tr>
+<td>G-6</td>
+<td>Sisu's release query reads subject__trial_condition and metric_time__day</td>
+<td>trial_dim's latest release date retired with it; the as-of date is the latest release, D-10 (F-1)</td>
+</tr>
+<tr>
+<td>G-7</td>
+<td>The DDL script declares the grain as the fact's composite key; script 11 regenerates layer 7, script 12 is the regression against v1</td>
+<td>So ER/Studio shows the fact's key; the proofs stay in the repository (F-1)</td>
+</tr>
+<tr>
+<td>G-10</td>
+<td>Sisu's release query names are each environment's setting: the vault note "Sisu release query by environment" ("<name> <json>"), copied by agent/deploy.py to <prefix>/release-query/<name>, read per call by web.release_query; none means an answer without dates</td>
+<td>One code serves production (v2026.12.1 names) and QA (v2026.12.2 names): what differs between environments is a setting, not code (Ray, 18:01 ET, 1y)</td>
+</tr>
+<tr>
+<td>G-9</td>
+<td>The exit day: subject_dim carries exit_study_day as its study_day entity; the fact keeps the column as the course measure, without an entity; the later-withdrawal filter reads Entity('subject__study_day'); the dbt sl query comparison (script 14) runs before the pull request</td>
+<td>Design v2 D-14, after QA certification k138ki1010 failed on Q-6 (Ray, 17:07 ET)</td>
+</tr>
+<tr>
+<td>G-8</td>
+<td>dbt sl validate is a full build step, deploy/sl_validate.sh, failing on any ERROR line; dbt_project.yml names the dbt platform project; dev builds go to the shared dev database DEV__CLINICAL_UDM__RAYSERRANO</td>
+<td>It runs on the token user's development credentials, so the build and the platform read one database (code review v2 F-3; Ray 14:23, 16:01 ET)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Rollback</h2>
+<p>Revert commits 810d677 to 2dc4fd8 and rebuild dev; the five tables return from their SQL.</p>
+<h2>10. What this guide does not cover</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Exclusion</th>
+<th>Canonical home</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QA and production</td>
+<td>The QA certification, after the increment is final in dev</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-09 19:40Z by Claude, before the build.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 1008 176): Unresolved placeholders: 0. Sections not found: 0. compliance section present.</p>
+<p><strong>From the accepted design:</strong> every artifact traces to a decision of WE-2380 Mart Design v2 (Ray, 13:54 ET, 1y); none adds a decision. Checked against the v1 pair (k138ki1002, k138ki1003): the carried prepared parts, unit test paths and regression method keep their form.</p>
+<p><strong>Build, 2026-12-09 21:12Z:</strong> full build of a clean checkout of 8efc5ba into DEV__CLINICAL_UDM__RAYSERRANO: every step ok, dbt sl validate no errors, 534 tests, no warning, no new finding. <strong>Earlier build, 2026-12-09 19:11Z:</strong> full build of a clean checkout of 6bd3ac3, the tip of claude_ws/we-2380-person-dimension-in-marts-rebased-2, on DEV__CLINICAL_UDM__CLAUDE_WS: every step ok; 534 tests, 522 pass and 12 no-op; manifest validation 0 errors, 0 warnings; verify_build no warning; no warning in the log; MetricFlow 3,937 of 3,937 queries. Code review v2 (knowledge 138 item 1009) F-1 fixed here, G-4 to G-7.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

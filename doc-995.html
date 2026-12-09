@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design document · The person and demographics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Design document · The person and demographics</h1><p class="lead">Sex, race and ethnicity and age into the universal model, on published categories.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The person and demographics: design document. Built from Pilot, our knowledge base, knowledge 138 item 995, as of 2026-12-09 10:21 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Design Document</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 3 — Design Document</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2380 (Manager task 2380, under project 2296, Signant Health) — Person dimension in marts — branch <code>claude_ws/we-2380-person-dimension-in-marts</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Profiling: WE-2380 Profile: ImmPort, the person's demographics in both trials (k138ki994), v1 AGREED — related records: the branch knowledge, WE-2380: Person dimension in marts (knowledge 138), whose decisions log holds each answer; WE-2348 Design: integrating the treatment outcomes (k129ki946); the reference architecture, repository data-platform-reference-architecture (PARTY_CLASSIFICATION, PARTY_ITEM); OMB's Statistical Policy Directive 15, 2024</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v3 — DRAFT</strong> — written 2026-12-09 10:21Z <em>(compliance section built; agreement by compliance, pre-approved by Ray 2026-12-09 05:01 ET, answer 1c)</em></td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, who decides; the session that writes the implementation guide</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-09</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>0. Target ERD</h2>
+<p><svg xmlns="http://www.w3.org/2000/svg" width="1060" height="560" viewBox="0 0 1060 560"><rect x="20" y="20" width="250" height="77" fill="#ffffff" stroke="#1A1A1A"/><rect x="20" y="20" width="250" height="24" fill="#ffffff" stroke="#1A1A1A"/><text x="28" y="36" font-family="sans-serif" font-size="12" font-weight="bold">PARTY</text><text x="28" y="57" font-family="monospace" font-size="11">PARTY_ID</text><text x="28" y="72" font-family="monospace" font-size="11">PARTY_CODE</text><text x="28" y="87" font-family="monospace" font-size="11">SOURCE_SYSTEM_ID</text><rect x="20" y="170" width="250" height="92" fill="#ffffff" stroke="#1A1A1A"/><rect x="20" y="170" width="250" height="24" fill="#ffffff" stroke="#1A1A1A"/><text x="28" y="186" font-family="sans-serif" font-size="12" font-weight="bold">PERSON</text><text x="28" y="207" font-family="monospace" font-size="11">PARTY_ID</text><text x="28" y="222" font-family="monospace" font-size="11">FIRST_NAME</text><text x="28" y="237" font-family="monospace" font-size="11">MIDDLE_NAME</text><text x="28" y="252" font-family="monospace" font-size="11">LAST_NAME</text><rect x="400" y="20" width="250" height="107" fill="#ffffff" stroke="#1A1A1A"/><rect x="400" y="20" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A"/><text x="408" y="36" font-family="sans-serif" font-size="12" font-weight="bold">PARTY_CLASSIFICATION (new)</text><text x="408" y="57" font-family="monospace" font-size="11">PARTY_CLASSIFICATION_ID</text><text x="408" y="72" font-family="monospace" font-size="11">PARTY_ID</text><text x="408" y="87" font-family="monospace" font-size="11">CATEGORY_ID</text><text x="408" y="102" font-family="monospace" font-size="11">FROM_DATE</text><text x="408" y="117" font-family="monospace" font-size="11">THRU_DATE</text><rect x="400" y="200" width="250" height="152" fill="#ffffff" stroke="#1A1A1A"/><rect x="400" y="200" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A"/><text x="408" y="216" font-family="sans-serif" font-size="12" font-weight="bold">PARTY_ITEM (new)</text><text x="408" y="237" font-family="monospace" font-size="11">PARTY_ITEM_ID</text><text x="408" y="252" font-family="monospace" font-size="11">PARTY_ID</text><text x="408" y="267" font-family="monospace" font-size="11">ITEM_VALUE</text><text x="408" y="282" font-family="monospace" font-size="11">ITEM_TEXT</text><text x="408" y="297" font-family="monospace" font-size="11">ITEM_DATE</text><text x="408" y="312" font-family="monospace" font-size="11">UNIT_OF_MEASURE_ID</text><text x="408" y="327" font-family="monospace" font-size="11">AS_OF_DATE</text><text x="408" y="342" font-family="monospace" font-size="11">REPORTED_BY</text><rect x="400" y="400" width="250" height="107" fill="#ffffff" stroke="#1A1A1A"/><rect x="400" y="400" width="250" height="24" fill="#B6F9F6" stroke="#1A1A1A"/><text x="408" y="416" font-family="sans-serif" font-size="12" font-weight="bold">PARTY_ITEM_CLASSIFICATION (new)</text><text x="408" y="437" font-family="monospace" font-size="11">PARTY_ITEM_CLASSIFICATION_ID</text><text x="408" y="452" font-family="monospace" font-size="11">PARTY_ITEM_ID</text><text x="408" y="467" font-family="monospace" font-size="11">CATEGORY_ID</text><text x="408" y="482" font-family="monospace" font-size="11">FROM_DATE</text><text x="408" y="497" font-family="monospace" font-size="11">THRU_DATE</text><rect x="780" y="120" width="250" height="107" fill="#ffffff" stroke="#1A1A1A"/><rect x="780" y="120" width="250" height="24" fill="#ffffff" stroke="#1A1A1A"/><text x="788" y="136" font-family="sans-serif" font-size="12" font-weight="bold">CATEGORY</text><text x="788" y="157" font-family="monospace" font-size="11">CATEGORY_ID</text><text x="788" y="172" font-family="monospace" font-size="11">CATEGORY_TYPE_ID</text><text x="788" y="187" font-family="monospace" font-size="11">PARENT_CATEGORY_ID</text><text x="788" y="202" font-family="monospace" font-size="11">CATEGORY_CODE</text><text x="788" y="217" font-family="monospace" font-size="11">CATEGORY_NAME</text><rect x="780" y="20" width="250" height="77" fill="#ffffff" stroke="#1A1A1A"/><rect x="780" y="20" width="250" height="24" fill="#ffffff" stroke="#1A1A1A"/><text x="788" y="36" font-family="sans-serif" font-size="12" font-weight="bold">CATEGORY_TYPE</text><text x="788" y="57" font-family="monospace" font-size="11">CATEGORY_TYPE_ID</text><text x="788" y="72" font-family="monospace" font-size="11">CATEGORY_TYPE_CODE</text><text x="788" y="87" font-family="monospace" font-size="11">CATEGORY_TYPE_NAME</text><rect x="780" y="300" width="250" height="92" fill="#ffffff" stroke="#1A1A1A"/><rect x="780" y="300" width="250" height="24" fill="#ffffff" stroke="#1A1A1A"/><text x="788" y="316" font-family="sans-serif" font-size="12" font-weight="bold">UNIT_OF_MEASURE</text><text x="788" y="337" font-family="monospace" font-size="11">UNIT_OF_MEASURE_ID</text><text x="788" y="352" font-family="monospace" font-size="11">UNIT_OF_MEASURE_CODE</text><text x="788" y="367" font-family="monospace" font-size="11">ABBREVIATION</text><text x="788" y="382" font-family="monospace" font-size="11">DESCRIPTION</text><line x1="400" y1="32" x2="270" y2="32" stroke="#1A1A1A"/><path d="M 400 26 L 390 32 M 400 38 L 390 32" stroke="#1A1A1A" fill="none"/><line x1="275" y1="26" x2="275" y2="38" stroke="#1A1A1A"/><text x="315" y="28" font-family="sans-serif" font-size="10">classifies</text><line x1="650" y1="32" x2="780" y2="132" stroke="#1A1A1A"/><path d="M 650 26 L 660 32 M 650 38 L 660 32" stroke="#1A1A1A" fill="none"/><line x1="775" y1="126" x2="775" y2="138" stroke="#1A1A1A"/><text x="695" y="78" font-family="sans-serif" font-size="10">in</text><line x1="400" y1="212" x2="270" y2="32" stroke="#1A1A1A"/><path d="M 400 206 L 390 212 M 400 218 L 390 212" stroke="#1A1A1A" fill="none"/><line x1="275" y1="26" x2="275" y2="38" stroke="#1A1A1A"/><text x="315" y="118" font-family="sans-serif" font-size="10">describes</text><line x1="650" y1="212" x2="780" y2="312" stroke="#1A1A1A"/><path d="M 650 206 L 660 212 M 650 218 L 660 212" stroke="#1A1A1A" fill="none"/><line x1="775" y1="306" x2="775" y2="318" stroke="#1A1A1A"/><text x="695" y="258" font-family="sans-serif" font-size="10">measured in</text><line x1="525" y1="400" x2="525" y2="352" stroke="#1A1A1A"/><path d="M 519 400 L 525 390 M 531 400 L 525 390" stroke="#1A1A1A" fill="none"/><line x1="519" y1="358" x2="531" y2="358" stroke="#1A1A1A"/><text x="531" y="376" font-family="sans-serif" font-size="10">classifies</text><line x1="650" y1="412" x2="780" y2="142" stroke="#1A1A1A"/><path d="M 650 406 L 660 412 M 650 418 L 660 412" stroke="#1A1A1A" fill="none"/><line x1="775" y1="136" x2="775" y2="148" stroke="#1A1A1A"/><text x="735" y="313" font-family="sans-serif" font-size="10">in</text><line x1="905" y1="120" x2="905" y2="97" stroke="#1A1A1A"/><path d="M 899 120 L 905 110 M 911 120 L 905 110" stroke="#1A1A1A" fill="none"/><line x1="899" y1="103" x2="911" y2="103" stroke="#1A1A1A"/><text x="911" y="108" font-family="sans-serif" font-size="10">of</text><line x1="145" y1="170" x2="145" y2="97" stroke="#1A1A1A"/><line x1="139" y1="164" x2="151" y2="164" stroke="#1A1A1A"/><line x1="139" y1="103" x2="151" y2="103" stroke="#1A1A1A"/><text x="151" y="133" font-family="sans-serif" font-size="10">is a</text><text x="20" y="548" font-family="sans-serif" font-size="10">Solid lines: foreign keys the build declares and tests; crow's foot at the many end, bar at the one end; a person is a party, one to one. Coloured headers: new tables. Audit columns implied.</text></svg></p>
+<p>The diagram is drawn in crow's-foot notation: a bar is one, the three-pronged foot many. PARTY, PERSON, CATEGORY, CATEGORY_TYPE and UNIT_OF_MEASURE exist and keep their columns; PARTY_CLASSIFICATION, PARTY_ITEM and PARTY_ITEM_CLASSIFICATION are new, each with the reference architecture's columns. Every relationship is a foreign key the build declares and tests, so every line is solid. Audit columns are implied and listed in 6.3.</p>
+<h2>1. Purpose</h2>
+<p>This design decides how the person behind each trial subject enters the Clinical UDM's integration layer: their gender, their race and ethnicity, and their age at the trial event it was taken at, held on the subject's existing party in both trials, the Sjögren's trial (SDY823) and the peanut patch trial (SDY1520). The integration layer holds each source's facts in the Universal Data Model's tables, the UDM, Len Silverston's published model, as the reference architecture implements it; the reference architecture is Ray's production dbt project, repository data-platform-reference-architecture. The person dimension of the marts, the tables a dashboard and the agent read, is designed after this integration, from it (DD-1).</p>
+<h2>2. Consumer questions</h2>
+<h3>2.1 Questions from consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked by</th>
+<th>Asked at</th>
+<th>Origin</th>
+<th>Question in the asker's words</th>
+<th>Goal the answer enables</th>
+<th>Answer</th>
+<th>Decision(s)</th>
+<th>Test probe</th>
+<th>State and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Ray Serrano, for Ed Martini</td>
+<td>2026-12-07, 11:12 ET, as task 2360's description dates it</td>
+<td>The WE-2348-2 Treatment outcomes session; task 2360</td>
+<td>The person, with its minimum set: gender, race, ethnicity, age at enrollment in years and an age band</td>
+<td>To cut the trials' outcomes by who the person is</td>
+<td>Gender, race and ethnicity integrated as the person's classifications, the age as the person's measured item with its event (D-1 to D-7); the age band and the dimension are the mart's</td>
+<td>D-1, D-2, D-6, D-7</td>
+<td>Probe Q-1</td>
+<td>Partially answered: the integration is here; the person dimension follows (DD-1)</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>Ray Serrano</td>
+<td>2026-12-07, between 11:12 and 11:24 ET, as task 2360's description dates the session's decisions</td>
+<td>The WE-2348-2 Treatment outcomes session</td>
+<td>"do we have date_of_birth, ha we can figure that out, cant' we"</td>
+<td>To place each person in time: a birth period, a generation</td>
+<td>No birth date is integrated: the sources send none and no subject carries a calendar date (P-12); the age at its event is integrated (D-6, D-7), from which an approximate birth year can be worked back later, for enrichment (P-12)</td>
+<td>D-6, D-7</td>
+<td>Probe Q-2</td>
+<td>Later: the birth year is enrichment, after the integration (DD-2)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 Questions to consumers</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes and clock</th>
+<th>State or answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>NA</td>
+<td>NA</td>
+<td>No question to a consumer is open: every map row was answered by Ray on 2026-12-09</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 Questions to source owners</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asked of</th>
+<th>Raised by and when</th>
+<th>Question</th>
+<th>Decision blocked</th>
+<th>Interim rule</th>
+<th>Measured stakes and clock</th>
+<th>State or answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-1</td>
+<td>ImmPort's curators of release DR69</td>
+<td>Claude, in the profile's cleansing advice, 2026-12-09</td>
+<td>Six multi-race subjects are coded race Other with free text such as Mixed; can they be coded on ImmPort's own list, Multiracial, or with their races?</td>
+<td>D-4, D-5</td>
+<td>The text decides: races it names become rows, text naming none becomes Multiracial</td>
+<td>6 of 86 subjects of SUBJECT_DR69, read 2026-12-09 08:04Z</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>S-2</td>
+<td>ImmPort's curators of release DR69</td>
+<td>Claude, in the profile's cleansing advice, 2026-12-09</td>
+<td>The age's event is Other with Age at screening typed beside it; can screening join the age event list?</td>
+<td>D-7</td>
+<td>The typed text decides the event, Screening</td>
+<td>86 of 86 rows of ARM_2_SUBJECT_DR69, read 2026-12-09 08:04Z</td>
+<td>Open</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Concept</h2>
+<p>A person in a trial is described by who they are, not by what the trial does to them. Some of who they are is a classification: the person falls in a category of a type, Female in gender, Asian in race and ethnicity. A person can fall in several categories of one type: someone who reports two races, or a race and Hispanic origin, falls in each. Some of who they are is measured: an age, in years, taken at a moment of the trial, enrollment in one trial and screening in the other. A measurement means nothing without that moment, so the age carries its event beside it. These trials are de-identified: they send no names, no birth dates and no calendar dates, so nothing here places a person in time except through the trial's own dates, later.</p>
+<h2>4. Data reality</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Measured fact</th>
+<th>Design consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>One row per subject in each of the four tables: 52, 52, 86 and 86 rows free of duplicates</td>
+<td>One gender row and one age per subject; the classification and item keys start from the subject's party code</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>Sjögren's Female 49, Male 3; peanut patch Male 54, Female 32; races White, Black or African American, Asian, American Indian or Alaska Native, Other; ethnicity Hispanic or Latino 5 in each trial</td>
+<td>Gender and race and ethnicity both needed; ten subjects are Hispanic or Latino (D-2)</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Every coded value is on ImmPort's own lists, 52 of 52 and 86 of 86 rows per column</td>
+<td>The code-mapping seed holds ImmPort's full lists; a value outside them is reported (layer 5)</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>The four age columns are one value; MIN_SUBJECT_AGE_IN_YEARS integrates, the age in years; Sjögren's 24 to 74, peanut patch 4.0 to 20.3</td>
+<td>One age per subject, in years (D-6); range 4 to 74 (layer 2)</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>The age's event: Sjögren's Age at enrollment on all 52; peanut patch Other with Age at screening on all 86</td>
+<td>The age is named for its event, Screening resolved from the typed text (D-7)</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>RACE_SPECIFY filled only where RACE is Other: 2 Sjögren's, both White and American Indian or Alaska Native; 6 peanut patch: Mixed 3, Mixed Race 1, multi 1, white and pacific islander 1</td>
+<td>Named races become rows (D-4); text naming none becomes Multiracial (D-5)</td>
+</tr>
+<tr>
+<td>P-11</td>
+<td>Groups of six or fewer people in several categories</td>
+<td>No consequence here: the integration holds every person; how small groups are shown is the mart's (DD-1)</td>
+</tr>
+<tr>
+<td>P-12</td>
+<td>No birth date; the birth year can be worked back from the trial's start date and the age, approximately: 13 of 52 and 26 of 86 could fall either side of a generation boundary</td>
+<td>No birth year integrated (DD-2)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Decisions</h2>
+<p>Decision ids are D-1, D-2, D-3, numbered in order within the document.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Rationale</th>
+<th>Supporting evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1</td>
+<td>The subject's gender: PARTY_CLASSIFICATION on the subject's party, category type GENDER, ImmPort's eight gender values seeded as categories; called gender, as ImmPort names it</td>
+<td>The reference architecture classifies a party in PARTY_CLASSIFICATION against the shared category list</td>
+<td>P-3, P-4</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>Race and ethnicity as one classification, category type RACE_AND_ETHNICITY: one row per subject per category reported; ImmPort's race bridged to its category, plus Hispanic or Latino where its ethnicity says so; Not Hispanic or Latino, Not Specified and Other give no row</td>
+<td>OMB's 2024 directive asks race and ethnicity as one question, every answer that applies</td>
+<td>P-3, P-4; OMB, Statistical Policy Directive 15, 2024</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>The categories are OMB's seven of 2024, seeded from OMB's page: American Indian or Alaska Native, Asian, Black or African American, Hispanic or Latino, Middle Eastern or North African, Native Hawaiian or Pacific Islander, White; ImmPort's Native Hawaiian or Other Pacific Islander bridges to OMB's Native Hawaiian or Pacific Islander</td>
+<td>An official list from an authoritative source, easily taken</td>
+<td>spd15revision.gov, The 2024 Statistical Policy Directive No. 15</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td>A subject with race Other whose text names races gets a row per race named</td>
+<td>The text says which races; three subjects</td>
+<td>P-9</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>A subject with race Other whose text names no race, and ImmPort's own Multiracial, gets one row in category Multiracial, seeded beside OMB's seven</td>
+<td>Their text says several races without naming them; the person dimension reads the row</td>
+<td>P-9</td>
+</tr>
+<tr>
+<td>D-6</td>
+<td>The subject's age: PARTY_ITEM on the subject's party, the age in years in ITEM_VALUE, with the seeded unit Years; typed by PARTY_ITEM_CLASSIFICATION in category type PARTY_ITEM_TYPE, category Age; AS_OF_DATE and ITEM_DATE empty; REPORTED_BY ImmPort</td>
+<td>The reference architecture keeps a party's measured values in PARTY_ITEM, typed by a PARTY_ITEM_TYPE classification, with their unit</td>
+<td>P-5; the reference's integrator_acqai_company_party_item_employees and its classification</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>The age is named for its event, with the event beside it: a second PARTY_ITEM_CLASSIFICATION row in category type AGE_EVENT, ImmPort's eight age events seeded plus Screening; Other resolved by the typed text, Age at screening to Screening</td>
+<td>The trials take it at different events: enrollment, screening</td>
+<td>P-6</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>Keys follow the key method in force, WE-2348's D-19: surrogate_id over named components, parent to child. PARTY_CLASSIFICATION_ID: the subject's party code, the category code, the category type code; PARTY_ITEM_ID: the party code, the item's type code, the event's code; PARTY_ITEM_CLASSIFICATION_ID: the item's components, the category code, the category type code. PARTY_ID is the existing subject party's; CATEGORY_ID the seed's recipe, the category code and its type code. Every code comes from a source column or a seed; the category type and the item type are named in the integrators and guarded against the seeded categories, as the reference architecture does (guide k138ki997, G-1)</td>
+<td>One method for every agent; the reference architecture's recipes are the same parts in the same order</td>
+<td>The integration layer's D-19 (k129ki946); the reference's integrator_hubspot_contact_party_classification</td>
+</tr>
+<tr>
+<td>D-9</td>
+<td>Dates: every FROM_DATE and THRU_DATE empty</td>
+<td>No subject carries a calendar date; the trials are de-identified</td>
+<td>P-12; the profile's 2.0</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>Sources: ImmPort's tables are the source; the trials' own forms stay a check</td>
+<td>They agree on every subject</td>
+<td>P-7</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>New objects follow Object Naming (k12ki147): tables PARTY_CLASSIFICATION, PARTY_ITEM and PARTY_ITEM_CLASSIFICATION; integrators integrator_immport_subject_<release><em>party_classification, integrator_immport_arm_2_subject</em><release><em>party_item_age and integrator_immport_arm_2_subject</em><release><em>party_item_classification_age; read views party_classification_read, party_item_read and party_item_classification_read; detectors detector_immport</em><list>_code_outside_dictionary; the code mappings as rows of the trials' code-mapping seed, seed_immport_vocabulary; the categories as rows of seed_category_type and seed_category; the unit a row of the unit seed</td>
+<td>The names the integration layer uses for the same objects</td>
+<td>WE-2348's D-13 (k129ki946)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Domain specification</h2>
+<h3>6.1 source-to-target map</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Source table</th>
+<th>Source column</th>
+<th>UDM table</th>
+<th>UDM column</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImmPort, SDY823</td>
+<td>SUBJECT_DR58</td>
+<td>SUBJECT_ACCESSION</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>PARTY_ID</td>
+<td>The person being classified: the subject's existing party, found from its party code, already integrated. One subject row gives one row here per category: gender, and each race or ethnicity reported. Key: PARTY_CLASSIFICATION_ID from the party code, the category code and the category type code (D-8). Examples: (1) SUB169215 is classified Female. (2) SUB169215 is classified Black or African American.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>GENDER</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>One row per subject, category type GENDER, named as ImmPort names it; the code from the code-mapping seed's GENDER list, ImmPort's value in capitals (Female, FEMALE); ImmPort's eight gender values seeded as categories. FROM_DATE and THRU_DATE empty (D-1, D-9). Examples: (1) SUB169215's gender is Female. (2) SUB169220's gender is Male.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>RACE</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>One row per subject whose race is a named race, category type RACE_AND_ETHNICITY, OMB's seven 2024 categories seeded from OMB's page; the code from the seed's RACE list, ImmPort's value bridged to OMB's name, the same words except Native Hawaiian or Other Pacific Islander, which OMB calls Native Hawaiian or Pacific Islander; ImmPort's Multiracial to Multiracial. Race Other gives no row here; RACE_SPECIFY decides. Not Specified and Unknown give no row (D-2, D-3, D-5). Examples: (1) SUB169215 reports Black or African American. (2) SUB169216 reports White.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>RACE_SPECIFY</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>Only where RACE is Other, 2 subjects: one row per race the text names, from the seed's RACE_SPECIFY list (D-4). Both read White and American Indian or Alaska Native, so each gets two rows. Examples: (1) SUB169246 reports White. (2) SUB169246 also reports American Indian or Alaska Native.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ETHNICITY</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>A further row, Hispanic or Latino, only where ETHNICITY says Hispanic or Latino, 5 subjects, from the seed's ETHNICITY list; Not Hispanic or Latino, Not Specified and Other give no row, the combined question having no such category (D-2). Examples: (1) SUB169228 reports Hispanic or Latino, beside White. (2) SUB169237 reports Hispanic or Latino, beside White.</td>
+</tr>
+<tr>
+<td>ImmPort, SDY1520</td>
+<td>SUBJECT_DR69</td>
+<td>SUBJECT_ACCESSION</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>PARTY_ID</td>
+<td>As release DR58 (D-8). Examples: (1) SUB204615 is classified Male. (2) SUB204615 is classified White.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>GENDER</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>As release DR58 (D-1, D-9). Examples: (1) SUB204615's gender is Male. (2) SUB204616's gender is Female.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>RACE</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>As release DR58 (D-2, D-3). Examples: (1) SUB204615 reports White. (2) SUB204638 reports Black or African American.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>RACE_SPECIFY</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>Only where RACE is Other, 6 subjects, from the seed's RACE_SPECIFY list, matched without regard to case. SUB204668 wrote white and pacific islander: two rows, White and Native Hawaiian or Pacific Islander (D-4). The five whose text names no race (Mixed 3, Mixed Race 1, multi 1): one row each in category Multiracial, seeded beside OMB's seven (D-5). Examples: (1) SUB204668 reports Native Hawaiian or Pacific Islander. (2) SUB204635 reports Multiracial.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>ETHNICITY</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>As release DR58, 5 subjects (D-2). Examples: (1) SUB204633 reports Hispanic or Latino, beside White. (2) SUB204652 reports Hispanic or Latino, beside White.</td>
+</tr>
+<tr>
+<td>ImmPort, SDY823</td>
+<td>ARM_2_SUBJECT_DR58</td>
+<td>SUBJECT_ACCESSION</td>
+<td>PARTY_ITEM</td>
+<td>PARTY_ID</td>
+<td>The person whose age it is: the subject's existing party. One row per subject per age event; one event per subject today. Key: PARTY_ITEM_ID from the party code, the item's type code AGE and the event's code (D-8). Examples: (1) SUB169215's age at enrollment. (2) SUB169216's age at enrollment.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>MIN_SUBJECT_AGE_IN_YEARS</td>
+<td>PARTY_ITEM</td>
+<td>ITEM_VALUE</td>
+<td>The age in years at its event; UNIT_OF_MEASURE_ID the seeded unit Years, YR, new beside the layer's seven units (AGE_UNIT, rejected, reads Years on every row); REPORTED_BY ImmPort; AS_OF_DATE and ITEM_DATE empty (D-6, D-9). Examples: (1) SUB169215 was 47 at enrollment. (2) SUB169216 was 51 at enrollment.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>MIN_SUBJECT_AGE_IN_YEARS</td>
+<td>PARTY_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>The item's type: one row per age, category type PARTY_ITEM_TYPE, category AGE, from the seed; derived from the age being present (D-6). Examples: (1) SUB169215's item is an age. (2) SUB169216's item is an age.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>AGE_EVENT</td>
+<td>PARTY_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>The event the age is taken at, so the age is named for its event: one row per age, category type AGE_EVENT, from the seed's AGE_EVENT list, ImmPort's eight age events seeded plus Screening (D-7). Examples: (1) SUB169215's age is at enrollment. (2) SUB204615's age is at screening, from the peanut patch's rows below.</td>
+</tr>
+<tr>
+<td>ImmPort, SDY1520</td>
+<td>ARM_2_SUBJECT_DR69</td>
+<td>SUBJECT_ACCESSION</td>
+<td>PARTY_ITEM</td>
+<td>PARTY_ID</td>
+<td>As release DR58 (D-8). Examples: (1) SUB204615's age at screening. (2) SUB204638's age at screening.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>MIN_SUBJECT_AGE_IN_YEARS</td>
+<td>PARTY_ITEM</td>
+<td>ITEM_VALUE</td>
+<td>As release DR58; one decimal (D-6). Examples: (1) SUB204615 was 5.2 at screening. (2) SUB204638 was 16.8 at screening.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>MIN_SUBJECT_AGE_IN_YEARS</td>
+<td>PARTY_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>As release DR58: the item's type, Age (D-6). Examples: (1) SUB204615's item is an age. (2) SUB204638's item is an age.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>AGE_EVENT, AGE_EVENT_SPECIFY</td>
+<td>PARTY_ITEM_CLASSIFICATION</td>
+<td>CATEGORY_ID</td>
+<td>AGE_EVENT reads Other on every row and AGE_EVENT_SPECIFY Age at screening, so the category is Screening, from the seed's AGE_EVENT_SPECIFY list, Screening being absent from ImmPort's list (D-7). Examples: (1) SUB204615's age is at screening. (2) SUB204638's age is at screening.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Completion check: every profiling Integrate row has a destination; every Defer and Reject is named as absent; every written target column traces to a source column or stated derivation.</p>
+<p>Pattern, additivity and absences, once for every row: the classification and item rows follow the reference architecture's party classification and party item integrators, written by merge_into with a retraction scope over the release's subjects; every write is additive: no existing row of PARTY, PERSON or PARTY_ROLE changes. Absent by the profile's verdicts: ANCESTRAL_POPULATION, DESCRIPTION, SPECIES, STRAIN, STRAIN_CHARACTERISTICS and WORKSPACE_ID of both subject tables; AGE_UNIT, MAX_SUBJECT_AGE, MIN_SUBJECT_AGE, MAX_SUBJECT_AGE_IN_YEARS, SUBJECT_PHENOTYPE and SUBJECT_LOCATION of both age tables; release DR58's AGE_EVENT_SPECIFY, empty. Already integrated, so not mapped again: SUBJECT_ACCESSION as the subject's party, ARM_ACCESSION as the subject's place on the trial. RACE_SPECIFY, deferred in the profile, is mapped where it names races or says only mixed (D-4, D-5). Grain check: the integration layer holds no classification or measured item of a person today; one classification row per person and category, one age per person and event.</p>
+<h3>6.2 Dictionary</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Business meaning</th>
+<th>source-to-target mapping</th>
+<th>Mapping state</th>
+<th>Decision</th>
+<th>Verified example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classification of a person</td>
+<td>A category of a type the person falls in</td>
+<td>PARTY_CLASSIFICATION</td>
+<td>PROPOSED</td>
+<td>D-1, D-2</td>
+<td>SUB169215, Female in gender</td>
+</tr>
+<tr>
+<td>Gender</td>
+<td>The person's gender as the trial reported it, on ImmPort's list</td>
+<td>PARTY_CLASSIFICATION, category type GENDER</td>
+<td>PROPOSED</td>
+<td>D-1</td>
+<td>SUB204615, Male</td>
+</tr>
+<tr>
+<td>Race and ethnicity</td>
+<td>Each race and ethnicity the person reported, in OMB's categories of 2024</td>
+<td>PARTY_CLASSIFICATION, category type RACE_AND_ETHNICITY</td>
+<td>PROPOSED</td>
+<td>D-2, D-3</td>
+<td>SUB169228, White and Hispanic or Latino</td>
+</tr>
+<tr>
+<td>Multiracial</td>
+<td>A person reporting several races without naming them</td>
+<td>PARTY_CLASSIFICATION, category MULTIRACIAL</td>
+<td>PROPOSED</td>
+<td>D-5</td>
+<td>SUB204635, whose text reads Mixed</td>
+</tr>
+<tr>
+<td>Measured item of a person</td>
+<td>A value measured about the person, with its unit and type</td>
+<td>PARTY_ITEM and PARTY_ITEM_CLASSIFICATION, category type PARTY_ITEM_TYPE</td>
+<td>PROPOSED</td>
+<td>D-6</td>
+<td>SUB169215's age, 47 years</td>
+</tr>
+<tr>
+<td>Age</td>
+<td>The person's age in years at an event of the trial</td>
+<td>PARTY_ITEM, ITEM_VALUE, unit Years, typed Age</td>
+<td>PROPOSED</td>
+<td>D-6</td>
+<td>SUB204615, 5.2 years</td>
+</tr>
+<tr>
+<td>Age event</td>
+<td>The trial event the age was taken at</td>
+<td>PARTY_ITEM_CLASSIFICATION, category type AGE_EVENT</td>
+<td>PROPOSED</td>
+<td>D-7</td>
+<td>SUB204615's age, at screening</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.3 Domain content</h3>
+<p>New tables, each with the integration layer's audit columns (<TABLE>_HDIFF, CREATED_AT, CREATED_BY, UPDATED_AT, UPDATED_BY) and its primary and foreign keys declared, as the reference architecture's DDL has them:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PARTY_CLASSIFICATION</td>
+<td>PARTY_CLASSIFICATION_ID, PARTY_ID, CATEGORY_ID, FROM_DATE, THRU_DATE</td>
+</tr>
+<tr>
+<td>PARTY_ITEM</td>
+<td>PARTY_ITEM_ID, PARTY_ID, ITEM_VALUE NUMBER(18,2), ITEM_TEXT, ITEM_DATE, UNIT_OF_MEASURE_ID, AS_OF_DATE, REPORTED_BY</td>
+</tr>
+<tr>
+<td>PARTY_ITEM_CLASSIFICATION</td>
+<td>PARTY_ITEM_CLASSIFICATION_ID, PARTY_ITEM_ID, CATEGORY_ID, FROM_DATE, THRU_DATE</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reference rows, seeded like the integration layer's types: CATEGORY_TYPE GENDER, RACE_AND_ETHNICITY, PARTY_ITEM_TYPE and AGE_EVENT; CATEGORY GENDER FEMALE, MALE, OTHER, UNKNOWN, NOT_SPECIFIED, TRANSGENDER, INTERSEX and PREFER_NOT_TO_ANSWER, ImmPort's eight; RACE_AND_ETHNICITY AMERICAN_INDIAN_OR_ALASKA_NATIVE, ASIAN, BLACK_OR_AFRICAN_AMERICAN, HISPANIC_OR_LATINO, MIDDLE_EASTERN_OR_NORTH_AFRICAN, NATIVE_HAWAIIAN_OR_PACIFIC_ISLANDER and WHITE, OMB's seven, and MULTIRACIAL; PARTY_ITEM_TYPE AGE; AGE_EVENT STUDY_DAY_0, ENROLLMENT, INFECTION, INITIAL_TREATMENT, INITIAL_VACCINE_ADMINISTRATION, NOT_SPECIFIED, OTHER and POSTMENSTRUAL, ImmPort's eight, and SCREENING; UNIT_OF_MEASURE YR, Years. The code-mapping seed gains the vocabularies GENDER, RACE, ETHNICITY, RACE_SPECIFY, AGE_EVENT and AGE_EVENT_SPECIFY, each ImmPort value with its decision and house code; RACE_SPECIFY maps a text to one row per race it names. The staging models of SUBJECT and ARM_2_SUBJECT, both releases, carry the mapped columns into their histories; the histories take the new columns (on_schema_change append_new_columns).</p>
+<h3>6.4 Instance models</h3>
+<p>In the form of WE-2348's instance model (k129ki946, 6.4), Volume 2's Table 4.7 form: each column a table, each row one classification or item, a repeated value left blank. Real rows read from SOURCE_LAND.IMMPORT, 2026-12-09 10:04Z; the build's rows on dev replace them in the dev results. The tables and joins are drawn in section 0.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Party (subject)</th>
+<th>Party classification: type</th>
+<th>Category</th>
+<th>Party item: value and unit</th>
+<th>Item classification: type</th>
+<th>Category</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUB169215</td>
+<td>GENDER</td>
+<td>Female</td>
+<td>47 yr</td>
+<td>PARTY_ITEM_TYPE</td>
+<td>Age</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>Black or African American</td>
+<td></td>
+<td>AGE_EVENT</td>
+<td>Enrollment</td>
+</tr>
+<tr>
+<td>SUB169228</td>
+<td>GENDER</td>
+<td>Female</td>
+<td>48 yr</td>
+<td>PARTY_ITEM_TYPE</td>
+<td>Age</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>White</td>
+<td></td>
+<td>AGE_EVENT</td>
+<td>Enrollment</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>Hispanic or Latino</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>SUB169246</td>
+<td>GENDER</td>
+<td>Female</td>
+<td>61 yr</td>
+<td>PARTY_ITEM_TYPE</td>
+<td>Age</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>White</td>
+<td></td>
+<td>AGE_EVENT</td>
+<td>Enrollment</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>American Indian or Alaska Native</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>SUB204615</td>
+<td>GENDER</td>
+<td>Male</td>
+<td>5.2 yr</td>
+<td>PARTY_ITEM_TYPE</td>
+<td>Age</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>White</td>
+<td></td>
+<td>AGE_EVENT</td>
+<td>Screening</td>
+</tr>
+<tr>
+<td>SUB204635</td>
+<td>GENDER</td>
+<td>Male</td>
+<td>4 yr</td>
+<td>PARTY_ITEM_TYPE</td>
+<td>Age</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>Multiracial</td>
+<td></td>
+<td>AGE_EVENT</td>
+<td>Screening</td>
+</tr>
+<tr>
+<td>SUB204668</td>
+<td>GENDER</td>
+<td>Female</td>
+<td>7.6 yr</td>
+<td>PARTY_ITEM_TYPE</td>
+<td>Age</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>White</td>
+<td></td>
+<td>AGE_EVENT</td>
+<td>Screening</td>
+</tr>
+<tr>
+<td></td>
+<td>RACE_AND_ETHNICITY</td>
+<td>Native Hawaiian or Pacific Islander</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The consumer projection is the mart's (DD-1): one row per person, the race and ethnicity value computed from these rows.</p>
+<h3>6.5 Worked examples</h3>
+<p>Maria is in an adult trial. She tells the trial she is a woman, white, and Hispanic or Latino, and she is 48 when she enrolls.</p>
+<div class="highlight"><pre><span></span><code>Maria (a person)
+  classified:  gender -&gt; Female
+               race and ethnicity -&gt; White
+               race and ethnicity -&gt; Hispanic or Latino
+  measured:    age -&gt; 48 years, at enrollment
+</code></pre></div>
+<p>Sam is in a children's trial. His family reports him as a boy of mixed race, without saying which races, and he is 4 when he is screened.</p>
+<div class="highlight"><pre><span></span><code>Sam (a person)
+  classified:  gender -&gt; Male
+               race and ethnicity -&gt; Multiracial
+  measured:    age -&gt; 4 years, at screening
+</code></pre></div>
+<p>Nothing records Maria's or Sam's birth date: the trial never sent one. Their ages carry their moments, enrollment and screening, so an age is never read without knowing when it was taken.</p>
+<h2>7. Deferred decisions</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Deferred decision</th>
+<th>Reason</th>
+<th>Unblocking condition</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DD-1</td>
+<td>The person dimension's race and ethnicity value: one value per person, the one category or Multiracial and/or Multiethnic for anyone with several, decided 2026-12-09 04:40 ET, its wording still open; the age band, the generation and small groups</td>
+<td>A mart decision; the mart is a separate analysis, after the integration build</td>
+<td>The integration build executed in dev</td>
+<td>Ray</td>
+</tr>
+<tr>
+<td>DD-2</td>
+<td>An approximate birth year, worked back from the trial's start date and the age, for enrichment</td>
+<td>Approximate, and enrichment rather than a source fact (P-12)</td>
+<td>The enrichment work</td>
+<td>Ray</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. Testing plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Required proof or artifact</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: built-in dbt tests</td>
+<td>Primary keys unique and not null on the three new tables; every foreign key resolves (PARTY_ID to PARTY, CATEGORY_ID to CATEGORY, UNIT_OF_MEASURE_ID to UNIT_OF_MEASURE, PARTY_ITEM_ID to PARTY_ITEM); the new categories' codes in their seeded lists</td>
+<td>Applies: new tables</td>
+</tr>
+<tr>
+<td>2: dbt-expectations</td>
+<td>The age between 4 and 74, the profile's range</td>
+<td>Applies: the profile's range check (P-5)</td>
+</tr>
+<tr>
+<td>3: PCM unit tests</td>
+<td>Unit tests of the three integrators: gender mapping; race bridged to OMB, Other giving no row; RACE_SPECIFY to one row per race named, and Mixed to Multiracial; Hispanic or Latino giving its row and Not Hispanic or Latino none; the age event, Age at enrollment to Enrollment and Other with Age at screening to Screening</td>
+<td>Applies: five derivations</td>
+</tr>
+<tr>
+<td>4: logic assertions</td>
+<td>Every subject has exactly one GENDER row; every subject has at least one RACE_AND_ETHNICITY row; a Hispanic or Latino row exactly where the source's ethnicity says so; every subject has exactly one age; every age has exactly one PARTY_ITEM_TYPE classification, Age, and exactly one AGE_EVENT classification</td>
+<td>Applies</td>
+</tr>
+<tr>
+<td>5: detectors</td>
+<td>One detector per new code list, reporting a source value its list never decided: detector_immport_gender_code_outside_dictionary, detector_immport_race_code_outside_dictionary, detector_immport_ethnicity_code_outside_dictionary, detector_immport_race_specify_code_outside_dictionary and detector_immport_age_event_code_outside_dictionary, after the exemplar detector_immport_center_code_outside_dictionary; each writes what it finds to CONFIG.DATA_FINDING, the table where every detector writes its findings</td>
+<td>Applies: five code lists</td>
+</tr>
+<tr>
+<td>6: reconciliation</td>
+<td>Rows integrated against the landing, per table and category type: GENDER 138; RACE_AND_ETHNICITY 151, of which Hispanic or Latino 10 and Multiracial 5; PARTY_ITEM 138; PARTY_ITEM_CLASSIFICATION 276 (read 2026-12-09 10:04Z); and the profile's printed values, reconciled with the integrated data as the testing methodology's extension 6c asks, through CONFIG.BUILD_BASELINE and detector_sql_jen_immport_profile_value</td>
+<td>Applies</td>
+</tr>
+<tr>
+<td>7: semantic surface</td>
+<td>NA for the integration; the mart design proves the semantic surface</td>
+<td>NA: no semantic object in this design</td>
+</tr>
+<tr>
+<td>Full-build guardrails, not a methodology layer</td>
+<td>The full build on dev, then on QA by the QA identity</td>
+<td>Applies</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Consumer-question probes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Per trial, the count of subjects by gender, by race and ethnicity category and the age range, from the integration, against the same counts from SOURCE_LAND.IMMPORT</td>
+<td>The two agree</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>Every subject has an age with its event and no birth date column exists in the new tables</td>
+<td>138 ages, each with one event</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Checks from the profile</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Profile result</th>
+<th>Check</th>
+<th>Layer</th>
+<th>Planned artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>One gender row and one age per subject</td>
+<td>4</td>
+<td>logic_one_gender_per_subject; logic_one_age_per_subject</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Every coded value on ImmPort's list</td>
+<td>5</td>
+<td>the five detectors of layer 5</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Age between 4 and 74</td>
+<td>2</td>
+<td>expectation on PARTY_ITEM.ITEM_VALUE</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Every age has its event</td>
+<td>4</td>
+<td>logic_age_has_one_event</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>Race text mapped: 4 named-race rows, 2 rows and 5 Multiracial rows from the peanut patch</td>
+<td>3, 6</td>
+<td>unit test of RACE_SPECIFY; the reconciliation counts</td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Handoff boundary</h2>
+<p>The implementation guide builds what section 6 names: the three tables in the target DDL with its delta, the reference rows and seeds, the staging columns, the integrators with their keys by D-8, the read views, and the tests and detectors of section 8, and proves the probes. It adds no decision. The person dimension in the marts, its semantic layer and their consumers are designed after, from this integration.</p>
+<h3>Finance workbook and initial UAT</h3>
+<p>For finance reporting branches, state the workbook's consumer, scope, business questions, expected behavior, preliminary-review conditions and final acceptance criteria under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-09 10:07Z by Claude, for v2, after the map was settled with Ray; the earlier designs' compliance sections (WE-2348, k129ki946) read for reference, as Ray asked on 2026-12-09 05:01 ET, answer 1c.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 995 175): every template section present and filled; unresolved placeholders 0; sections not found 0</p>
+<p><strong>Principles of Standard: Branch Delivery Documents (k12ki27)</strong>, each quoted from the standard as read 2026-12-09, checked as an exact passage by script</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle, in the standard's words</th>
+<th>Passage that meets it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Every branch delivery document opens with the official header"</td>
+<td>Header from the template, its Status cell carrying version, state and write time</td>
+</tr>
+<tr>
+<td>"The Status cell is the only place version and state appear, and it carries the write timestamp"</td>
+<td>Status: v2 DRAFT with the write time taken from the clock at the write; the body has no version or state</td>
+</tr>
+<tr>
+<td>"The body stays a clean snapshot"</td>
+<td>No dated entries or attribution in the body beyond the consumer questions' askers and times, the read times of data numbers, and DD-1's decision time, which dates the decision carried out</td>
+</tr>
+<tr>
+<td>"an entity relationship diagram of every table the design creates or changes, in crow's-foot notation"</td>
+<td>Section 0: the three new tables and the five existing ones they join, drawn after the map was settled</td>
+</tr>
+<tr>
+<td>"A relationship the build enforces or tests is drawn solid"</td>
+<td>Section 0: every relationship a declared and tested foreign key, every line solid</td>
+</tr>
+<tr>
+<td>"Purpose: what this design decides and for whom."</td>
+<td>Section 1</td>
+</tr>
+<tr>
+<td>"Each question carries an id (Q-n), who asked, when, its origin"</td>
+<td>2.1: Q-1 and Q-2, each with the goal its answer enables, its answer, decisions, probe and state</td>
+</tr>
+<tr>
+<td>"questions to the source owner, which the branch needs the owner of a source system to confirm or correct"</td>
+<td>2.3: S-1 and S-2 from the profile's cleansing advice, each with its interim decision and measured stakes</td>
+</tr>
+<tr>
+<td>"Concept: the business idea in plain terms, before any modeling."</td>
+<td>Section 3</td>
+</tr>
+<tr>
+<td>"Decisions unsupported by data reality do not appear."</td>
+<td>Section 4 cites P-1, P-3 to P-6, P-9, P-11 and P-12; every decision cites a result or a named source</td>
+</tr>
+<tr>
+<td>"No attribution on decisions"</td>
+<td>Section 5: D-1 to D-11, none attributed</td>
+</tr>
+<tr>
+<td>"the map is a table of six columns, Source, Source table, Source column, UDM table, UDM column, Notes"</td>
+<td>6.1: 18 rows in the six columns, one per source column and destination</td>
+</tr>
+<tr>
+<td>"Each row's Notes end with two examples in consumer language"</td>
+<td>6.1: every row ends in two examples, real instances of its target table</td>
+</tr>
+<tr>
+<td>"Resolution: Ray resolves each row by number in the decision-set form"</td>
+<td>Rows of gender and race answered 2026-12-09 03:32 to 04:46 ET, the age rows 04:46 ET, each by number and letter; the item's type row and the keys follow D-6 and D-8 by the reference architecture, under Ray's answer 4n of 05:01 ET</td>
+</tr>
+<tr>
+<td>"a figure that combines several events into one value (a net, a total, a balance) is a finding, never a placement"</td>
+<td>6.1's closing paragraph: the layer holds no classification or item of a person; one row per person and category, one age per person and event</td>
+</tr>
+<tr>
+<td>"the map is complete when every Integrate column has a destination and every Defer and Reject is named absent"</td>
+<td>6.1: all 17 Integrate columns have rows (ARM_ACCESSION and SUBJECT_ACCESSION as already integrated); the 25 Reject columns and the Defer column named</td>
+</tr>
+<tr>
+<td>"Every object the guide creates is named against the Object Naming standard"</td>
+<td>D-11</td>
+</tr>
+<tr>
+<td>"mappings born PROPOSED cite their decision ids"</td>
+<td>6.2: every term PROPOSED with its decision and a verified example</td>
+</tr>
+<tr>
+<td>"An INSTANCE MODEL is evidence"</td>
+<td>6.4: real rows read 2026-12-09 10:04Z for six subjects covering every decision's case</td>
+</tr>
+<tr>
+<td>"the text version agreed with Ray before the visual is built"</td>
+<td>6.4 has the text form only, in WE-2348's agreed form; agreement by compliance, Ray's answer 2c of 2026-12-09 05:01 ET</td>
+</tr>
+<tr>
+<td>"A WORKED EXAMPLE is comprehension"</td>
+<td>6.5: Maria and Sam, in plain names with no keys</td>
+</tr>
+<tr>
+<td>"Deferred decisions: what was consciously not decided, and what unblocks each."</td>
+<td>Section 7: DD-1 and DD-2</td>
+</tr>
+<tr>
+<td>"the seven-layer testing methodology (knowledge 2) walked layer by layer for this branch"</td>
+<td>Section 8: layers 1 to 6 applied, 7 NA with its reason, guardrails, a probe per question, the profile's checks</td>
+</tr>
+<tr>
+<td>"Handoff boundary: what the implementation guide covers"</td>
+<td>Section 9</td>
+</tr>
+<tr>
+<td>"each decision in scope is checked on its own, against its content"</td>
+<td>The table below</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Each decision against its content</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Map row (6.1)</th>
+<th>Instance model (6.4)</th>
+<th>Worked example (6.5)</th>
+<th>Dictionary (6.2)</th>
+<th>Tests (8)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1 gender</td>
+<td>The two GENDER rows</td>
+<td>Female, Male</td>
+<td>Maria Female, Sam Male</td>
+<td>Gender</td>
+<td>Layer 1 accepted codes; layer 3 gender mapping; layer 4 one gender per subject; layer 5 gender detector</td>
+</tr>
+<tr>
+<td>D-2 race and ethnicity, one classification</td>
+<td>RACE and ETHNICITY rows</td>
+<td>SUB169228's White and Hispanic or Latino</td>
+<td>Maria's two rows</td>
+<td>Race and ethnicity</td>
+<td>Layer 3 Hispanic row; layer 4 Hispanic row exactly where sent; layer 6 151 rows</td>
+</tr>
+<tr>
+<td>D-3 OMB's seven of 2024</td>
+<td>RACE rows</td>
+<td>Black or African American; Native Hawaiian or Pacific Islander</td>
+<td>White, Hispanic or Latino</td>
+<td>Race and ethnicity</td>
+<td>Layer 1 accepted codes; layer 3 the bridge</td>
+</tr>
+<tr>
+<td>D-4 named races from the text</td>
+<td>RACE_SPECIFY rows</td>
+<td>SUB169246, SUB204668 two rows each</td>
+<td>NA: the examples name no such text</td>
+<td>Race and ethnicity</td>
+<td>Layer 3 RACE_SPECIFY to one row per race</td>
+</tr>
+<tr>
+<td>D-5 Multiracial</td>
+<td>RACE and RACE_SPECIFY rows</td>
+<td>SUB204635 Multiracial</td>
+<td>Sam Multiracial</td>
+<td>Multiracial</td>
+<td>Layer 3 Mixed to Multiracial; layer 6 5 rows</td>
+</tr>
+<tr>
+<td>D-6 the age as a party item</td>
+<td>MIN_SUBJECT_AGE_IN_YEARS rows</td>
+<td>47, 48, 61, 5.2, 4 and 7.6 yr, typed Age</td>
+<td>48 and 4 years</td>
+<td>Measured item of a person; Age</td>
+<td>Layer 2 range; layer 4 one age and one type per subject</td>
+</tr>
+<tr>
+<td>D-7 the age's event</td>
+<td>AGE_EVENT and AGE_EVENT_SPECIFY rows</td>
+<td>Enrollment, Screening</td>
+<td>at enrollment, at screening</td>
+<td>Age event</td>
+<td>Layer 3 event mapping; layer 4 one event per age; layer 5 age event detector</td>
+</tr>
+<tr>
+<td>D-8 keys</td>
+<td>Every row's key</td>
+<td>NA: keys implied</td>
+<td>NA: plain names</td>
+<td>NA: a method</td>
+<td>Layer 1 keys unique and not null</td>
+</tr>
+<tr>
+<td>D-9 dates empty</td>
+<td>GENDER and age rows</td>
+<td>No dates shown</td>
+<td>"Nothing records Maria's or Sam's birth date"</td>
+<td>NA: an absence</td>
+<td>NA: no value to test</td>
+</tr>
+<tr>
+<td>D-10 ImmPort's tables the source</td>
+<td>Every row's source</td>
+<td>Rows read from SOURCE_LAND.IMMPORT</td>
+<td>NA</td>
+<td>NA</td>
+<td>Probe Q-1 against the landing</td>
+</tr>
+<tr>
+<td>D-11 object names</td>
+<td>The guide's objects</td>
+<td>NA: naming</td>
+<td>NA: naming</td>
+<td>NA: naming</td>
+<td>Code review</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried:</strong> D-1 to D-11; S-1 and S-2 open, with their interim rules.</p>
+<p><strong>Not met:</strong> D-8 names the category types in the integrators, where WE-2348's key method (D-19) asks for no literal; guarded as the reference architecture guards them. The instance model is in WE-2348's table form, not the block form of the UDM Instance Model Standards, as WE-2348's was, a departure written in 6.4. The target ERD was drawn after the map rows were settled, which the standard asks; the map itself was settled in conversation before the document existed, its rows then written here.</p>
+<p>Brought to v3 at the guide's writing: ImmPort's ethnicity list is Hispanic or Latino, Not Hispanic or Latino, Not Specified and Other, so Other, not Unknown, gives no row (D-2, the ETHNICITY rows); D-8 states how the type codes are named, the guide's G-1. Of the decisions only D-2's wording and D-8 changed.</p>
+<p><strong>Agreement:</strong> by compliance, pre-approved by Ray, 2026-12-09 05:01 ET, answer 1c.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

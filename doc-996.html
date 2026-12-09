@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test plan · The person and demographics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Test plan · The person and demographics</h1><p class="lead">The person&#x27;s paths and the test that proves each.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The person and demographics: test plan. Built from Pilot, our knowledge base, knowledge 138 item 996, as of 2026-12-09 10:17 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Test Plan</h3>
+<p><em>Branch Delivery Document</em> — <strong>Level 4 — Test Plan</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>WE-2380 (Manager task 2380, under project 2296, Signant Health) — Person dimension in marts — branch <code>claude_ws/we-2380-person-dimension-in-marts</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: WE-2380 Design: the person in both trials (k138ki995, v3); its profile, WE-2380 Profile: ImmPort, the person's demographics in both trials (k138ki994, v1 AGREED) — implementation guide: WE-2380 Implementation Guide: the person in both trials (knowledge 138, written next) — QA standard: K#2 I#167</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1 — DRAFT</strong> — written 2026-12-09 10:17Z <em>(compliance section built; agreement by compliance, pre-approved by Ray 2026-12-09 05:01 ET, answer 1c)</em></td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano, who decides; the implementer of the guide, who writes the unit tests first; the QA agents, who repeat the battery on QA</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-09</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Executive summary</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Logic areas</th>
+<th>Brute-force paths</th>
+<th>Unique paths after collapse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>integrator_immport_subject_dr58_party_classification and _dr69</td>
+<td>GN, the gender; RC, the race; RS, the race text; ET, the ethnicity</td>
+<td>31</td>
+<td>12</td>
+</tr>
+<tr>
+<td>integrator_immport_arm_2_subject_dr58_party_item_age and _dr69</td>
+<td>AE, the age event</td>
+<td>16</td>
+<td>3</td>
+</tr>
+<tr>
+<td>integrator_immport_arm_2_subject_dr58_party_item_classification_age and _dr69</td>
+<td>AT, the age's classifications</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>6 logic areas</td>
+<td>49</td>
+<td>17</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Logic areas</h2>
+<p>A logic area is one behavior a model decides from its input, proven path by path under the Permutation Coverage Method (k2ki83): the input combinations are enumerated, collapsed to the distinct behaviors, and each behavior gets one named unit test. Each test is a dbt unit test, written and run before the behavior it proves (k23ki224); its fixture rows are real source rows wherever the source has the case, cited by subject, and constructed only where the source lacks it, said in the path. Exemplar: models/integration/_unit_tests/integrator_immport_cf6_ofc_cofar6_healthcare_delivery_outcome_item_challenge.yml. Section 2's table lists every path; the paths are numbered PC-n for the classification integrators and AG-n for the age integrators.</p>
+<h3>GN, the gender (D-1)</h3>
+<p>Dimensions: the gender value, one of ImmPort's eight or off the list, 9. Brute force 9. Collapse to 2: every value on the list maps by value through one mapping, one behavior; a value off the list maps to nothing and gives no row, which layer 5 reports. Paths PC-1, PC-2.</p>
+<h3>RC, the race (D-2, D-3, D-5)</h3>
+<p>Dimensions: the race value, ImmPort's nine or off the list, 10. Brute force 10. Collapse to 4: a value OMB names in the same words (five values and Multiracial) maps by value; Native Hawaiian or Other Pacific Islander is renamed, a different behavior; Other gives no row of its own, RACE_SPECIFY deciding; Not Specified, Unknown and an off-list value give no row, one behavior. Paths PC-3 to PC-6.</p>
+<h3>RS, the race text (D-4, D-5)</h3>
+<p>Dimensions: race Other or a named race, 2; the text naming two races, naming none, empty or off the list, 4. Brute force 8. Collapse to 4: the text is read only beside Other, so every text beside a named race is one behavior (PC-9); beside Other, two named races give two rows (PC-7, and PC-10 for the second release's file and its wording); a text naming none gives Multiracial (PC-8); an empty or off-list text gives nothing, the behavior of PC-5. Paths PC-7 to PC-10.</p>
+<h3>ET, the ethnicity (D-2)</h3>
+<p>Dimensions: ImmPort's four values, 4. Brute force 4. Collapse to 2: Hispanic or Latino gives its row; the other three give none, one behavior. Paths PC-11, PC-12.</p>
+<h3>AE, the age event (D-6, D-7)</h3>
+<p>Dimensions: the event, ImmPort's eight, 8; the typed text beside it present or empty, 2. Brute force 16. Collapse to 3: an event on the list maps by value, one behavior; Other with a typed text the list holds is the typed event; Other with nothing typed stays Other. The age's value and unit ride on AG-1 and AG-2. Paths AG-1 to AG-3.</p>
+<h3>AT, the age's classifications (D-6, D-7)</h3>
+<p>Dimensions: the release, 2. Brute force 2, no collapse: each release's file is proven once, each age giving its type and its event. Paths AG-4, AG-5.</p>
+<p>Each logic area states its dimensions, brute-force count, collapse and reason, then provides this table:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Scenario</th>
+<th>Expected result</th>
+<th>Unit-test name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC-1 (gn1)</td>
+<td>A gender on ImmPort's list, Female (SUB169215)</td>
+<td>FEMALE in type GENDER</td>
+<td>ut_we2380_gn1_gender_on_list</td>
+</tr>
+<tr>
+<td>PC-2 (gn2)</td>
+<td>A gender off the list (constructed)</td>
+<td>No gender row; layer 5 reports it</td>
+<td>ut_we2380_gn2_gender_off_list_no_row</td>
+</tr>
+<tr>
+<td>PC-3 (rc1)</td>
+<td>A race OMB names in the same words, White (SUB169216)</td>
+<td>WHITE</td>
+<td>ut_we2380_rc1_race_same_words</td>
+</tr>
+<tr>
+<td>PC-4 (rc2)</td>
+<td>Native Hawaiian or Other Pacific Islander (constructed)</td>
+<td>NATIVE_HAWAIIAN_OR_PACIFIC_ISLANDER</td>
+<td>ut_we2380_rc2_race_renamed</td>
+</tr>
+<tr>
+<td>PC-5 (rc3)</td>
+<td>Race Other with no text (constructed)</td>
+<td>No race row</td>
+<td>ut_we2380_rc3_race_other_without_text_no_row</td>
+</tr>
+<tr>
+<td>PC-6 (rc4)</td>
+<td>Race Not Specified (constructed)</td>
+<td>No race row</td>
+<td>ut_we2380_rc4_race_not_specified_no_row</td>
+</tr>
+<tr>
+<td>PC-7 (rs1)</td>
+<td>Other, text naming two races (SUB169246)</td>
+<td>WHITE and AMERICAN_INDIAN_OR_ALASKA_NATIVE</td>
+<td>ut_we2380_rs1_text_names_two_races</td>
+</tr>
+<tr>
+<td>PC-8 (rs2)</td>
+<td>Other, text Mixed (SUB204635, release DR69)</td>
+<td>MULTIRACIAL</td>
+<td>ut_we2380_rs2_text_mixed_multiracial</td>
+</tr>
+<tr>
+<td>PC-9 (rs3)</td>
+<td>Text beside a named race (constructed)</td>
+<td>The text ignored: WHITE only</td>
+<td>ut_we2380_rs3_text_ignored_unless_other</td>
+</tr>
+<tr>
+<td>PC-10 (rs4)</td>
+<td>Other, white and pacific islander (SUB204668, release DR69)</td>
+<td>WHITE and NATIVE_HAWAIIAN_OR_PACIFIC_ISLANDER</td>
+<td>ut_we2380_rs4_text_two_races_dr69</td>
+</tr>
+<tr>
+<td>PC-11 (et1)</td>
+<td>Hispanic or Latino (SUB169228)</td>
+<td>HISPANIC_OR_LATINO beside WHITE</td>
+<td>ut_we2380_et1_hispanic_row</td>
+</tr>
+<tr>
+<td>PC-12 (et2)</td>
+<td>Not Hispanic or Latino (SUB204615, release DR69)</td>
+<td>No ethnicity row</td>
+<td>ut_we2380_et2_not_hispanic_no_row</td>
+</tr>
+<tr>
+<td>AG-1 (ae1)</td>
+<td>Age at enrollment, 47 (SUB169215)</td>
+<td>47 in years, unit Years, event ENROLLMENT</td>
+<td>ut_we2380_ae1_enrollment</td>
+</tr>
+<tr>
+<td>AG-2 (ae2)</td>
+<td>Other with Age at screening, 5.2 (SUB204615)</td>
+<td>5.2, event SCREENING</td>
+<td>ut_we2380_ae2_other_screening</td>
+</tr>
+<tr>
+<td>AG-3 (ae3)</td>
+<td>Other with nothing typed (constructed)</td>
+<td>Event OTHER</td>
+<td>ut_we2380_ae3_other_without_text</td>
+</tr>
+<tr>
+<td>AG-4 (at1)</td>
+<td>An age at enrollment (SUB169215)</td>
+<td>Two classifications: AGE and ENROLLMENT</td>
+<td>ut_we2380_at1_type_and_event</td>
+</tr>
+<tr>
+<td>AG-5 (at2)</td>
+<td>An age at screening, release DR69 (SUB204615)</td>
+<td>Two classifications: AGE and SCREENING</td>
+<td>ut_we2380_at2_type_and_event_dr69</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.1 Coverage by changed file, all seven layers</h3>
+<p>Every code file the branch changes or adds, from <code>git diff --name-only</code> against its base at a stated clock, one row per file: every layer filled with its named artifacts, or "n/a: reason" (COVERAGE: EVERY FILE, EVERY LAYER, K#2 I#226). The row count equals the diff's; existing tests on a changed file are kept and named beside the new.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+<th>1 Built-ins</th>
+<th>2 Expectations</th>
+<th>3 Unit tests</th>
+<th>4 Logic assertions</th>
+<th>5 Detectors</th>
+<th>6 Reconciliations</th>
+<th>7 Semantic surface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macros/pipeline/immport_retraction_scope.sql</td>
+<td>changed</td>
+<td>n/a: a macro</td>
+<td>n/a: a macro</td>
+<td>n/a: compiled into each integrator's merge; proven by the second build</td>
+<td>n/a: a macro</td>
+<td>n/a: a macro</td>
+<td>L6-A after the rerun of 7, step 6: counts unchanged</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>macros/pipeline/normalize_immport_vocabulary.sql</td>
+<td>changed</td>
+<td>n/a: a macro</td>
+<td>n/a: a macro</td>
+<td>PC gn, rc, et and AG ae paths</td>
+<td>n/a: a macro</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>macros/verification/baseline_tables.sql</td>
+<td>changed</td>
+<td>n/a: build verification</td>
+<td>n/a: build verification</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>3.1 verify_build: the three new tables up from zero</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_age_event_code_outside_dictionary.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector's case list, proven by L5-A's expected finding count, 0</td>
+<td>n/a: a detector</td>
+<td>L5-A, this detector</td>
+<td>n/a: layer 5</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_ethnicity_code_outside_dictionary.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector's case list, proven by L5-A's expected finding count, 0</td>
+<td>n/a: a detector</td>
+<td>L5-A, this detector</td>
+<td>n/a: layer 5</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_gender_code_outside_dictionary.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector's case list, proven by L5-A's expected finding count, 0</td>
+<td>n/a: a detector</td>
+<td>L5-A, this detector</td>
+<td>n/a: layer 5</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_race_code_outside_dictionary.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector's case list, proven by L5-A's expected finding count, 0</td>
+<td>n/a: a detector</td>
+<td>L5-A, this detector</td>
+<td>n/a: layer 5</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/detectors/detector_immport_race_specify_code_outside_dictionary.sql</td>
+<td>added</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector</td>
+<td>n/a: a detector's case list, proven by L5-A's expected finding count, 0</td>
+<td>n/a: a detector</td>
+<td>L5-A, this detector</td>
+<td>n/a: layer 5</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/detectors/detector_sql_jen_immport_person_demographics.sql</td>
+<td>added</td>
+<td>n/a: a reconciliation</td>
+<td>n/a: a reconciliation</td>
+<td>n/a: proven by its own expected result, 0 findings</td>
+<td>n/a: layer 6</td>
+<td>n/a: layer 6</td>
+<td>L6-A, this reconciliation</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/detectors/detector_sql_jen_immport_person_profile_value.sql</td>
+<td>added</td>
+<td>n/a: a reconciliation</td>
+<td>n/a: a reconciliation</td>
+<td>n/a: proven by its own expected result, 0 findings</td>
+<td>n/a: layer 6</td>
+<td>n/a: layer 6</td>
+<td>L6-B, this reconciliation</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/_reads/party_classification_read.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes, on the table it reads</td>
+<td>n/a: a view of one table</td>
+<td>n/a: no logic: select *</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/_reads/party_item_classification_read.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes, on the table it reads</td>
+<td>n/a: a view of one table</td>
+<td>n/a: no logic: select *</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/_reads/party_item_read.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes, on the table it reads</td>
+<td>n/a: a view of one table</td>
+<td>n/a: no logic: select *</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/_sources_integration.yml</td>
+<td>changed</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes, declared here</td>
+<td>L2-A exp_party_item_age_4_to_74, declared here</td>
+<td>n/a: declarations</td>
+<td>n/a: declarations</td>
+<td>n/a: declarations</td>
+<td>n/a: declarations</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_arm_2_subject_party_item_age_we2380.yml</td>
+<td>added</td>
+<td>n/a: test file</td>
+<td>n/a: test file</td>
+<td>AG unit tests (5): ut_we2380_ae1 to ae3, at1, at2, this file</td>
+<td>n/a: test file</td>
+<td>n/a: test file</td>
+<td>n/a: test file</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/_unit_tests/integrator_immport_subject_party_classification_we2380.yml</td>
+<td>added</td>
+<td>n/a: test file</td>
+<td>n/a: test file</td>
+<td>PC unit tests (12): ut_we2380_gn1 to rs4, et1, et2, this file</td>
+<td>n/a: test file</td>
+<td>n/a: test file</td>
+<td>n/a: test file</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_arm_2_subject_dr58_party_item_age.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>L2-A exp_party_item_age_4_to_74</td>
+<td>AG unit tests (5): ut_we2380_ae1 to ae3, at1, at2</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_arm_2_subject_dr58_party_item_classification_age.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>n/a: no measured value</td>
+<td>AG unit tests (5): ut_we2380_ae1 to ae3, at1, at2</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_arm_2_subject_dr69_party_item_age.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>L2-A exp_party_item_age_4_to_74</td>
+<td>AG unit tests (5): ut_we2380_ae1 to ae3, at1, at2</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_arm_2_subject_dr69_party_item_classification_age.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>n/a: no measured value</td>
+<td>AG unit tests (5): ut_we2380_ae1 to ae3, at1, at2</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_subject_dr58_party_classification.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>n/a: no measured value</td>
+<td>PC unit tests (12): ut_we2380_gn1 to rs4, et1, et2</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/integration/immport/integrator_immport_subject_dr69_party_classification.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>n/a: no measured value</td>
+<td>PC unit tests (12): ut_we2380_gn1 to rs4, et1, et2</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/staging/immport/stg_harbor__immport_arm_2_subject_dr58.sql</td>
+<td>changed</td>
+<td>kept: the subject's existing tests</td>
+<td>n/a: columns passed through</td>
+<td>existing ut_we2297 subject role tests kept; the new columns proven through PC and AG</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/staging/immport/stg_harbor__immport_arm_2_subject_dr69.sql</td>
+<td>changed</td>
+<td>kept: the subject's existing tests</td>
+<td>n/a: columns passed through</td>
+<td>existing ut_we2297 subject role tests kept; the new columns proven through PC and AG</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/staging/immport/stg_harbor__immport_subject_dr58.sql</td>
+<td>changed</td>
+<td>kept: the subject's existing tests</td>
+<td>n/a: columns passed through</td>
+<td>existing ut_we2297 subject role tests kept; the new columns proven through PC and AG</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>models/staging/immport/stg_harbor__immport_subject_dr69.sql</td>
+<td>changed</td>
+<td>kept: the subject's existing tests</td>
+<td>n/a: columns passed through</td>
+<td>existing ut_we2297 subject role tests kept; the new columns proven through PC and AG</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>profiling/immport/we2380/01_print_stats.py</td>
+<td>added</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+</tr>
+<tr>
+<td>profiling/immport/we2380/02_checks.sql</td>
+<td>added</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+</tr>
+<tr>
+<td>profiling/immport/we2380/03_render_profile.py</td>
+<td>added</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+</tr>
+<tr>
+<td>profiling/immport/we2380/04_erd_svg.py</td>
+<td>added</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+</tr>
+<tr>
+<td>profiling/immport/we2380/05_compliance_rows.py</td>
+<td>added</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+</tr>
+<tr>
+<td>profiling/immport/we2380/06_generation_window.py</td>
+<td>added</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+</tr>
+<tr>
+<td>profiling/immport/we2380/07_target_erd_svg.py</td>
+<td>added</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+</tr>
+<tr>
+<td>profiling/immport/we2380/columns_in_scope.csv</td>
+<td>added</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+<td>n/a: a profiling script, run by hand; its output is the profile, agreed</td>
+</tr>
+<tr>
+<td>seeds/seed_build_expectations.csv</td>
+<td>changed</td>
+<td>n/a: build verification</td>
+<td>n/a: build verification</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>n/a: no logic</td>
+<td>3.1 verify_build: the three new tables up from zero</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>seeds/seed_category.csv</td>
+<td>changed</td>
+<td>L1-B accepted category codes; existing seed tests kept</td>
+<td>n/a: reference rows</td>
+<td>PC and AG read its rows</td>
+<td>L4-A the five logic assertions</td>
+<td>n/a: no code list</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>seeds/seed_category_type.csv</td>
+<td>changed</td>
+<td>L1-B accepted category codes; existing seed tests kept</td>
+<td>n/a: reference rows</td>
+<td>PC and AG read its rows</td>
+<td>L4-A the five logic assertions</td>
+<td>n/a: no code list</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>seeds/seed_immport_vocabulary.csv</td>
+<td>changed</td>
+<td>L1-B accepted category codes; existing seed tests kept</td>
+<td>n/a: reference rows</td>
+<td>PC and AG read its rows</td>
+<td>L4-A the five logic assertions</td>
+<td>L5-A the five code-list detectors</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>seeds/seed_unit_of_measure.csv</td>
+<td>changed</td>
+<td>L1-B accepted category codes; existing seed tests kept</td>
+<td>n/a: reference rows</td>
+<td>PC and AG read its rows</td>
+<td>L4-A the five logic assertions</td>
+<td>n/a: no code list</td>
+<td>L6-A person demographics; L6-B person profile values</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>setup/infrastructure/consolidated/clinical_udm_v1.0.3.ddl</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>3.1 the structure comparison, keys and descriptions included</td>
+<td>n/a: DDL</td>
+<td>n/a: DDL</td>
+<td>n/a: DDL</td>
+<td>n/a: DDL</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>setup/infrastructure/delta_20261209_v1.0.2_to_v1.0.3.sql</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>3.1 the structure comparison, keys and descriptions included</td>
+<td>n/a: DDL</td>
+<td>n/a: DDL</td>
+<td>n/a: DDL</td>
+<td>n/a: DDL</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>setup/runbooks/we-2380/01_build_baseline_profile_values.sql</td>
+<td>added</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>L6-B reads its rows</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>setup/runbooks/we-2380/02_target_ddl_delta.sh</td>
+<td>added</td>
+<td>L1-A keys and foreign keys of the three tables; L1-B accepted category codes</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: a runbook</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>tests/integration/logic_age_has_one_type_and_one_event.sql</td>
+<td>added</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>L4-A, this assertion</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>tests/integration/logic_hispanic_row_iff_sent.sql</td>
+<td>added</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>L4-A, this assertion</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>tests/integration/logic_one_age_per_subject.sql</td>
+<td>added</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>L4-A, this assertion</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>tests/integration/logic_one_gender_per_subject.sql</td>
+<td>added</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>L4-A, this assertion</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+<tr>
+<td>tests/integration/logic_race_and_ethnicity_on_every_subject.sql</td>
+<td>added</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>L4-A, this assertion</td>
+<td>n/a: a test</td>
+<td>n/a: a test</td>
+<td>n/a: no semantic object (design, 8)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Seven-layer proof plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Named artifacts</th>
+<th>Expected result</th>
+<th>Applicability and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Built-ins</td>
+<td>L1-A, L1-B (3.2): 18 tests</td>
+<td>All pass</td>
+<td>Applies: three new tables, four new category types</td>
+</tr>
+<tr>
+<td>2 — Expectations</td>
+<td>L2-A: exp_party_item_age_4_to_74</td>
+<td>Passes: ages 4 to 74 (P-5)</td>
+<td>Applies: the profile's range</td>
+</tr>
+<tr>
+<td>3 — Unit tests</td>
+<td>The 17 unit tests of section 2</td>
+<td>Each red before its behavior is built, then green</td>
+<td>Applies: six logic areas</td>
+</tr>
+<tr>
+<td>4 — Logic assertions</td>
+<td>L4-A: 5 assertions</td>
+<td>Zero rows each</td>
+<td>Applies: the design's cardinalities</td>
+</tr>
+<tr>
+<td>5 — Detectors</td>
+<td>L5-A: 5 detectors</td>
+<td>No finding: every value sent is on its list (P-4, P-9, read 2026-12-09 08:04Z)</td>
+<td>Applies: five code lists</td>
+</tr>
+<tr>
+<td>6 — Reconciliations</td>
+<td>L6-A, L6-B</td>
+<td>No finding: GENDER 138, RACE_AND_ETHNICITY 151 (Hispanic or Latino 10, Multiracial 5), ages 138, read 2026-12-09 10:04Z; the profile's 14 printed values equal source and target</td>
+<td>Applies</td>
+</tr>
+<tr>
+<td>7 — Semantic surface</td>
+<td>None</td>
+<td>NA</td>
+<td>NA: no semantic object in this delivery (design, 8)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.1 Full-build guardrails</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifacts</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>deploy/full_build.sh on dev: capture_baseline, seed, transform, mart, detect, test, verify_build, then a second transform run</td>
+<td>Each step ok; verify_build: the three new tables up from zero, every other count equal or as its expectation allows; the second run moves no count (the retraction scopes keep every row)</td>
+</tr>
+<tr>
+<td>The structure comparison: each committed DDL file, one per data model the branch maintains, compared with the structure the build left in that environment, after every build in dev, QA and production (Ray, 2026-11-01)</td>
+<td>Identical, keys and descriptions included; a difference fails the cycle</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.2 The test groups</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Tests</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1-A</td>
+<td>uq_ and nn_ on PARTY_CLASSIFICATION_ID, PARTY_ITEM_ID and PARTY_ITEM_CLASSIFICATION_ID; nn_ and rel_ on PARTY_ID (both tables), CATEGORY_ID (both classification tables), PARTY_ITEM_ID; rel_ on UNIT_OF_MEASURE_ID; 14 tests</td>
+<td>models/integration/_sources_integration.yml, as the WE-2348 tables</td>
+</tr>
+<tr>
+<td>L1-B</td>
+<td>av_category_category_code_gender, _race_and_ethnicity, _party_item_type, _age_event; 4 tests</td>
+<td>The same file's av_category_category_code_finding_classification</td>
+</tr>
+<tr>
+<td>L2-A</td>
+<td>exp_party_item_age_4_to_74</td>
+<td>The same file's exp_item_collection_minutes_14_to_16</td>
+</tr>
+<tr>
+<td>L4-A</td>
+<td>logic_one_gender_per_subject, logic_race_and_ethnicity_on_every_subject, logic_hispanic_row_iff_sent, logic_one_age_per_subject, logic_age_has_one_type_and_one_event; 5 tests</td>
+<td>tests/integration/logic_item_one_finding_classification_and_unit.sql</td>
+</tr>
+<tr>
+<td>L5-A</td>
+<td>detector_immport_gender_code_outside_dictionary, detector_immport_race_code_outside_dictionary, detector_immport_ethnicity_code_outside_dictionary, detector_immport_race_specify_code_outside_dictionary, detector_immport_age_event_code_outside_dictionary; 5 detectors</td>
+<td>models/detectors/detector_immport_challenge_result_code_outside_dictionary.sql</td>
+</tr>
+<tr>
+<td>L6-A</td>
+<td>detector_sql_jen_immport_person_demographics: per trial and category, persons the landing implies against persons the integration holds</td>
+<td>models/detectors/detector_sql_jen_immport_person_count.sql</td>
+</tr>
+<tr>
+<td>L6-B</td>
+<td>detector_sql_jen_immport_person_profile_value, with setup/runbooks/we-2380/01_build_baseline_profile_values.sql: the profile's printed values, source and target</td>
+<td>models/detectors/detector_sql_jen_immport_outcome_profile_value.sql</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Consumer-question probes</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Runnable probe</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q-1</td>
+<td>Per trial, subjects by gender, by race and ethnicity category and the age range, from the integration, against the landing: L6-A and L6-B</td>
+<td>The two agree: no finding</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td><code>select count(*) from INTEGRATION.PARTY_ITEM i join INTEGRATION.PARTY_ITEM_CLASSIFICATION c using (party_item_id) join INTEGRATION.CATEGORY k using (category_id) where k.category_type_id = md5('AGE_EVENT')</code>; and the three new tables' columns hold no birth date</td>
+<td>138 ages each with its event; no birth date column</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.1 Finance workbook and initial UAT proofs</h3>
+<p>For finance reporting branches, name row/key/value parity checks against the shared report query, totals at the declared grain, Excel types/date/rounding checks and refresh preservation of consumer observations. State consumer-review cases, dispositions and acceptance evidence for the exact workbook revision under K#12 I#27. Technical verification does not imply consumer acceptance. Otherwise state NA with a reason.</p>
+<p>NA: not a finance reporting branch.</p>
+<h2>5. QA on production-shaped data</h2>
+<h3>5.1 Added and changed tests on QA data</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The 17 unit tests</td>
+<td>Green</td>
+</tr>
+<tr>
+<td>L1-A, L1-B, L2-A, L4-A</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>L5-A, L6-A, L6-B</td>
+<td>No finding</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.2 Regression against production</h3>
+<p>On the fresh clone of production, every existing test and detector keeps its result: the change is additive, and the staging columns change only the two subject histories' versions, whose expectation is an increase (seed_build_expectations).</p>
+<h3>5.3 Consumer probes and reconciliations on QA data</h3>
+<p>Q-1 and Q-2 as in section 4, on QA data; L6-A and L6-B report nothing.</p>
+<h3>5.4 Layer 7 in the QA collection</h3>
+<p>NA: no semantic object in this delivery.</p>
+<h2>6. Test artifact inventory</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Artifact classification</th>
+<th>Count</th>
+<th>Sections that make up the count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit tests</td>
+<td>17</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Built-in tests</td>
+<td>18</td>
+<td>3, 3.2 L1-A, L1-B</td>
+</tr>
+<tr>
+<td>Expectations</td>
+<td>1</td>
+<td>3, 3.2 L2-A</td>
+</tr>
+<tr>
+<td>Logic assertions</td>
+<td>5</td>
+<td>3, 3.2 L4-A</td>
+</tr>
+<tr>
+<td>Detectors</td>
+<td>5</td>
+<td>3, 3.2 L5-A</td>
+</tr>
+<tr>
+<td>Reconciliations</td>
+<td>2</td>
+<td>3, 3.2 L6-A, L6-B</td>
+</tr>
+<tr>
+<td>Consumer probes</td>
+<td>2</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<h2>7. Origin</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test or proof</th>
+<th>Design decision proved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC-1, PC-2, L1-B gender, L4-A one gender, L5-A gender</td>
+<td>D-1</td>
+</tr>
+<tr>
+<td>PC-3 to PC-6, PC-11, PC-12, L4-A Hispanic row, L6-A</td>
+<td>D-2, D-3</td>
+</tr>
+<tr>
+<td>PC-7, PC-9, PC-10</td>
+<td>D-4</td>
+</tr>
+<tr>
+<td>PC-8, L1-B race and ethnicity</td>
+<td>D-5</td>
+</tr>
+<tr>
+<td>AG-1, AG-2, L2-A, L4-A one age</td>
+<td>D-6</td>
+</tr>
+<tr>
+<td>AG-2, AG-3, AG-4, AG-5, L4-A type and event, L5-A age event</td>
+<td>D-7</td>
+</tr>
+<tr>
+<td>L1-A keys</td>
+<td>D-8</td>
+</tr>
+<tr>
+<td>Q-2</td>
+<td>D-9</td>
+</tr>
+<tr>
+<td>L6-A, L6-B</td>
+<td>D-10</td>
+</tr>
+<tr>
+<td>Code review of the names</td>
+<td>D-11</td>
+</tr>
+</tbody>
+</table></div>
+<p>This plan cites the design's decisions and adds none. A test requiring a missing decision returns to the design.</p>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-09 10:17Z by Claude, for v1; the WE-2348 test plan's compliance section (k129ki950) read for reference, as Ray asked on 2026-12-09 05:01 ET, answer 1c.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 996 177): every template section present and filled; unresolved placeholders 0; sections not found 0.</p>
+<p><strong>Principles of Standard: Branch Delivery Documents (k12ki27), the test plan's section</strong>, each quoted from the standard as read 2026-12-09, checked as an exact passage by script</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Principle, in the standard's words</th>
+<th>Passage that meets it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"The test plan is written from the design and agreed after the design and before any code"</td>
+<td>Written from the design v3 before the build; the code was drafted in the working tree to name its files exactly and is committed only after the plan and the guide (Not met, below)</td>
+</tr>
+<tr>
+<td>"Every changed file is assessed across all seven layers, with reasoned non-applicability"</td>
+<td>2.1: 48 rows, one per file of the diff against origin/qa plus the working tree, read 2026-12-09</td>
+</tr>
+<tr>
+<td>"Executive summary: one table, one row per model with business logic"</td>
+<td>Section 1: three model pairs, 49 brute-force paths, 17 unique</td>
+</tr>
+<tr>
+<td>"Each opens with the dimensions and the brute-force count, states the collapse and its reason"</td>
+<td>Section 2: GN, RC, RS, ET, AE, AT</td>
+</tr>
+<tr>
+<td>"a path without a test is a defect of the plan"</td>
+<td>Section 2's table: 17 paths, 17 named unit tests</td>
+</tr>
+<tr>
+<td>"NA is a verdict, never an omission."</td>
+<td>Section 3: layer 7 NA with its reason; every other layer named</td>
+</tr>
+<tr>
+<td>"one runnable probe per consumer question of the design, cited by Q-n"</td>
+<td>Section 4: Q-1, Q-2</td>
+</tr>
+<tr>
+<td>"Test artifact inventory: one table, one row per type, with the count"</td>
+<td>Section 6</td>
+</tr>
+<tr>
+<td>"Origin: the design's decisions each test proves, cited by D-n."</td>
+<td>Section 7: D-1 to D-11</td>
+</tr>
+<tr>
+<td>"The plan cites the design's ids and adds no decision of its own"</td>
+<td>No decision is added; the test names and groups are named here, as the standard asks</td>
+</tr>
+<tr>
+<td>"Every branch delivery document opens with the official header"</td>
+<td>Header from the template, Status carrying version, state and write time</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decisions carried:</strong> none of its own; every test cites the design's D-1 to D-11.</p>
+<p><strong>Not met:</strong> the plan was written after the code was drafted in the working tree, since the session drafted both to name every file exactly; no code was built or committed before the plan, and the unit tests run red before their behavior is built in dev (the guide's build sequence). The path table is one table for the six areas, as the template places it, not one per area.</p>
+<p><strong>Agreement:</strong> by compliance, pre-approved by Ray, 2026-12-09 05:01 ET, answer 1c.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>
