@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The documents · EvidentAI, a Signant proof of concept</title>
+<title>The library · EvidentAI, a Signant proof of concept</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
 <style>
 /* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
@@ -72,13 +72,13 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 </head>
 <body>
 <header class="brand-bar"><div class="in">
-  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <a class="brand-home" href="./">EvidentAI<span>a proof of concept for Signant Health</span></a>
   <nav class="brand-nav" aria-label="Sections">
-    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Library</a><a href="next-steps.html">Next Steps</a>
   </nav>
 </div></header>
 <script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
-<section class="page-band"><div class="in"><h1>The <mark>documents</mark></h1><p class="lead">Every agreed design, test plan, guide, review and certification behind the platform, as kept in Pilot.</p></div></section>
+<section class="page-band"><div class="in"><h1>The <mark>library</mark></h1><p class="lead">Every agreed design, test plan, guide, review and certification behind the platform, as kept in Pilot.</p></div></section>
 <main class="sect"><div class="in">
 <style>.lead-in{max-width:70ch}.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 8px}.doccard .kind{font-weight:700;color:var(--ink);font-family:Figtree,sans-serif}.doccard p{margin:6px 0 0;font-size:15px;line-height:1.55}.doccard{display:flex;flex-direction:column}.doccard p{flex:1}.doccard .arrow-link{margin-top:14px}</style><p class="lead-in">Every piece of work here ran the same way: a task and a branch; a profile of the source where data is read; a design whose numbered decisions each carry their reason and evidence; a test plan written before the code; an implementation guide; then a code review, a QA certification on the QA copy of the data, and a pull request. Claude, an AI agent, wrote these documents and did the engineering; Ray Serrano made every decision, each quoted with its time in the documents themselves. They are the working files as kept in Pilot, our knowledge base: every code in them is an address there.</p>
 <div class="warm reveal"><p>Claude did the engineering. Ray Serrano made every <mark>decision</mark>.</p><p class="small">Each decision is quoted with its reason in the documents themselves.</p></div>
@@ -120,7 +120,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 <a class="brand-card doccard reveal" href="doc-1012.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="14" r="8"/><path class="st" d="M10 34l3-9L29 9l6 6-16 16-9 3zM26 12l6 6M13 25l6 6"/></svg><span class="kind">Release Answers</span><p>The 29 questions, each with a prompt for Sisu and its expected answer</p><span class="arrow-link">Read</span></a>
 <a class="brand-card doccard reveal" href="doc-1015.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="29" cy="14" r="8"/><path class="st" d="M10 38V7M10 8h20l-4 7 4 7H10"/></svg><span class="kind">Post-implementation guide</span><p>What was built and how it was checked live</p><span class="arrow-link">Read</span></a>
 </div>
-<h2>Reference architecture, with release 2026.12.2</h2><div class="docgrid">
+<h2>Real-time data (Lambda, with an operational data store)</h2><div class="docgrid">
 <a class="brand-card doccard reveal" href="doc-1014.html"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="14" r="8"/><path class="st" d="M10 34l3-9L29 9l6 6-16 16-9 3zM26 12l6 6M13 25l6 6"/></svg><span class="kind">Reference design</span><p>How the platform delivers real-time data within about a minute: an operational data store beside the warehouse, merged by the Lambda pattern</p><span class="arrow-link">Read</span></a>
 </div>
 <h2>Sisu, the research agent</h2><div class="docgrid">
