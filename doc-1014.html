@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference design · Reference architecture, with release 2026.12.2 · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Reference design · Reference architecture, with release 2026.12.2</h1><p class="lead">How the platform delivers real-time data within about a minute: an operational data store beside the warehouse, merged by the Lambda pattern.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">Reference architecture, with release 2026.12.2: reference design. Built from Pilot, our knowledge base, knowledge 12 item 1014, as of 2026-12-10 00:07 UTC; private details such as addresses, identifiers and accounts are masked here.</p><div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Status</strong></td>
+<td>PROPOSED, written 2026-12-09 19:10 ET</td>
+</tr>
+<tr>
+<td><strong>Extends</strong></td>
+<td>The reference architecture (knowledge 12); the integration layer and its key handling as the reference architecture defines them</td>
+</tr>
+<tr>
+<td><strong>First adopter</strong></td>
+<td>Clinical UDM, release 2026.12.2, for the Signant Health proof of concept (knowledge 138, task 2380)</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude</td>
+</tr>
+<tr>
+<td><strong>Decided in</strong></td>
+<td>The design conversation of 2026-12-09, 10:33 to 10:52 ET (Ray)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>1. Purpose</h2>
+<p>Answer "can this platform do real time?" with a reference design: what real time means here, which lane delivers it, how it meets the warehouse, and what it does not cover. Real-time data is made available within about a minute without weakening the warehouse, where integration, the real work, is done.</p>
+<h2>2. Terms</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The warehouse</td>
+<td>Bill Inmon's enterprise data warehouse: integrated, subject-oriented, time-variant and nonvolatile. In this architecture it is the integration layer, the Universal Data Model with its history. The marts and the Semantic Layer are its dependent marts</td>
+</tr>
+<tr>
+<td>The operational data store (ODS)</td>
+<td>Inmon's operational data store, beside the warehouse in his Corporate Information Factory: current-valued and volatile, updated as operations happen. Here it is the real-time lane's store</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>Conforming every source to the universal model, resolving who is who, and building history. The real work, done in the warehouse lane, never in a one-minute refresh</td>
+</tr>
+<tr>
+<td>Real time</td>
+<td>About one minute, monitored: Ray's threshold (2026-12-09 10:37 ET)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. The design: Lambda</h2>
+<p>Two lanes, merged at serving. The lanes cannot be one path, because one of them does work that cannot be done in a minute.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Lane</th>
+<th>Path</th>
+<th>Work done</th>
+<th>Latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Real-time lane, the ODS</td>
+<td>Source to Confluent Kafka; Kafka to Snowflake through Snowflake's Kafka connector with Snowpipe Streaming; Snowflake dynamic tables build the ODS</td>
+<td>Light work only: parse, type, key</td>
+<td>About a minute</td>
+</tr>
+<tr>
+<td>Warehouse lane</td>
+<td>The reference architecture as it stands: sources land, dbt builds the integration layer, then the marts and the Semantic Layer</td>
+<td>Integration: the universal model, identity, history</td>
+<td>Batch, as long as integration takes</td>
+</tr>
+<tr>
+<td>Merge, the serving layer</td>
+<td>A serving view over both lanes</td>
+<td>Every warehouse record, plus the ODS records the warehouse does not have yet; each row marked settled or provisional</td>
+<td>Both</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.1 The merge rule</h3>
+<p>The ODS record is provisional: it stands in until the warehouse's record is available, and the warehouse's record then takes its place (Ray, 10:46 ET). Nothing deletes the ODS row: once the warehouse holds the record, the serving view no longer selects it. Consumers see each row's state, settled or provisional.</p>
+<h3>3.2 Keys</h3>
+<p>Both lanes carry a record's key the reference architecture's standard way, which lets the serving view match an ODS record to its warehouse record (Ray, 10:50 ET: "The reference architecture handles the keys a standard way and solves that concern").</p>
+<h3>3.3 Latency, stated honestly</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Latency</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kafka to a Snowflake table</td>
+<td>Seconds: Snowpipe Streaming writes rows through its API, with no staged files</td>
+<td>Snowflake, "Using Snowflake Connector for Kafka with Snowpipe Streaming"</td>
+</tr>
+<tr>
+<td>Dynamic table refresh</td>
+<td>At least 60 seconds: the minimum target lag. A staleness target, not a guarantee; actual lag can exceed it when refreshes run long</td>
+<td>Snowflake, "Set the target lag for a dynamic table"; "Quick-start best practices for dynamic tables"</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the reference states "about a minute, monitored", never "one minute guaranteed". The ODS's dynamic tables are kept shallow, since chain depth and heavy joins lengthen the refresh.</p>
+<h2>4. Scope: analytics only, not application integration</h2>
+<p>Kafka serves two jobs with almost nothing in common. This design covers only the second.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Application integration</th>
+<th>This design: the analytics real-time lane</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Operational systems talking to each other: an event in one application triggers work in another</td>
+<td>Feeding the ODS, so analytics sees operations within about a minute</td>
+</tr>
+<tr>
+<td>Consumers</td>
+<td>Applications, acting on each event</td>
+<td>The ODS, then the warehouse; no one acts on a single message</td>
+</tr>
+<tr>
+<td>Contract</td>
+<td>Business events and commands, owned by the application teams</td>
+<td>A faithful copy of what the source recorded, often by change data capture</td>
+</tr>
+<tr>
+<td>A failure that matters</td>
+<td>A lost or duplicated event breaks a business process</td>
+<td>A late row delays a number; the warehouse corrects it</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>Application architecture</td>
+<td>Data architecture</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rookie organizations conflate the two (Ray, 10:50 ET). Sharing a Confluent cluster is fine; sharing topics and contracts is not. Analytics does not subscribe to application events, and applications do not read the analytics stream as an integration bus.</p>
+<h2>5. Decisions</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-1</td>
+<td>Lambda, with two lanes merged at serving</td>
+<td>Integration cannot be done in a minute; the warehouse lane keeps doing it in full</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td>The real-time lane is an ODS, in Inmon's sense, beside the warehouse</td>
+<td>A store a minute behind is current-valued and volatile: an ODS, not a warehouse</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>About one minute is the real-time threshold</td>
+<td>Ray, 10:37 ET: one minute is good enough; it is Snowflake's dynamic table floor</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td>Confluent Kafka into Snowflake by the Kafka connector with Snowpipe Streaming, then dynamic tables</td>
+<td>Kafka-to-table in seconds; dynamic tables are Snowflake's declarative refresh</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>The ODS record stands in until the warehouse record replaces it</td>
+<td>Lambda's merge; consumers always get the best record available</td>
+</tr>
+<tr>
+<td>D-6</td>
+<td>Keys follow the reference architecture's standard</td>
+<td>Already solved there</td>
+</tr>
+<tr>
+<td>D-7</td>
+<td>Application integration over Kafka is out of scope</td>
+<td>A separate use case, owned by application architecture</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Open for the adopter</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which sources feed the real-time lane, and their change capture</td>
+<td>Product, at adoption</td>
+</tr>
+<tr>
+<td>The ODS's monitoring: actual lag against the minute</td>
+<td>Product, at adoption</td>
+</tr>
+<tr>
+<td>The serving view's name and where it lives</td>
+<td>Product, at adoption</td>
+</tr>
+</tbody>
+</table></div></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>

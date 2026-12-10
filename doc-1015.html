@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-implementation guide · The person and demographics · EvidentAI, a Signant proof of concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
+<style>
+/* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
+:root{--mint:#B6F9F6;--mint-soft:#e9fdfc;--black:#000;--ink:#1A1A1A;--foot:#1E1E1E;--warm:#403B34;--cyan:#23B8D6;--text:#2B2B2B;--muted:#5f6368;--line:#E4E4E4;--gray:#F3F3F3;--shadow:rgba(154,161,177,.2) 0 11px 30px}
+body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;font-size:18px;line-height:1.6}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
+a{color:#0b7d93}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-nav{display:flex;gap:4px;flex-wrap:wrap}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:var(--mint-soft)}
+.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.page-band{background:var(--gray);padding:56px 24px 48px}
+.page-band .in{max-width:960px;margin:0 auto}
+.page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
+.page-band h1 mark{background:var(--mint);color:var(--ink);padding:0 8px}
+.page-band .lead{font-size:clamp(17px,2vw,21px);margin:0;max-width:62ch}
+.sect{padding:48px 24px}.sect .in{max-width:960px;margin:0 auto}
+.sect.mint{background:var(--mint-soft)}
+.brand-card{display:block;background:#fff;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:var(--text)}
+.brand-btn{display:inline-block;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;background:var(--black);color:var(--mint) !important;text-decoration:none;border-radius:50px;padding:12px 24px}
+.brand-btn.mint{background:var(--mint);color:var(--black) !important}
+.soon{border:2px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted);text-align:center}
+.brand-foot{background:var(--foot);color:#d9d9d9;font-size:15px}
+.brand-foot .in{max-width:1140px;margin:0 auto;padding:24px;line-height:1.6}
+.brand-foot p{margin:0}
+@media (max-width:640px){.brand-nav a{padding:5px 10px;font-size:15px}}
+/* Signant's design moves carried through the site (branding kit, knowledge 122 item 874, moves 1 to 5; Ray, 2026-12-07 03:37 ET). */
+.page-band{position:relative;overflow:hidden;background:var(--gray)}
+.page-band .in{position:relative;z-index:1}
+.page-band:before,.page-band:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.page-band:before{width:420px;height:420px;right:-90px;top:-170px;background:rgba(35,184,214,.16)}
+.page-band:after{width:260px;height:260px;right:170px;bottom:-150px;background:rgba(182,249,246,.75)}
+.circles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.circles i{position:absolute;border-radius:50%;display:block}
+.arrow-link{display:inline-flex;flex-direction:column;gap:4px;font-family:"Roboto",sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.405px;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.arrow-link:after{content:"";display:block;width:56px;height:8px;background:no-repeat left center/56px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 8'%3E%3Cpath d='M0 4h54M50 1l4 3-4 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");transition:width .25s}
+.arrow-link:hover:after{width:72px;background-size:72px 8px}
+.warm{background:var(--warm);color:#f4efe8;border-radius:12px;padding:30px 34px;margin:34px 0;position:relative;overflow:hidden}
+.warm:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(182,249,246,.16)}
+.warm p{margin:0;font-family:"Figtree",sans-serif;font-weight:700;font-size:clamp(20px,2.3vw,26px);line-height:1.35;max-width:46ch;position:relative;z-index:1}
+.warm p mark{background:var(--mint);color:#000;padding:0 6px}
+.warm .small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:16px;color:#d8d0c4;margin-top:10px}
+.icon{width:44px;height:44px;display:block;margin:0 0 12px}
+.icon .st{fill:none;stroke:#0b7d93;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .fl{fill:var(--mint)}
+.brand-card{transition:transform .2s,box-shadow .2s}
+a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,161,177,.32)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.brand-foot a{color:#fff}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.arrow-link:after,.brand-card{transition:none}}
+.sisu .ss-eyes{animation:ss-blink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+.sisu .ss-grin{opacity:0;transition:opacity .3s}
+.sisu.smile .ss-grin{opacity:1}
+.sisu.smile .ss-mouth{opacity:0}
+.sisu.bob{animation:ss-bob 1.4s ease-in-out infinite}
+@keyframes ss-blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes ss-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sisu .ss-eyes,.sisu.bob{animation:none}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="in">
+  <a class="brand-home" href="./">EvidentAI<span>a demo for Signant Health</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Documents</a><a href="next-steps.html">Next Steps</a>
+  </nav>
+</div></header>
+<script>(function(){var p=location.pathname.split('/').pop()||'index.html';if(p.indexOf('doc-')===0)p='documents.html';document.querySelectorAll('.brand-nav a').forEach(function(a){var h=a.getAttribute('href');if((h==='./'&&p==='index.html')||h===p)a.setAttribute('aria-current','page');});})();</script>
+<section class="page-band"><div class="in"><h1>Post-implementation guide · The person and demographics</h1><p class="lead">What was built and how it was checked live.</p></div></section>
+<main class="sect"><div class="in">
+<style>.doc{max-width:1000px;margin:0 auto;line-height:1.65;font-size:17px;overflow-wrap:break-word}.doc h2{margin-top:40px}.doc h3{margin-top:28px}.doc .tw{overflow-x:auto;margin:12px 0 22px;border:1px solid var(--line);border-radius:10px}.doc table{border-collapse:collapse;width:max-content;min-width:100%;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:12ch;max-width:58ch;overflow-wrap:normal;word-break:normal;hyphens:none}.doc th{background:var(--gray);font-weight:600;white-space:nowrap}.doc td:first-child{min-width:8ch}.doc code{font-size:14px;background:var(--gray);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}.doc pre{background:var(--gray);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}.doc pre code{background:none;padding:0}.doc svg{max-width:100%;height:auto}.doc-note{background:var(--mint-soft);border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 24px}</style><div class="doc"><p class="doc-note">The person and demographics: post-implementation guide. Built from Pilot, our knowledge base, knowledge 138 item 1015, as of 2026-12-10 00:08 UTC; private details such as addresses, identifiers and accounts are masked here.</p><h3>Post-Implementation Guide</h3>
+<p><em>Branch Delivery Document</em> — <strong>Validation Evidence — Post-Implementation Guide</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effort</strong></td>
+<td>Manager task 2380 — Person dimension in marts — branch <code>claude_ws/we-2380-person-dimension-in-marts and its successors -rebased-1, -rebased-2, -fix-1 to -fix-3</code></td>
+</tr>
+<tr>
+<td><strong>Governed by</strong></td>
+<td><em>Standard: Branch Delivery Documents</em> (K#12 I#27)</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>Design: integration k138ki995; marts v2.1 k138ki1006 — implementation guide: k138ki997; k138ki1008 — test plan: k138ki996; k138ki1007 — QA certification: cycle 1 k138ki1010 (FAILED); cycle 2 k138ki1011</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>v1 — WRITTEN AFTER QA, gates 1 to 5 PASS, before the certification verdict</strong> — written 2026-12-10 00:20Z - on Ray's answer 1y, 19:07 ET</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Ray Serrano; the implementing and QA sessions; Ed, through the site</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Ray Serrano; edited by Claude — 2026-12-09</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Internal — Data Management</td>
+</tr>
+<tr>
+<td><strong>Official copy method</strong></td>
+<td>Copied from this governed template by <code>AGENTIC.DATASKILLS.KNOWLEDGE_ITEM_FROM_TEMPLATE</code>; template SHA-256 recorded in the created item</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. What shipped</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Planned deliverable</th>
+<th>Shipped object or behavior</th>
+<th>Repository evidence</th>
+<th>Warehouse evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The person integrated: sex, race and ethnicity, age, the estimated generation</td>
+<td>PARTY_CLASSIFICATION, PARTY_ITEM, PARTY_ITEM_CLASSIFICATION and their integrators and read views</td>
+<td>clinical-udm pull request 24</td>
+<td>QA: 289, 138 and 276 rows</td>
+</tr>
+<tr>
+<td>The mart as one cube of each trial subject</td>
+<td>SUBJECT_SEGMENT_TEST_VISIT_METRIC, grain subject, segment, test and visit; SUBJECT_DIM; seven kept dimensions renamed, with -1, -2 and ALL</td>
+<td>pull requests 24 and 25</td>
+<td>QA: 3,697 points; 140 subjects</td>
+</tr>
+<tr>
+<td>The semantic layer</td>
+<td>55 metrics and 32 saved queries, Q-26 to Q-30 new; the exit day a key of subject_dim (D-14)</td>
+<td>pull requests 24, 25 and 27</td>
+<td>QA Semantic Layer, environment [id]</td>
+</tr>
+<tr>
+<td>Sisu</td>
+<td>One function for every environment; each environment's release query a setting</td>
+<td>pull request 26</td>
+<td>signant-sisu-conversation, deployed 23:20Z</td>
+</tr>
+<tr>
+<td>The site and Release Answers</td>
+<td>The v2 documents, the cube's text and counts; Release Answers v2026.12.2, 29 prompts</td>
+<td>signant-poc pull request 10</td>
+<td>QA site from 42b095f</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Verified live output</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Verification</th>
+<th>Environment and clock</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QA build</td>
+<td>CLINICAL_UDM_QA, run [id], 23:46Z to 23:50Z</td>
+<td>Success, 535 tests, no warning, no new finding</td>
+<td>k138ki1011 sections 5 to 7</td>
+</tr>
+<tr>
+<td>The 26 saved queries of v2026.12.1</td>
+<td>QA Semantic Layer against production's, 23:55Z</td>
+<td>Failed 0; Q-16b and Q-20 moved on purpose</td>
+<td>k138ki1011 section 8.2</td>
+</tr>
+<tr>
+<td>The six new saved queries</td>
+<td>QA Semantic Layer</td>
+<td>Answer exactly as dbt sl query did in dev</td>
+<td>k138ki1011 section 9.1</td>
+</tr>
+<tr>
+<td>Sisu</td>
+<td>As prod, qa and dev; all 29 Release Answers prompts on QA</td>
+<td>Release dates read in every environment; figures agree but prompt 20</td>
+<td>k138ki1012, its verification section</td>
+</tr>
+<tr>
+<td>Hex and Sisu on the QA site</td>
+<td>https://qa.signant-poc.integrationals.com</td>
+<td>Ray's sanity check passed, 19:04 ET</td>
+<td>k138ki1011 section 9.3</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Test outcome</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test scope</th>
+<th>Planned</th>
+<th>Passed</th>
+<th>Failed</th>
+<th>Disposition or evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dbt tests (data, unit, logic, layer 7)</td>
+<td>535</td>
+<td>523 pass, 12 no-op</td>
+<td>0</td>
+<td>Full builds of each tip from a clean checkout; QA runs</td>
+</tr>
+<tr>
+<td>dbt sl query comparison</td>
+<td>32 saved queries</td>
+<td>32</td>
+<td>0</td>
+<td>Script 14, in dev before each pull request and on QA</td>
+</tr>
+<tr>
+<td>MetricFlow compile</td>
+<td>3,937 queries</td>
+<td>3,937</td>
+<td>0</td>
+<td>Every metric by every dimension</td>
+</tr>
+<tr>
+<td>Sisu's back end</td>
+<td>55 tests</td>
+<td>55</td>
+<td>0</td>
+<td>With its runtime packages installed</td>
+</tr>
+<tr>
+<td>Site</td>
+<td>30 tests</td>
+<td>30</td>
+<td>0</td>
+<td>signant-poc tools/tests</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Finance workbook delivery and UAT evidence</h3>
+<p>For finance reporting branches, record delivered workbook revision/location, reporting period, repository generation script, query/build references, technical reconciliation evidence and consumer acceptance or pending cases under K#12 I#27. Otherwise state NA with a reason.</p>
+<p>NA: no finance reporting in this branch.</p>
+<h2>4. Deltas from the plan</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Delta</th>
+<th>Planned</th>
+<th>Actual</th>
+<th>Why</th>
+<th>Canonical document or standard updated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The mart's shape</td>
+<td>One cube of the person with a row key and a level column (first design, k138ki1001)</td>
+<td>A Gray data cube of each trial subject, keyed by its grain, with subject_dim</td>
+<td>Ray's review: a row key is not standard fact-and-dimension design; the grain was not proved minimal</td>
+<td>Mart design v2, k138ki1006</td>
+</tr>
+<tr>
+<td>The exit day</td>
+<td>A measure keyed on the course point</td>
+<td>Also subject_dim's key to study_day_dim</td>
+<td>QA cycle 1 failed on Q-6, a double count</td>
+<td>D-14, k138ki1006 v2.1</td>
+</tr>
+<tr>
+<td>The dev semantic check</td>
+<td>A compile check</td>
+<td>dbt sl validate in the full build; dbt sl query of every saved query before a pull request</td>
+<td>The standard; Q-6 reached QA</td>
+<td>Test plan v2.1 layer 8; guide G-8</td>
+</tr>
+<tr>
+<td>Sisu's release query</td>
+<td>Names in code</td>
+<td>Each environment's setting</td>
+<td>One code for production (v2026.12.1) and QA (v2026.12.2)</td>
+<td>Guide G-10</td>
+</tr>
+<tr>
+<td>The DDL runbook's role</td>
+<td>The environment's DBT_ROLE</td>
+<td>Its LOADER_ROLE, the job's role</td>
+<td>QA cycle 1's first build failed</td>
+<td>environments.yml; code review F-10</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Known characteristics</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Characteristic</th>
+<th>Design disclosure</th>
+<th>Operational meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The generation is estimated</td>
+<td>From the age at enrollment, Pew's birth-year ranges (D-8)</td>
+<td>A subject near a boundary may belong to the next</td>
+</tr>
+<tr>
+<td>Groups of one or two are shown</td>
+<td>The data is public (C-1)</td>
+<td>Demographic splits can show a single subject's outcome</td>
+</tr>
+<tr>
+<td>The baseline band counts screening failures</td>
+<td>First design D-16, carried</td>
+<td>Q-16b and Q-20 differ from v2026.12.1</td>
+</tr>
+<tr>
+<td>Zero-count groups</td>
+<td>The cube carries every member</td>
+<td>Some answers list groups with no subjects</td>
+</tr>
+<tr>
+<td>Sisu on prompt 20</td>
+<td>Code review F-12</td>
+<td>Sisu does not reach the expected conclusion on the sites' gap</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Where this feeds</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Downstream consumer or process</th>
+<th>Dependency</th>
+<th>Handoff reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Hex apps (dev, qa, prod)</td>
+<td>The QA, then production, Semantic Layer</td>
+<td>The dev app's YAML to a branch and a pull request</td>
+</tr>
+<tr>
+<td>Sisu</td>
+<td>The one function, by environment</td>
+<td>agent/deploy.py; the vault's release query note</td>
+</tr>
+<tr>
+<td>The site</td>
+<td>Pilot items 1006 to 1014, the Release Answers words item</td>
+<td>signant-poc tools/build.py</td>
+</tr>
+<tr>
+<td>ER/Studio</td>
+<td>setup/infrastructure/consolidated/conformed_dm_v2.0.0.ddl</td>
+<td>Ray places the reports, last</td>
+</tr>
+<tr>
+<td>Production promotion</td>
+<td>qa to main; the DDL runbook as CLINICAL_UDM_LOADER_ROLE</td>
+<td>The promotion standard, k12ki22</td>
+</tr>
+</tbody>
+</table></div>
+<h2>7. Follow-up work</h2>
+<p>Follow-up issues live in the post-production document; this section contains references only.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Follow-up</th>
+<th>Post-production reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sisu's instructions for the sites' gap by starting tolerance (F-12)</td>
+<td>Not yet filed</td>
+</tr>
+<tr>
+<td>Drop the 12 QA tables this release no longer builds</td>
+<td>After the certification verdict</td>
+</tr>
+<tr>
+<td>Delete the proof branch claude_ws/we-2380-sl-validate-proof</td>
+<td>Ray, on GitHub</td>
+</tr>
+<tr>
+<td>Retire the function signant-sisu-conversation-dev</td>
+<td>No site calls it</td>
+</tr>
+<tr>
+<td>The site's own task and branch name</td>
+<td>Ray's decision</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Compliance record</h2>
+<p>Built by the author last, before the document is presented for agreement (<em>Standard: Branch Delivery Documents</em>, K#12 I#27, "Compliance record before agreement"): every section and field of this template shown present and filled, by <code>infra/workstation/pilot/compliance_sections.py</code>; every rule of that standard and of the standards it cites, each with the passage that meets it or marked NOT MET; and the decisions the document carries. While this section reads NOT BUILT, the document is not presented for agreement.</p>
+<p>Built 2026-12-10 00:25Z by Claude, after QA gates 1 to 5 passed and before the certification verdict.</p>
+<p><strong>Sections and fields</strong> (compliance_sections.py 1015 178): Unresolved placeholders: 0. Sections not found: 0. compliance section present.</p>
+<p><strong>Standard: Branch Delivery Documents (K#12 I#27):</strong> every section filled from evidence recorded in the design, test plan, guide, code review and both QA rounds of knowledge 138; follow-ups listed by reference only, as section 7 asks. NOT MET: none known; the post-production document for the follow-ups is written at promotion.</p></div>
+</div></main>
+<footer class="brand-foot"><div class="in">
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+</div></footer>
+<script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
+</body>
+</html>
