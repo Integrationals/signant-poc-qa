@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What comes next · EvidentAI, a Signant proof of concept</title>
+<title>What comes next · EvidenceCore, a Signant proof of concept</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
 <style>
 /* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
@@ -12,14 +13,15 @@ body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-sys
 h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
 a{color:#0b7d93}
 a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar{background:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.18);position:sticky;top:0;z-index:10}
 .brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
-.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand-home b{font-weight:800}.brand-home i{font-style:normal;color:var(--mint)}
+.brand-home span{color:#BBF2EF;font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:14px;margin-left:4px}
 .brand-nav{display:flex;gap:4px;flex-wrap:wrap}
-.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
-.brand-nav a:hover{background:var(--mint-soft)}
-.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#BBF2EF;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:rgba(182,249,246,.14)}
+.brand-nav a[aria-current="page"]{background:var(--mint);color:var(--ink);font-weight:600}
 .page-band{background:var(--gray);padding:56px 24px 48px}
 .page-band .in{max-width:960px;margin:0 auto}
 .page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
@@ -72,7 +74,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 </head>
 <body>
 <header class="brand-bar"><div class="in">
-  <a class="brand-home" href="./">EvidentAI<span>a proof of concept for Signant Health</span></a>
+  <a class="brand-home" href="./" aria-label="EvidenceCore, home"><svg class="ec-mark" viewBox="0 0 72 72" width="34" height="34" aria-hidden="true"><path d="M6 14 C26 14 30 36 42 36 M6 58 C26 58 30 36 42 36" fill="none" stroke="#23B8D6" stroke-width="3.4" stroke-linecap="round"/><path d="M6 36 L42 36" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="6" cy="14" r="4" fill="#1A1A1A" stroke="#23B8D6" stroke-width="2.6"/><circle cx="6" cy="36" r="4" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2.6"/><circle cx="6" cy="58" r="4" fill="#1A1A1A" stroke="#23B8D6" stroke-width="2.6"/><circle cx="52" cy="36" r="14" fill="#B6F9F6"/><circle cx="52" cy="36" r="4.5" fill="#1A1A1A"/></svg><b>Evidence<i>Core</i></b><span>a demo for Signant Health</span></a>
   <nav class="brand-nav" aria-label="Sections">
     <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Library</a><a href="next-steps.html">Next Steps</a>
   </nav>
@@ -83,7 +85,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 <style>.ns{display:grid;gap:18px;max-width:900px}.ns-card{position:relative;background:#fff;border:1px solid var(--mint);border-radius:12px;box-shadow:var(--shadow);padding:22px 26px 22px 84px}.ns-card h2{margin:0 0 8px;font-size:24px}.ns-card p{margin:0;line-height:1.65}.ns-n{position:absolute;left:24px;top:22px;width:40px;height:40px;border-radius:50%;background:#000;color:var(--mint);display:grid;place-items:center;font-family:Figtree,sans-serif;font-weight:700;font-size:18px}.ns-card:first-child{border:2px solid #000}.ns-close{max-width:70ch;margin-top:30px}</style><div class="ns"><div class="ns-card reveal"><span class="ns-n">1</span><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><circle class="st" cx="20" cy="23" r="14"/><path class="st" d="M20 14v9l6 4"/></svg><h2>Real time, proven</h2><p>One Kafka topic through Snowpipe Streaming into the landing layer, an ODS of dynamic tables, and the merge model under the Semantic Layer, so a new record shows in Hex and Sisu within about a minute, then gives way to the warehouse's.</p></div><div class="ns-card reveal"><span class="ns-n">2</span><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="32" cy="13" r="8"/><circle class="st" cx="16" cy="15" r="6"/><circle class="st" cx="30" cy="17" r="5"/><path class="st" d="M4 37c1.2-7 5.6-10.5 12-10.5S26.8 30 28 37M26 28.5c1.2-.6 2.6-.9 4-.9 5.2 0 8.8 3 10 9.4"/></svg><h2>Population data, through the person</h2><p>Release 2026.12.2 put each subject's sex, race and ethnicity, age band and generation in the model. Published population figures can now join through them, never through a person: food allergy prevalence by race and Hispanic origin from the CDC's National Health Interview Survey, peanut allergy at birth by generation, and lymphoma risk in Sjögren's by age decade. Each comes with its source and year, read from the source's own table.</p></div><div class="ns-card reveal"><span class="ns-n">3</span><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><rect class="fl" x="26" y="8" width="12" height="12" rx="6"/><path class="st" d="M6 38h32M11 34V22M19 34V14M27 34V24M35 34V18"/></svg><h2>More of each trial</h2><p>The panels planned from the start, each its own increment through the same design, test plan and certification: adverse events, medications, dosing and visits, from forms both trials already publish and we have already landed.</p></div><div class="ns-card reveal"><span class="ns-n">4</span><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="30" r="9"/><path class="st" d="M15 6h10M17 6v10L8 34a3 3 0 0 0 2.7 4.3h18.6A3 3 0 0 0 32 34l-9-18V6M12 27h16"/></svg><h2>More trials, and real ones</h2><p>A third trial enters the same tables through its mapping. Real Signant data brings what public trials leave out: the parties around a subject, such as an investigator at a site, a sponsor contracting a research organization, or a caregiver reporting outcomes for a patient. The model's party relationships are ready for them.</p></div><div class="ns-card reveal"><span class="ns-n">5</span><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="12" r="7"/><circle class="st" cx="10" cy="12" r="4"/><circle class="st" cx="32" cy="12" r="4"/><circle class="st" cx="21" cy="32" r="5"/><path class="st" d="M14 12h14M12 15.5l6.5 12.5M30 15.5L23.5 28"/></svg><h2>Instinct for the agents</h2><p>A graph added to Pilot, our knowledge base, so that Sisu and the agents that build the platform carry what the work has learned: how a trial is shaped, which questions follow which, and where the data needs care.</p></div></div><div class="warm reveal"><p>Each step runs the way this release did: decisions with their reasons, a test plan before the code, and a <mark>certification</mark> before anything reaches you.</p></div><a class="arrow-link" href="build-log.html">See how this release was built</a>
 </div></main>
 <footer class="brand-foot"><div class="in">
-  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidenceCore is the name of this proof of concept.</p>
 </div></footer>
 <script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
 </body>

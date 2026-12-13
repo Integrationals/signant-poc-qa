@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The path from trial data to answers · EvidentAI, a Signant proof of concept</title>
+<title>The path from trial data to answers · EvidenceCore, a Signant proof of concept</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Source+Sans+3:wght@400;600&family=Roboto:wght@700&display=swap">
 <style>
 /* Signant Health's colors, type and design moves, read 2026-11-25 from signanthealth.com (Pilot, the site's branding kit, knowledge 122 item 874); no Signant logo or wordmark (Standard: Demo Site Branding). Figtree Bold stands in for Bio Sans (Ray, 2026-11-25, answer 1a). */
@@ -12,14 +13,15 @@ body{margin:0;font-family:"Source Sans 3","Source Sans Pro",system-ui,-apple-sys
 h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;font-weight:700;color:var(--ink)}
 a{color:#0b7d93}
 a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-.brand-bar{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.brand-bar{background:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.18);position:sticky;top:0;z-index:10}
 .brand-bar .in{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
-.brand-home span{background:var(--mint);padding:0 6px;border-radius:4px;margin-left:4px;font-size:14px;vertical-align:middle}
+.brand-home{font-family:"Figtree",sans-serif;font-weight:700;font-size:20px;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand-home b{font-weight:800}.brand-home i{font-style:normal;color:var(--mint)}
+.brand-home span{color:#BBF2EF;font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:14px;margin-left:4px}
 .brand-nav{display:flex;gap:4px;flex-wrap:wrap}
-.brand-nav a{padding:6px 14px;border-radius:50px;color:#0b7d93;text-decoration:none;font-size:17px}
-.brand-nav a:hover{background:var(--mint-soft)}
-.brand-nav a[aria-current="page"]{background:var(--black);color:var(--mint);font-weight:600}
+.brand-nav a{padding:6px 14px;border-radius:50px;color:#BBF2EF;text-decoration:none;font-size:17px}
+.brand-nav a:hover{background:rgba(182,249,246,.14)}
+.brand-nav a[aria-current="page"]{background:var(--mint);color:var(--ink);font-weight:600}
 .page-band{background:var(--gray);padding:56px 24px 48px}
 .page-band .in{max-width:960px;margin:0 auto}
 .page-band h1{text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.3px}
@@ -72,7 +74,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 </head>
 <body>
 <header class="brand-bar"><div class="in">
-  <a class="brand-home" href="./">EvidentAI<span>a proof of concept for Signant Health</span></a>
+  <a class="brand-home" href="./" aria-label="EvidenceCore, home"><svg class="ec-mark" viewBox="0 0 72 72" width="34" height="34" aria-hidden="true"><path d="M6 14 C26 14 30 36 42 36 M6 58 C26 58 30 36 42 36" fill="none" stroke="#23B8D6" stroke-width="3.4" stroke-linecap="round"/><path d="M6 36 L42 36" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="6" cy="14" r="4" fill="#1A1A1A" stroke="#23B8D6" stroke-width="2.6"/><circle cx="6" cy="36" r="4" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2.6"/><circle cx="6" cy="58" r="4" fill="#1A1A1A" stroke="#23B8D6" stroke-width="2.6"/><circle cx="52" cy="36" r="14" fill="#B6F9F6"/><circle cx="52" cy="36" r="4.5" fill="#1A1A1A"/></svg><b>Evidence<i>Core</i></b><span>a demo for Signant Health</span></a>
   <nav class="brand-nav" aria-label="Sections">
     <a href="business.html">The Business</a><a href="platform.html">The Platform</a><a href="model.html">The Model</a><a href="ask.html">Ask Sisu</a><a href="release-answers.html">Release Answers</a><a href="build-log.html">Build Log</a><a href="documents.html">Library</a><a href="next-steps.html">Next Steps</a>
   </nav>
@@ -177,7 +179,7 @@ a.brand-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(154,16
 <style>.home-intro{max-width:70ch;margin:0 0 20px}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:0 0 30px}.facts h3{margin:0 0 6px}.facts p{margin:0;font-size:16px;line-height:1.55}.hex-embed{width:100%}.hex-embed iframe{display:block;width:100%;max-width:960px;height:900px;border:1px solid var(--mint);border-radius:10px;box-shadow:var(--shadow);background:#fff}.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:28px 0 0}.next h3{margin:0 0 6px}.next p{margin:0 0 12px;font-size:16px}</style><div class="facts"><div class="brand-card reveal"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="30" r="9"/><path class="st" d="M15 6h10M17 6v10L8 34a3 3 0 0 0 2.7 4.3h18.6A3 3 0 0 0 32 34l-9-18V6M12 27h16"/></svg><h3>Two public trials</h3><p>From ImmPort, the public immunology data repository: a skin patch for peanut allergy, and a drug for Sjögren's syndrome.</p></div><div class="brand-card reveal"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><circle class="fl" cx="30" cy="13" r="8"/><rect class="st" x="8" y="8" width="11" height="11" rx="2"/><rect class="st" x="25" y="8" width="11" height="11" rx="2"/><rect class="st" x="8" y="25" width="11" height="11" rx="2"/><rect class="st" x="25" y="25" width="11" height="11" rx="2"/></svg><h3>One universal model</h3><p>Both trials integrated once, so a subject, a visit or a test means the same thing in every trial.</p></div><div class="brand-card reveal"><svg class="icon" viewBox="0 0 44 44" aria-hidden="true"><rect class="fl" x="26" y="8" width="12" height="12" rx="6"/><path class="st" d="M6 38h32M11 34V22M19 34V14M27 34V24M35 34V18"/></svg><h3>Every figure defined once</h3><p>As a metric. The dashboard below and Sisu read only those metrics, so they always agree.</p></div></div><p class="home-intro">The dashboard has three views, Did it work?, Who responds? and Running the trials, a switch between the two trials, and every bar opens on the people behind it.</p><h2 id="dashboard" style="margin-top:8px;scroll-margin-top:90px">The dashboard</h2><div class="hex-embed"><iframe title="Signant trial dashboard, a Hex app" src="https://app.hex.tech/01a24dac-5ea1-702e-ac15-6ee502f7c30b/app/01a2511c-314b-725d-bc12-d3d9d535d057/latest?embedded=true" data-hex="dashboard" loading="lazy"></iframe></div><script>window.addEventListener("message",function(e){var d=e.data;if(!d||d.type!=="signant-hex-height")return;var h=Number(d.height);if(!isFinite(h)||h<200||h>8000)return;var fs=document.querySelectorAll(".hex-embed iframe"),f=null;fs.forEach(function(x){if(x.contentWindow===e.source)f=x;});if(!f&&fs.length===1)f=fs[0];if(f)f.style.height=Math.ceil(h+24)+"px";});</script>
 </div></main>
 <footer class="brand-foot"><div class="in">
-  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidentAI is a working title for the proof of concept.</p>
+  <p>Built by Ray Serrano, Integrationals, as a proof of concept for Signant Health. This is not Signant Health's site: it wears Signant's colors and type and no Signant logo. Its data is public, de-identified clinical trial data published to ImmPort. EvidenceCore is the name of this proof of concept.</p>
 </div></footer>
 <script>(function(){var e=document.querySelectorAll(".reveal");if(!("IntersectionObserver"in window)){e.forEach(function(x){x.classList.add("in-view")});return}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in-view");o.unobserve(x.target)}})},{threshold:.12});e.forEach(function(x){o.observe(x)})})();</script>
 </body>
